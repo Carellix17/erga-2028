@@ -36,15 +36,6 @@
       "morning": "Good morning",
       "evening": "Good evening"
     },
-    "subtitle": {
-      "pending_one": "You have one activity planned today",
-      "pending_other": "You have {{count}} activities planned today",
-      "completed": "You completed today's plan",
-      "nextEvaluation_one": "Your next test is tomorrow",
-      "nextEvaluation_other": "Your next test is in {{count}} days",
-      "resume": "You have a lesson to resume",
-      "empty": "You can plan your next step today"
-    },
     "error": {
       "title": "We can't load your Home",
       "description": "Your data is safe. Check your connection and try again.",

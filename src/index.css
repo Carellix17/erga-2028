@@ -1118,6 +1118,33 @@ html.reduce-motion .btn-satin { transition: none; }
   background-blend-mode: var(--grain-blend);
 }
 
+/* Fascia del saluto in Home. Il vino parte dal bordo alto, sotto la barra
+   Erga, e arriva al nero del canvas sul bordo della prima card. È larga
+   quanto il viewport e il guscio la taglia ai lati (overflow-x). */
+.home-hero-band {
+  position: relative;
+}
+.home-hero-band::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100dvw;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, #48252f, hsl(var(--background)));
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .home-hero-band::before {
+    background: Canvas;
+  }
+}
+html.high-contrast .home-hero-band::before {
+  background: hsl(var(--background));
+}
+
 /* La grana dei fogli è confinata alle superfici Home dichiarate. */
 .paper-grain {
   background-image: var(--grain-paper-tile);

@@ -36,15 +36,6 @@
       "morning": "Buongiorno",
       "evening": "Buonasera"
     },
-    "subtitle": {
-      "pending_one": "Hai un'attività prevista oggi",
-      "pending_other": "Hai {{count}} attività previste oggi",
-      "completed": "Hai completato il piano di oggi",
-      "nextEvaluation_one": "La prossima verifica è domani",
-      "nextEvaluation_other": "La prossima verifica è tra {{count}} giorni",
-      "resume": "Hai una lezione da riprendere",
-      "empty": "Oggi puoi organizzare il tuo prossimo passo"
-    },
     "error": {
       "title": "Non riusciamo a caricare la Home",
       "description": "I tuoi dati sono al sicuro. Controlla la connessione e riprova.",

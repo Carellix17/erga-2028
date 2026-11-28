@@ -36,13 +36,8 @@ export function HomeView({
   const [showAllTasks, setShowAllTasks] = useState(false);
 
   const data = dashboard.data;
-  const pendingTasks = data?.todayTasks.filter((task) => !task.isCompleted).length ?? 0;
   const welcome = useWelcomeMessage({
     userName: data?.displayName ?? "",
-    pendingTasks,
-    completedTasks: data?.completedActivities ?? 0,
-    hasResumeLesson: !!data?.resumeLesson,
-    nextEvaluationDays: data?.nextEvaluation?.daysAway ?? null,
   });
 
   const showHomeSkeleton = useDelayedLoading(dashboard.isLoading, 100);
@@ -51,7 +46,7 @@ export function HomeView({
 
   if (dashboard.isError || !data) {
     return (
-      <div className="pb-10 pt-16">
+      <div className="pb-10 pt-24 md:pt-28">
         <Card className="mx-auto max-w-xl rounded-[24px] border border-border bg-card p-6 text-center">
           <RefreshCw className="mx-auto h-8 w-8 text-destructive" aria-hidden="true" />
           <h1 className="mt-4 text-xl font-semibold">{t("home.error.title")}</h1>
@@ -94,13 +89,13 @@ export function HomeView({
   };
 
   return (
-    <div className="min-w-0 pt-16 pb-4">
-      <HomeHeader
-        className="mb-4"
-        greeting={welcome.greeting}
-        userName={welcome.name || t("home.resume.studentFallback")}
-        subtitle={welcome.subtitle}
-      />
+    <div className="min-w-0 pb-4">
+      <div className="home-hero-band pt-24 pb-12 md:pt-28 md:pb-16">
+        <HomeHeader
+          greeting={welcome.greeting}
+          userName={welcome.name || t("home.resume.studentFallback")}
+        />
+      </div>
 
       <div className="flex min-w-0 flex-col gap-4">
         <CourseHeroCard

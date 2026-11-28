@@ -30,8 +30,11 @@ describe("layout responsive Home e shell", () => {
     const timeline = read("src/components/home/DailyTimeline.tsx");
 
     expect(home).toContain("min-w-0");
-    expect(home).toContain("pt-16");
-    expect(read("src/components/home/HomeDashboardSkeleton.tsx")).toContain("pt-16");
+    expect(home).toContain("home-hero-band pt-24 pb-12 md:pt-28 md:pb-16");
+    expect(read("src/components/home/HomeDashboardSkeleton.tsx")).toContain(
+      "home-hero-band pt-24 pb-12 md:pt-28 md:pb-16",
+    );
+    expect(read("src/index.css")).toContain("#48252f");
     expect(home).not.toContain("grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]");
     expect(home).not.toContain("cognitive-grid");
     expect(course).toContain("break-words");

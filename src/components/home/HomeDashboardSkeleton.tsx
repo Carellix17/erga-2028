@@ -6,14 +6,15 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export function HomeDashboardSkeleton() {
   return (
-    <div className="min-w-0 pt-16 pb-4" aria-busy="true" aria-label="Caricamento della Home">
-      <header className="mb-4 flex items-start gap-3">
-        <div className="min-w-0 space-y-2">
-          <Skeleton className="h-[2.35rem] w-3/5 rounded-xl sm:h-[2.9rem] lg:h-[3.5rem]" />
-          <Skeleton className="h-[2.35rem] w-2/5 rounded-xl sm:h-[2.9rem] lg:h-[3.5rem]" />
-          <Skeleton className="h-4 w-2/3" />
-        </div>
-      </header>
+    <div className="min-w-0 pb-4" aria-busy="true" aria-label="Caricamento della Home">
+      <div className="home-hero-band pt-24 pb-12 md:pt-28 md:pb-16">
+        <header className="relative z-[1] flex items-start gap-3">
+          <div className="min-w-0 space-y-2">
+            <Skeleton className="h-[2.35rem] w-3/5 rounded-xl sm:h-[2.9rem] lg:h-[3.5rem]" />
+            <Skeleton className="h-[2.35rem] w-2/5 rounded-xl sm:h-[2.9rem] lg:h-[3.5rem]" />
+          </div>
+        </header>
+      </div>
 
       <div className="flex min-w-0 flex-col gap-4">
         {/* Percorso da riprendere: titolo, lezione, progressione e CTA. */}

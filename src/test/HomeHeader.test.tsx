@@ -49,13 +49,10 @@ describe("Font del messaggio di benvenuto", () => {
     lines.forEach((line) => expect(line).toHaveClass("block"));
   });
 
-  it("il sottotitolo è attenuato e non tronca mai (va a capo)", () => {
-    render(<HomeHeader greeting="Buonasera" userName="Vale" subtitle="Hai una lezione da riprendere" />);
-    const subtitle = screen.getByText("Hai una lezione da riprendere");
-
-    expect(subtitle).toHaveClass("text-[15px]", "leading-snug", "text-muted-foreground");
-    expect(subtitle).not.toHaveClass("truncate");
-    expect(subtitle).not.toHaveClass("font-display");
+  it("sotto il saluto non c'è una seconda frase", () => {
+    const { container } = render(<HomeHeader greeting="Buonasera" userName="Vale" />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Buonasera Vale");
+    expect(container.querySelector("p")).toBeNull();
   });
 
   it("mantiene il carattere UI anche quando il messaggio contiene solo il nome", () => {
