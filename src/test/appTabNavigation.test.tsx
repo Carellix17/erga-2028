@@ -140,37 +140,44 @@ async function expectActiveTab(tab: string, href: string, container: HTMLElement
 }
 
 describe("URL-backed primary tab navigation", () => {
-  it("la bolla viaggia per mezzo secondo e un secondo tap rilancia il tempo", async () => {
+  it("la bolla si allunga e riparte dalla posizione raggiunta quando si inverte il movimento", async () => {
     const { container } = renderTabHarness();
     await expectActiveTab("home", "/app", container);
-    const track = () => container.querySelector(".dock-track");
-    expect(track()).toHaveAttribute("data-slot", "home");
-    expect(track()).not.toHaveAttribute("data-traveling");
+    const track = container.querySelector<HTMLElement>(".dock-track")!;
+    const bubble = track.querySelector<HTMLElement>(".dock-bubble")!;
+    const face = track.querySelector("[data-dock-tab]")!.parentElement!.parentElement!;
+    // JSDOM has no layout. Supply the same grouping as the phone dock.
+    track.style.setProperty("--dock-pad", "4px");
+    vi.spyOn(face, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 352, 64));
+    const slots = face.querySelectorAll("[data-dock-tab]");
+    [4, 94, 184, 288].forEach((x, i) => {
+      vi.spyOn(slots[i], "getBoundingClientRect").mockReturnValue(new DOMRect(x, 0, i === 3 ? 64 : 90, 64));
+    });
+    expect(track).not.toHaveAttribute("data-traveling");
 
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["performance", "requestAnimationFrame", "cancelAnimationFrame"] });
     try {
       clickDockTab(container, "Studio");
-      expect(track()).toHaveAttribute("data-slot", "studio");
-      expect(track()).toHaveAttribute("data-traveling", "true");
+      expect(track).toHaveAttribute("data-slot", "studio");
+      expect(track).toHaveAttribute("data-traveling", "true");
 
       act(() => {
-        vi.advanceTimersByTime(400);
+        vi.advanceTimersByTime(64);
       });
-      expect(track()).toHaveAttribute("data-traveling", "true");
+      const movingX = bubble.style.getPropertyValue("--dock-x");
+      expect(parseFloat(movingX)).toBeGreaterThan(4);
+      expect(parseFloat(bubble.style.getPropertyValue("--dock-width"))).toBeGreaterThan(90);
+      expect(parseFloat(bubble.style.getPropertyValue("--dock-height"))).toBeLessThan(56);
 
       clickDockTab(container, "Home");
-      expect(track()).toHaveAttribute("data-slot", "home");
-      expect(track()).toHaveAttribute("data-traveling", "true");
+      expect(track).toHaveAttribute("data-slot", "home");
+      expect(bubble.style.getPropertyValue("--dock-x")).toBe(movingX);
 
       act(() => {
-        vi.advanceTimersByTime(400);
+        vi.advanceTimersByTime(1600);
       });
-      expect(track()).toHaveAttribute("data-traveling", "true");
-
-      act(() => {
-        vi.advanceTimersByTime(100);
-      });
-      expect(track()).not.toHaveAttribute("data-traveling");
+      expect(track).not.toHaveAttribute("data-traveling");
+      expect(bubble).not.toHaveAttribute("style");
     } finally {
       vi.useRealTimers();
     }

@@ -1,13 +1,10 @@
-import { useEffect, useState } from "react";
+import { useDockIndicator } from "./useDockIndicator";
 import { BookOpen, CalendarDays, Hexagon, Home as HomeIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 import { BrandMark } from "@/components/landing/BrandMark";
 
 export type Tab = "home" | "studio" | "piano" | "core";
-
-/** Keep in sync with --motion-dock in index.css. */
-const DOCK_TRAVEL_MS = 500;
 
 type DockTab = { id: Tab; i18nKey: string; icon: LucideIcon };
 
@@ -29,6 +26,7 @@ function PhoneDockFace({
         {pillTabs.map(({ id, i18nKey, icon: Icon }) => (
           <div
             key={id}
+            data-dock-tab={id}
             className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-base font-normal leading-none"
           >
             <Icon className="h-5 w-5" strokeWidth={stroke} aria-hidden="true" />
@@ -36,7 +34,7 @@ function PhoneDockFace({
           </div>
         ))}
       </div>
-      <div className="grid h-16 w-16 shrink-0 place-items-center p-1">
+      <div data-dock-tab={coreTab.id} className="grid h-16 w-16 shrink-0 place-items-center p-1">
         <CoreIcon className="h-6 w-6" strokeWidth={stroke} aria-hidden="true" />
       </div>
     </>
@@ -59,20 +57,7 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   ];
   const pillTabs = tabs.filter((tab) => tab.id !== "core");
   const coreTab = tabs.find((tab) => tab.id === "core")!;
-  const [trackedTab, setTrackedTab] = useState(activeTab);
-  const [travelTo, setTravelTo] = useState<Tab | null>(null);
-  // Same paint as the new slot, so the bubble turns black as it starts to move.
-  if (activeTab !== trackedTab) {
-    setTrackedTab(activeTab);
-    setTravelTo(activeTab);
-  }
-  const traveling = travelTo !== null;
-
-  useEffect(() => {
-    if (travelTo === null) return;
-    const timeout = window.setTimeout(() => setTravelTo(null), DOCK_TRAVEL_MS);
-    return () => window.clearTimeout(timeout);
-  }, [travelTo]);
+  const { faceRef, bubbleRef } = useDockIndicator(activeTab);
 
   return (
     <>
@@ -84,14 +69,13 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
         <div
           className="dock-track pointer-events-auto relative isolate mx-auto flex w-full max-w-lg items-center gap-2.5"
           data-slot={activeTab}
-          data-traveling={traveling ? "true" : undefined}
         >
           <div className="h-16 min-w-0 flex-1 rounded-pill bg-primary" aria-hidden="true" />
           <div className="h-16 w-16 shrink-0 rounded-pill bg-primary" aria-hidden="true" />
-          <div className="pointer-events-none absolute inset-0 z-[1] flex items-center gap-2.5 text-primary-foreground" aria-hidden="true">
+          <div ref={faceRef} className="pointer-events-none absolute inset-0 z-[1] flex items-center gap-2.5 text-primary-foreground" aria-hidden="true">
             <PhoneDockFace pillTabs={pillTabs} coreTab={coreTab} label={t} stroke={1.75} />
           </div>
-          <div className="dock-bubble" aria-hidden="true">
+          <div ref={bubbleRef} className="dock-bubble" aria-hidden="true">
             <div className="dock-bubble-copy">
               <PhoneDockFace pillTabs={pillTabs} coreTab={coreTab} label={t} stroke={2} />
             </div>
