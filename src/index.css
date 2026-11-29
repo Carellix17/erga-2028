@@ -1276,6 +1276,7 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
 }
 
 .dock-bubble {
+  --dock-rest-color: #48252F;
   --dock-x: var(--dock-pad);
   --dock-y: var(--dock-pad);
   --dock-width: var(--dock-tab);
@@ -1290,7 +1291,7 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
   overflow: hidden;
   pointer-events: none;
   border-radius: var(--radius-full);
-  background-color: hsl(var(--olive));
+  background-color: var(--dock-rest-color);
   outline: 1px solid transparent;
   outline-offset: 0;
   transform: translate3d(var(--dock-x), var(--dock-y), 0);
@@ -1327,7 +1328,7 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
   gap: var(--dock-gap);
   width: 100cqi;
   height: var(--dock-core);
-  color: hsl(var(--sand));
+  color: hsl(var(--ink));
   transform: translate3d(calc(0px - var(--dock-x)), calc(0px - var(--dock-y)), 0);
 }
 
@@ -1335,7 +1336,7 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
   .dock-bubble,
   .dock-track[data-traveling="true"] .dock-bubble {
     transition: none;
-    background-color: hsl(var(--olive));
+    background-color: var(--dock-rest-color);
     outline-color: transparent;
   }
 }
@@ -1757,6 +1758,7 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
   svg.lucide:is(.text-white, .text-foreground) {
     color: #FFFBF4;
   }
+  .dock-bubble-copy svg.lucide,
   :is(
     .text-primary-foreground,
     .text-muted-foreground,
