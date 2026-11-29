@@ -9,7 +9,7 @@ const fontFamilies = tailwindConfig.theme.extend.fontFamily;
 
 /**
  * Saluto della Home — DESIGN.md scuro: Geist per la UI.
- * Scala compatta: 32px telefono, 40 sm, 48 lg.
+ * Scala compatta: 36px telefono, 44 sm, 52 lg.
  */
 
 describe("Font del messaggio di benvenuto", () => {
@@ -38,7 +38,7 @@ describe("Font del messaggio di benvenuto", () => {
 
     expect(heading).toHaveClass(
       "font-display", "font-medium",
-      "text-[2rem]", "sm:text-[2.5rem]", "lg:text-[3rem]",
+      "text-[2.25rem]", "sm:text-[2.75rem]", "lg:text-[3.25rem]",
       "leading-[1.15]", "tracking-[-0.01em]", "text-balance",
     );
     expect(container.querySelectorAll(".font-display")).toHaveLength(1);
@@ -60,16 +60,16 @@ describe("Font del messaggio di benvenuto", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Alessandro" })).toHaveClass("font-display");
   });
 
-  it("la scala del saluto è compatta: 32 / 40 / 48 px (2.1 §5, mai gigantesco)", () => {
+  it("la scala del saluto è compatta: 36 / 44 / 52 px (2.1 §5, mai gigantesco)", () => {
     render(<HomeHeader greeting="Buongiorno" userName="Vale" />);
     const heading = screen.getByRole("heading", { level: 1 });
     const rem = (prefix: string) => {
       const match = heading.className.match(new RegExp(`${prefix}text-\\[([\\d.]+)rem\\]`));
       return match ? Number(match[1]) : null;
     };
-    expect(rem("(?<![a-z]:)")).toBe(2);       // 32px
-    expect(rem("sm:")).toBe(2.5);             // 40px
-    expect(rem("lg:")).toBe(3);               // 48px
+    expect(rem("(?<![a-z]:)")).toBe(2.25);    // 36px
+    expect(rem("sm:")).toBe(2.75);           // 44px
+    expect(rem("lg:")).toBe(3.25);           // 52px
     // la rampa resta monotona crescente e non torna ai giganti D1 (43–86px)
     expect(rem("sm:")).toBeGreaterThan(rem("(?<![a-z]:)")!);
     expect(rem("lg:")).toBeGreaterThan(rem("sm:")!);

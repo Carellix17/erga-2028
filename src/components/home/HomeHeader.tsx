@@ -22,7 +22,7 @@ export function HomeHeader({
   return (
     <header className={cn("relative z-[1] flex items-start justify-between gap-3", className)}>
       <div className="min-w-0">
-        <h1 className="text-balance font-display text-[2rem] font-medium leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[2.5rem] lg:text-[3rem]">
+        <h1 className="text-balance font-display text-[2.25rem] font-medium leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[2.75rem] lg:text-[3.25rem]">
           {greeting ? (
             <>
               <span className="block">{greeting}</span>{" "}
