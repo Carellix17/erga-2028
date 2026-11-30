@@ -40,13 +40,13 @@ export default function SettingsIndex() {
             className="erga-list-item flex min-h-14 items-center gap-4 rounded-[24px] p-5 text-left active:scale-[0.98] motion-reduce:transform-none"
           >
             <div className="erga-list-item-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-button">
-              <Icon className="h-5 w-5 text-foreground" />
+              <Icon className="h-5 w-5 text-[#0a0a0a]" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="title-medium text-foreground">{title}</p>
               <p className="body-small text-muted-foreground truncate">{desc}</p>
             </div>
-            <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0" />
+            <ChevronRight className="w-5 h-5 text-[#0a0a0a] shrink-0" />
           </Link>
         ))}
         </RoomClarify>
