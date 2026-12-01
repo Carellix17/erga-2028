@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CourseHeroCard } from "@/components/home/CourseHeroCard";
 
 describe("CourseHeroCard title contrast", () => {
-  it("uses an ivory surface, 24px corners and near-black ink without a cover image", () => {
+  it("uses the dark gradient, white text and an ivory button without a cover image", () => {
     const { container } = render(
       <CourseHeroCard
         courseTitle="Evoluzione"
@@ -15,18 +15,18 @@ describe("CourseHeroCard title contrast", () => {
     const article = container.querySelector("article")!;
     const title = screen.getByRole("heading", { level: 2, name: "Evoluzione" });
 
-    expect(article).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]", "rounded-[24px]");
+    expect(article).toHaveClass("home-feature-card", "home-feature-card--lesson", "rounded-[24px]");
     expect(article.querySelector("img")).toBeNull();
-    expect(title).toHaveClass("text-[#0a0a0a]");
+    expect(title).toHaveClass("text-white");
     const cta = screen.getByRole("button", { name: "Riprendi" });
     expect(cta).toHaveClass(
-      "bg-[#0a0a0a]",
-      "text-[#ffffff]",
-      "border-[#0a0a0a]",
-      "hover:bg-[#1a1c20]",
-      "hover:text-[#ffffff]",
-      "focus-visible:ring-[#0a0a0a]",
-      "focus-visible:ring-offset-[#FFFBF4]",
+      "bg-[#FFFBF4]",
+      "text-[#0a0a0a]",
+      "border-[#FFFBF4]",
+      "hover:bg-[#e9e3da]",
+      "hover:text-[#0a0a0a]",
+      "focus-visible:ring-[#FFFBF4]",
+      "focus-visible:ring-offset-[#47242e]",
     );
     expect(cta.className).not.toMatch(/bg-transparent|text-foreground|border-foreground/);
     expect(title).not.toHaveClass("text-contrast");
@@ -34,7 +34,7 @@ describe("CourseHeroCard title contrast", () => {
     expect(article).not.toHaveAttribute("data-auto-contrast");
   });
 
-  it("uses the same near-black ink for the empty-state title", () => {
+  it("uses the same white text and ivory button in the empty state", () => {
     const { container } = render(
       <CourseHeroCard emptyTitle="Scegli un percorso" emptyCtaLabel="Aggiungi materiale" />,
     );
@@ -42,10 +42,10 @@ describe("CourseHeroCard title contrast", () => {
     const title = screen.getByRole("heading", { level: 2, name: "Scegli un percorso" });
     const cta = screen.getByRole("button", { name: /aggiungi materiale/i });
 
-    expect(article).toHaveClass("bg-[#FFFBF4]", "rounded-[24px]");
-    expect(title).toHaveClass("text-[#0a0a0a]");
+    expect(article).toHaveClass("home-feature-card", "home-feature-card--lesson", "rounded-[24px]");
+    expect(title).toHaveClass("text-white");
     expect(title).not.toHaveClass("text-contrast");
     expect(article).not.toHaveAttribute("data-auto-contrast");
-    expect(cta).toHaveClass("bg-[#0a0a0a]", "text-[#ffffff]");
+    expect(cta).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]");
   });
 });

@@ -5,7 +5,7 @@ import { join } from "path";
 /**
  * 🛡️ GUARDIA DELLE SUPERFICI — Home, design system v4.
  *
- * La Home usa carta e copertine locali, senza vetro o ombre morbide.
+ * La Home usa superfici locali, senza blur o ombre morbide.
  */
 
 const HOME_DIR = join(__dirname, "..", "components", "home");
@@ -68,12 +68,12 @@ describe("Superfici pulite della Home", () => {
     }
   });
 
-  it("la card dell'ultima lezione è bianca, con testo nero e lo stesso raggio visibile dei pulsanti Home", () => {
+  it("la card dell'ultima lezione usa il gradiente locale e testo bianco", () => {
     const hero = readFileSync(join(HOME_DIR, "CourseHeroCard.tsx"), "utf8");
-    expect(hero).toContain("bg-[#FFFBF4]");
-    expect(hero).toContain("text-[#0a0a0a]");
+    expect(hero).toContain("home-feature-card--lesson");
+    expect(hero).toContain("text-white");
     expect(hero).toContain("rounded-[24px]");
-    expect(hero).toContain("border-[#212327]");
+    expect(hero).toContain("border-white/20");
     expect(hero).not.toContain("CourseCardBackground");
     expect(hero).not.toContain("courseCoverVars");
     expect(hero).not.toContain("text-contrast");
@@ -81,13 +81,13 @@ describe("Superfici pulite della Home", () => {
     expect(hero).not.toContain("paper-grain");
   });
 
-  it("la CTA 'Riprendi/Continua' è un Button pieno nero su testo bianco", () => {
+  it("la CTA 'Riprendi/Continua' è un Button avorio su testo nero", () => {
     const hero = readFileSync(join(HOME_DIR, "CourseHeroCard.tsx"), "utf8");
     expect(hero).toContain("<Button onClick={onPrimaryCta}");
     expect(hero).toContain("min-h-12 w-full");
-    expect(hero).toContain("bg-[#0a0a0a]");
-    expect(hero).toContain("text-[#ffffff]");
-    expect(hero).toContain("border-[#0a0a0a]");
+    expect(hero).toContain("bg-[#FFFBF4]");
+    expect(hero).toContain("text-[#0a0a0a]");
+    expect(hero).toContain("border-[#FFFBF4]");
     expect(hero).not.toContain("btn-satin");
     // la vecchia CTA semiopaca color-mix non deve tornare
     expect(hero).not.toContain("color-mix(in srgb, currentColor 12%");
