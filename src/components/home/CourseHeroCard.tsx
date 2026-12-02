@@ -32,8 +32,9 @@ function clampPercent(value: number | null | undefined) {
     : 0;
 }
 
+/** Sulla card avorio il pulsante è nero, con etichetta bianca e angoli a 24px. */
 const lessonCtaClass =
-  "min-h-12 w-full rounded-[24px] border-[#FFFBF4] bg-[#FFFBF4] text-[#0a0a0a] hover:border-[#e9e3da] hover:bg-[#e9e3da] hover:text-[#0a0a0a] focus-visible:ring-[#FFFBF4] focus-visible:ring-offset-[#47242e] sm:w-fit";
+  "min-h-12 w-full rounded-[24px] border-[#0a0a0a] bg-[#0a0a0a] text-[#ffffff] hover:border-[#1a1c20] hover:bg-[#1a1c20] hover:text-[#ffffff] focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-[#FFFBF4] sm:w-fit";
 
 export function CourseHeroCard({
   courseTitle,
@@ -52,15 +53,15 @@ export function CourseHeroCard({
   const percent = clampPercent(progressPercent);
 
   return (
-    <article className="home-feature-card home-feature-card--lesson min-w-0 overflow-hidden rounded-[24px] border border-white/20">
+    <article className="relative isolate min-w-0 overflow-hidden rounded-[24px] border border-[#212327] bg-[#FFFBF4] text-[#0a0a0a]">
       {active ? (
         <div className="relative p-5 sm:p-6">
-          <h2 className="max-w-[22ch] break-words text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
+          <h2 className="max-w-[22ch] break-words text-3xl font-semibold leading-tight tracking-tight text-[#0a0a0a] sm:text-4xl">
             {courseTitle}
           </h2>
-          <p className="mt-2 break-words text-lg leading-snug text-white sm:text-xl">{lessonTitle}</p>
+          <p className="mt-2 break-words text-lg leading-snug text-[#0a0a0a] sm:text-xl">{lessonTitle}</p>
           {lessonMetaText && (
-            <p className="mt-1.5 break-words text-sm text-white">{lessonMetaText}</p>
+            <p className="mt-1.5 break-words text-sm text-[#3a3f45]">{lessonMetaText}</p>
           )}
 
           <div className="mt-5">
@@ -71,11 +72,11 @@ export function CourseHeroCard({
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                className="h-1 min-w-0 flex-1 overflow-hidden bg-white/25"
+                className="h-1 min-w-0 flex-1 overflow-hidden bg-[#0a0a0a]/25"
               >
-                <div className="h-full bg-[#FFFBF4]" style={{ width: `${percent}%` }} />
+                <div className="h-full bg-[#0a0a0a]" style={{ width: `${percent}%` }} />
               </div>
-              <span className="shrink-0 font-mono text-sm tabular-nums text-white">{percent}%</span>
+              <span className="shrink-0 font-mono text-sm tabular-nums text-[#0a0a0a]">{percent}%</span>
             </div>
             <Button onClick={onPrimaryCta} className={lessonCtaClass}>
               {primaryCtaLabel}
@@ -85,12 +86,12 @@ export function CourseHeroCard({
         </div>
       ) : (
         <div className="p-5 sm:p-6">
-          <BookOpen className="mb-4 h-7 w-7 text-white" aria-hidden="true" />
-          <h2 className="max-w-[24ch] break-words text-2xl font-semibold leading-tight text-white sm:text-3xl">
+          <BookOpen className="mb-4 h-7 w-7 text-[#0a0a0a]" aria-hidden="true" />
+          <h2 className="max-w-[24ch] break-words text-2xl font-semibold leading-tight text-[#0a0a0a] sm:text-3xl">
             {emptyTitle ?? "Scegli o carica il tuo primo percorso"}
           </h2>
           {emptyDescription && (
-            <p className="mt-3 max-w-[52ch] break-words text-base leading-relaxed text-white">
+            <p className="mt-3 max-w-[52ch] break-words text-base leading-relaxed text-[#3a3f45]">
               {emptyDescription}
             </p>
           )}

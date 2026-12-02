@@ -99,7 +99,7 @@ describe("HomeView modulare (V3)", () => {
     expect(screen.getByText("Il moto rettilineo")).toBeInTheDocument();
     expect(screen.getByText("Lezione 3 di 10")).toBeInTheDocument();
     const courseCard = courseHeading.closest("article");
-    expect(courseCard).toHaveClass("home-feature-card", "home-feature-card--lesson", "rounded-[24px]");
+    expect(courseCard).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]", "rounded-[24px]");
     expect(container.querySelector("[data-cover-root]")).toBeNull();
     const progress = screen.getByRole("progressbar", { name: /avanzamento del percorso: 20%/i });
     expect(progress).toHaveAttribute("aria-valuenow", "20");
@@ -116,9 +116,9 @@ describe("HomeView modulare (V3)", () => {
     expect(container.querySelector(".cognitive-grid")).toBeNull();
 
     const dayCard = timeline.closest("section");
-    expect(dayCard).toHaveClass("home-feature-card", "home-feature-card--day", "rounded-[24px]");
+    expect(dayCard).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]", "rounded-[24px]");
     const openPlan = screen.getByRole("button", { name: "Vedi Piano" });
-    expect(openPlan).toHaveClass("rounded-[24px]", "bg-[#FFFBF4]", "text-[#0a0a0a]");
+    expect(openPlan).toHaveClass("rounded-[24px]", "bg-[#0a0a0a]", "text-[#FFFBF4]");
   });
 
   it("il saluto e il nome stanno su due righe: due span a blocco nello stesso h1", () => {
@@ -183,16 +183,16 @@ describe("HomeView modulare (V3)", () => {
     expect(callbacks.onOpenStudio).toHaveBeenCalledTimes(1);
   });
 
-  it("senza attività la card del giorno è scura e il pulsante avorio apre il Piano", () => {
+  it("senza attività la card del giorno è avorio e il pulsante nero apre il Piano", () => {
     mockDashboard({ ...dashboardData, todayTasks: [] });
     render(<HomeView {...callbacks} />);
     const title = screen.getByRole("heading", { name: "Nessuna attività prevista" });
     const card = title.closest("section");
-    expect(card).toHaveClass("home-feature-card", "home-feature-card--day", "rounded-[24px]");
-    expect(title).toHaveClass("text-white");
-    expect(screen.getByText("Puoi lasciare libero il pomeriggio oppure organizzare una sessione.")).toHaveClass("text-white");
+    expect(card).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]", "rounded-[24px]");
+    expect(title).toHaveClass("text-[#0a0a0a]");
+    expect(screen.getByText("Puoi lasciare libero il pomeriggio oppure organizzare una sessione.")).toHaveClass("text-[#3a3a3a]");
     const organize = screen.getByRole("button", { name: "Organizza la settimana" });
-    expect(organize).toHaveClass("rounded-[24px]", "bg-[#FFFBF4]", "text-[#0a0a0a]");
+    expect(organize).toHaveClass("rounded-[24px]", "bg-[#0a0a0a]", "text-[#FFFBF4]");
     fireEvent.click(organize);
     expect(callbacks.onOpenPlan).toHaveBeenCalledTimes(1);
   });

@@ -1123,53 +1123,6 @@ html.reduce-motion .btn-satin { transition: none; }
 .home-hero-band {
   position: relative;
 }
-
-/* Le due card Home condividono il materiale, con sorgenti di luce distinte. */
-.home-feature-card {
-  position: relative;
-  isolation: isolate;
-  background-color: #47242e;
-  color: #fff;
-}
-.home-feature-card--lesson {
-  background-image:
-    linear-gradient(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.18)),
-    radial-gradient(circle at 65.58% 46.03%, #47242e 0%, rgb(71 36 46 / .844) 19.02%, rgb(71 36 46 / .5) 38.05%, rgb(71 36 46 / .156) 57.07%, rgb(71 36 46 / 0) 76.1%),
-    radial-gradient(circle at 28.38% 73.04%, #6d5e4f 0%, rgb(109 94 79 / .844) 19.02%, rgb(109 94 79 / .5) 38.05%, rgb(109 94 79 / .156) 57.07%, rgb(109 94 79 / 0) 76.1%),
-    radial-gradient(circle at 52.62% 18.32%, #000 0%, rgb(0 0 0 / .844) 19.02%, rgb(0 0 0 / .5) 38.05%, rgb(0 0 0 / .156) 57.07%, rgb(0 0 0 / 0) 76.1%),
-    radial-gradient(circle at 79.22% 84.38%, #6d5e4f 0%, rgb(109 94 79 / .844) 19.02%, rgb(109 94 79 / .5) 38.05%, rgb(109 94 79 / .156) 57.07%, rgb(109 94 79 / 0) 76.1%);
-}
-.home-feature-card--day {
-  background-image:
-    linear-gradient(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.18)),
-    radial-gradient(circle at 23% 27%, #47242e 0%, rgb(71 36 46 / .844) 19.02%, rgb(71 36 46 / .5) 38.05%, rgb(71 36 46 / .156) 57.07%, rgb(71 36 46 / 0) 76.1%),
-    radial-gradient(circle at 78% 30%, #6d5e4f 0%, rgb(109 94 79 / .844) 19.02%, rgb(109 94 79 / .5) 38.05%, rgb(109 94 79 / .156) 57.07%, rgb(109 94 79 / 0) 76.1%),
-    radial-gradient(circle at 43% 65%, #000 0%, rgb(0 0 0 / .844) 19.02%, rgb(0 0 0 / .5) 38.05%, rgb(0 0 0 / .156) 57.07%, rgb(0 0 0 / 0) 76.1%),
-    radial-gradient(circle at 18% 88%, #6d5e4f 0%, rgb(109 94 79 / .844) 19.02%, rgb(109 94 79 / .5) 38.05%, rgb(109 94 79 / .156) 57.07%, rgb(109 94 79 / 0) 76.1%);
-}
-.home-feature-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: var(--grain-tile) repeat;
-  background-size: 120px 120px;
-  mix-blend-mode: overlay;
-  opacity: 0.085;
-  pointer-events: none;
-}
-.home-feature-card > * {
-  position: relative;
-  z-index: 1;
-}
-@media (prefers-reduced-transparency: reduce) {
-  .home-feature-card::after { display: none; }
-}
-html.high-contrast .home-feature-card::after { display: none; }
-@media (forced-colors: active) {
-  .home-feature-card { background: Canvas; color: CanvasText; }
-  .home-feature-card::after { display: none; }
-}
 .home-hero-band::before {
   content: "";
   position: absolute;

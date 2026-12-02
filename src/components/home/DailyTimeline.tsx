@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /**
  * DailyTimeline — lista verticale del piano del giorno sulla Home.
  *
- * Card scura satinata con testo bianco e pulsanti avorio. Le attività completate
+ * Card avorio, testo nero, pulsante nero a 24px. Le attività completate
  * si spengono (testo attenuato, barrato, spunta).
  */
 
@@ -35,10 +35,10 @@ function taskIcon(kind: TimelineTask["kind"]): LucideIcon {
 }
 
 const dayCardClass =
-  "home-feature-card home-feature-card--day overflow-hidden rounded-[24px] border border-white/20 shadow-none selection:bg-[#FFFBF4] selection:text-[#0a0a0a]";
+  "rounded-[24px] border border-[#212327] bg-[#FFFBF4] text-[#0a0a0a] shadow-none selection:bg-[#0a0a0a] selection:text-[#FFFBF4]";
 
 const dayButtonClass =
-  "flex min-h-12 w-full items-center justify-center rounded-[24px] border border-[#FFFBF4] bg-[#FFFBF4] px-4 text-base font-semibold text-[#0a0a0a] transition-colors hover:border-[#e9e3da] hover:bg-[#e9e3da] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFBF4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#47242e] active:scale-[0.98] motion-reduce:transform-none";
+  "flex min-h-12 w-full items-center justify-center rounded-[24px] border border-[#0a0a0a] bg-[#0a0a0a] px-4 text-base font-semibold text-[#FFFBF4] transition-colors hover:border-[#1a1c20] hover:bg-[#1a1c20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFBF4] active:scale-[0.98] motion-reduce:transform-none";
 
 export function DailyTimeline({
   tasks = [],
@@ -53,9 +53,9 @@ export function DailyTimeline({
   if (tasks.length === 0) {
     return (
       <section className={`${dayCardClass} p-5 sm:p-6`}>
-        <h2 className="text-lg font-semibold text-white">{emptyTitle}</h2>
+        <h2 className="text-lg font-semibold text-[#0a0a0a]">{emptyTitle}</h2>
         {emptyDescription && (
-          <p className="mt-1 text-base leading-snug text-white">{emptyDescription}</p>
+          <p className="mt-1 text-base leading-snug text-[#3a3a3a]">{emptyDescription}</p>
         )}
         {emptyCtaLabel && onSeeAll && (
           <button type="button" onClick={onSeeAll} className={`mt-4 ${dayButtonClass}`}>
@@ -69,25 +69,25 @@ export function DailyTimeline({
   return (
     <section className={dayCardClass}>
       <div className="p-5 pb-2 sm:p-6 sm:pb-2">
-        <h2 className="text-lg font-semibold text-white">{title}</h2>
+        <h2 className="text-lg font-semibold text-[#0a0a0a]">{title}</h2>
       </div>
 
       <ul className="px-2 sm:px-3">
         {tasks.map((task) => {
           const Icon = taskIcon(task.kind);
           return (
-            <li key={task.id} className="border-t border-white/20 first:border-t-0">
+            <li key={task.id} className="border-t border-[#0a0a0a]/10 first:border-t-0">
               <button
                 type="button"
                 onClick={() => onTaskClick?.(task.id)}
-                className="flex min-h-[60px] w-full items-center gap-3 rounded-[24px] px-3 py-2.5 text-left transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFBF4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#47242e]"
+                className="flex min-h-[60px] w-full items-center gap-3 rounded-[24px] px-3 py-2.5 text-left transition-colors hover:bg-[#0a0a0a]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFBF4]"
               >
                 <span
                   className={cn(
                     "grid h-11 w-11 shrink-0 place-items-center rounded-[24px]",
                     task.isCompleted
-                      ? "border border-white/40 text-white"
-                      : "bg-[#FFFBF4] text-[#0a0a0a]",
+                      ? "border border-[#0a0a0a]/20 text-[#3a3a3a]"
+                      : "bg-[#0a0a0a] text-[#FFFBF4]",
                   )}
                 >
                   {task.isCompleted ? (
@@ -100,16 +100,16 @@ export function DailyTimeline({
                   <span
                     className={cn(
                       "block break-words text-base font-medium leading-snug",
-                      task.isCompleted ? "text-white/75 line-through" : "text-white",
+                      task.isCompleted ? "text-[#3a3a3a] line-through" : "text-[#0a0a0a]",
                     )}
                   >
                     {task.title}
                   </span>
                   {(task.subject || task.time) && (
-                    <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-white">
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-base text-[#3a3a3a]">
                       {task.subject && <span className="break-words">{task.subject}</span>}
                       {task.subject && task.time && (
-                        <span aria-hidden="true" className="text-white">·</span>
+                        <span aria-hidden="true" className="text-[#3a3a3a]">·</span>
                       )}
                       {task.time && (
                         <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
