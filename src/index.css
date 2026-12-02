@@ -1243,25 +1243,25 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
 @media (prefers-reduced-motion: reduce) { .study-workspace *, .cognitive-grid * { scroll-behavior:auto; } }
 
 
-/* Phone dock veil: solid through the pill, soft 20px fade only above it. */
+/* Phone dock veil: darken blurred content beneath the controls, then fade over 72px. */
 .dock-veil {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  top: -20px;
+  top: -72px;
   pointer-events: none;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.2) calc(100% - 20px), transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 calc(100% - 20px), transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, #000 calc(100% - 20px), transparent 100%);
+  background: rgb(10 10 10 / 0.96);
+  -webkit-backdrop-filter: blur(14px) brightness(0.25);
+  backdrop-filter: blur(14px) brightness(0.25);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 calc(100% - 72px), transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 calc(100% - 72px), transparent 100%);
 }
 @media (prefers-reduced-transparency: reduce) {
   .dock-veil {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.62) calc(100% - 20px), transparent);
+    background: #0a0a0a;
   }
 }
 
