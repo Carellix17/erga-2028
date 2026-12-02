@@ -211,7 +211,7 @@ export function NotificationsCard() {
     && !denied;
 
   return (
-    <section className="erga-settings-panel space-y-5 rounded-[24px] p-6">
+    <section className="squircle-surface erga-settings-panel space-y-5 rounded-[24px] p-6">
       <header className="flex items-center gap-3">
         <Bell className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <h2 className="text-lg font-semibold text-foreground">{t("pushNotifications.title")}</h2>

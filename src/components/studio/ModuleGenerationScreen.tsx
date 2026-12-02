@@ -85,7 +85,8 @@ export function ModuleGenerationScreen({
         role="dialog"
         aria-label={`Preparazione modulo ${moduleIndex + 1}`}
         data-studio=""
-        className="studio-surface w-full max-w-lg rounded-t-sheet border-t border-[#FFFBF4] bg-[#FFFBF4] p-6 pb-8 text-[#0a0a0a] max-h-[85vh] overflow-y-auto animate-sheet-up"
+        data-squircle-edge="bottom"
+        className="squircle-surface studio-surface w-full max-w-lg rounded-t-sheet border-t border-[#FFFBF4] bg-[#FFFBF4] p-6 pb-8 text-[#0a0a0a] max-h-[85vh] overflow-y-auto animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Insegna della fabbrica */}
@@ -132,7 +133,7 @@ export function ModuleGenerationScreen({
         </div>
 
         {/* Cartello notifica: puoi anche uscire */}
-        <div className="rounded-card bg-card p-4 mb-6 flex items-start gap-3">
+        <div className="squircle-surface rounded-card bg-card p-4 mb-6 flex items-start gap-3">
           <div className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center shrink-0">
             <Bell className="w-4 h-4 text-foreground" strokeWidth={1.75} />
           </div>

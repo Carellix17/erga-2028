@@ -142,7 +142,8 @@ export function EarlyFinishSheet({
           role="dialog"
           aria-modal="false"
           aria-labelledby="focus-early-finish-title"
-          className="fixed inset-x-3 bottom-3 z-[110] max-h-[min(78dvh,40rem)] overflow-y-auto rounded-t-dialog border border-border bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-popover-foreground shadow-level-4"
+          data-squircle-edge="bottom"
+          className="squircle-surface fixed inset-x-3 bottom-3 z-[110] max-h-[min(78dvh,40rem)] overflow-y-auto rounded-t-dialog border border-border bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-popover-foreground shadow-level-4"
         >
           {content}
         </section>

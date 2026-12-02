@@ -36,7 +36,7 @@ export function RoutineSkeleton() {
         </div>
 
         {/* Contenuto griglia */}
-        <div className="core-surface core-radius mt-4 overflow-hidden border">
+        <div className="squircle-surface core-surface core-radius mt-4 overflow-hidden border">
           {/* Mobile: day picker 7 pill */}
           <div className="md:hidden flex items-center justify-between gap-1 px-3 pt-3 pb-2 border-b border-muted">
             {Array.from({ length: 7 }).map((_, i) => (

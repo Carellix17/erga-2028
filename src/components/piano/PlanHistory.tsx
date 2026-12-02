@@ -141,7 +141,7 @@ export function PlanHistory({ open, onOpenChange }: PlanHistoryProps) {
               const isBusy = undoingId === row.id;
               const canUndo = isUndoable(row, locallyUndone.has(row.id));
               return (
-                <li key={row.id} className="rounded-xl border border-border p-4">
+                <li key={row.id} className="squircle-surface rounded-xl border border-border p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <time className="text-sm text-muted-foreground" dateTime={row.applied_at ?? row.created_at}>

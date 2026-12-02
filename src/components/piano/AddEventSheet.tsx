@@ -642,7 +642,7 @@ export function AddEventSheet({
                       placeholder={t("piano.sheet.notesPlaceholder")}
                       className={controlClass}
                     />
-                    <div className="space-y-2 rounded-[24px] border border-[#212327] p-4">
+                    <div className="squircle-surface space-y-2 rounded-[24px] border border-[#212327] p-4">
                       {goal == null ? (
                         <Button
                           type="button"

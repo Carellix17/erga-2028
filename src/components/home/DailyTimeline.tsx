@@ -35,7 +35,7 @@ function taskIcon(kind: TimelineTask["kind"]): LucideIcon {
 }
 
 const dayCardClass =
-  "rounded-[24px] border border-[#212327] bg-[#FFFBF4] text-[#0a0a0a] shadow-none selection:bg-[#0a0a0a] selection:text-[#FFFBF4]";
+  "squircle-surface rounded-[24px] border border-[#212327] bg-[#FFFBF4] text-[#0a0a0a] shadow-none selection:bg-[#0a0a0a] selection:text-[#FFFBF4]";
 
 const dayButtonClass =
   "flex min-h-12 w-full items-center justify-center rounded-[24px] border border-[#0a0a0a] bg-[#0a0a0a] px-4 text-base font-semibold text-[#FFFBF4] transition-colors hover:border-[#1a1c20] hover:bg-[#1a1c20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFBF4] active:scale-[0.98] motion-reduce:transform-none";

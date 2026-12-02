@@ -28,7 +28,7 @@ export function ProExplainer({ open, onOpenChange }: ProExplainerProps) {
         </SheetHeader>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <section className="space-y-2 rounded-xl border border-border p-4">
+          <section className="squircle-surface space-y-2 rounded-xl border border-border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">{t("piano.pro.explainer.speedTitle")}</h3>
               <ProLabel />
@@ -38,7 +38,7 @@ export function ProExplainer({ open, onOpenChange }: ProExplainerProps) {
             </p>
           </section>
 
-          <section className="space-y-2 rounded-xl border border-border p-4">
+          <section className="squircle-surface space-y-2 rounded-xl border border-border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">{t("piano.pro.explainer.pomodoroTitle")}</h3>
               <ProLabel />

@@ -251,7 +251,7 @@ export function ModulePath({
 
       {/* ── Banner "in generazione" ── */}
       {isModuleGenerating && (
-        <div className="mt-4 rounded-card bg-card border border-border p-4 flex items-center gap-4 animate-fade-up">
+        <div className="squircle-surface mt-4 rounded-card bg-card border border-border p-4 flex items-center gap-4 animate-fade-up">
           <span className="w-10 h-10 rounded-button bg-surface-container-high flex items-center justify-center flex-shrink-0">
             <Loader2 className="w-5 h-5 text-tertiary animate-spin" />
           </span>
@@ -297,7 +297,7 @@ export function ModulePath({
               data-lesson-node={globalIndex}
               data-node-state={state}
               className={cn(
-                "flex w-full items-start gap-3 rounded-card border px-4 py-4 text-left font-normal transition-[transform,background-color,border-color] duration-150",
+                "squircle-surface flex w-full items-start gap-3 rounded-card border px-4 py-4 text-left font-normal transition-[transform,background-color,border-color] duration-150",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none",
                 state === "cur" && "studio-current border-[#FFFBF4] bg-[#0a0a0a] text-white",
                 state === "done" && "border-border bg-card text-muted-foreground",
@@ -361,7 +361,7 @@ export function ModulePath({
           disabled={!allDone || !showFinalTest || !onStartFinalTest || !!isLoadingFinalTest}
           aria-label={typeof finalTestScore === "number" ? `Test finale, ultimo esito ${finalTestScore}%` : "Test finale"}
           className={cn(
-            "flex w-full items-center gap-3 rounded-card border px-4 py-4 text-left font-normal",
+            "squircle-surface flex w-full items-center gap-3 rounded-card border px-4 py-4 text-left font-normal",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             allDone && showFinalTest && onStartFinalTest
               ? "border-border bg-card text-foreground"

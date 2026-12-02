@@ -42,7 +42,7 @@ export function QuickToolsGrid({ title = "Strumenti rapidi", tools }: QuickTools
               key={tool.id}
               type="button"
               onClick={tool.onClick}
-              className="paper-grain flex min-h-[52px] items-center gap-2.5 rounded-card border border-border bg-card px-3 py-2 text-left shadow-level-1 transition-[box-shadow,transform] duration-200 ease-m3-standard hover:shadow-level-2 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="squircle-surface paper-grain flex min-h-[52px] items-center gap-2.5 rounded-card border border-border bg-card px-3 py-2 text-left shadow-level-1 transition-[box-shadow,transform] duration-200 ease-m3-standard hover:shadow-level-2 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-secondary">
                 <Icon className="h-[18px] w-[18px] text-secondary-foreground" aria-hidden="true" />

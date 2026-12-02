@@ -669,7 +669,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
                   )}
 
                   {selectedFiles.filter(file => /\.pdf$/i.test(file.name)).map((file, index) => (
-                    <div key={index} className="material-surface border border-border/40 bg-card p-4">
+                    <div key={index} className="squircle-surface material-surface border border-border/40 bg-card p-4">
                       <p className="break-words text-sm font-medium">{file.name}</p>
                       <PdfPagePicker key={file.name + file.size + file.lastModified} file={file} pages={pageSelections.get(file)} disabled={isUploading || file.size > MAX_FILE_SIZE} onChange={pages => setPageSelections(previous => {
                         const next = new Map(previous);
@@ -742,7 +742,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         {imagePreviews.map((preview, index) => (
-                          <div key={index} className="material-surface relative aspect-square overflow-hidden bg-card">
+                          <div key={index} className="squircle-surface material-surface relative aspect-square overflow-hidden bg-card">
                             <img src={preview} alt={`Foto ${index + 1}`} className="w-full h-full object-cover" />
                             <Button
                               type="button"
@@ -852,9 +852,10 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
 
   return (
     <>
-    {embedded ? <section aria-label="Materiali di studio" className="material-panel material-sheet flex min-h-[600px] min-w-0 flex-col gap-4 p-4">{panel}</section> : <Sheet open={open} onOpenChange={isUploading ? () => {} : onOpenChange}>
+    {embedded ? <section aria-label="Materiali di studio" className="squircle-surface material-panel material-sheet flex min-h-[600px] min-w-0 flex-col gap-4 p-4">{panel}</section> : <Sheet open={open} onOpenChange={isUploading ? () => {} : onOpenChange}>
       <SheetContent
         side="bottom"
+        data-squircle-edge="none"
         closeLabel="Chiudi"
         className="material-sheet inset-x-4 mx-auto flex max-h-[85dvh] max-w-2xl flex-col gap-4 overflow-hidden p-4 pb-[max(1rem,env(safe-area-inset-bottom))] font-sans sm:inset-x-6 sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
         onOpenAutoFocus={() => {

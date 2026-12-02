@@ -37,7 +37,7 @@ export default function SettingsIndex() {
             key={to}
             to={{ pathname: to, search: location.search }}
             onClick={() => triggerLight()}
-            className="erga-list-item flex min-h-14 items-center gap-4 rounded-[24px] p-5 text-left active:scale-[0.98] motion-reduce:transform-none"
+            className="squircle-surface erga-list-item flex min-h-14 items-center gap-4 rounded-[24px] p-5 text-left active:scale-[0.98] motion-reduce:transform-none"
           >
             <div className="erga-list-item-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-button">
               <Icon className="h-5 w-5 text-[#0a0a0a]" />

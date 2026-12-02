@@ -31,7 +31,7 @@ function SourceChip({ source }: { source: ChatSource }) {
     ? `pag. ${source.pageStart}${source.pageEnd && source.pageEnd !== source.pageStart ? `-${source.pageEnd}` : ""}`
     : null;
   return (
-    <div className="rounded-xl overflow-hidden bg-surface-container-highest/60">
+    <div className="squircle-surface rounded-xl overflow-hidden bg-surface-container-highest/60">
       <button
         onClick={() => setOpen(!open)}
         className="w-full flex items-center gap-1.5 px-2.5 py-1.5 text-left hover:bg-surface-container-highest transition-colors"
@@ -189,7 +189,7 @@ function ActionFormCard({
     );
 
   return (
-    <div className="rounded-xl bg-secondary-container/70 border border-secondary/20 p-3 space-y-2.5">
+    <div className="squircle-surface rounded-xl bg-secondary-container/70 border border-secondary/20 p-3 space-y-2.5">
       {/* Intestazione */}
       <div className="flex items-center gap-2">
         <div className="w-7 h-7 rounded-lg bg-secondary text-secondary-foreground flex items-center justify-center flex-shrink-0">

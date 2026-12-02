@@ -89,7 +89,7 @@ export function ProfileView({ onOpenCognitive }: ProfileViewProps = {}) {
           <Skeleton className="h-6 w-40 rounded-full" />
           <Skeleton className="h-4 w-56 rounded-full" />
         </div>
-        <Skeleton className="h-64 rounded-card" />
+        <Skeleton className="squircle-surface h-64 rounded-card" />
       </div>
     );
   }
@@ -180,7 +180,7 @@ export function ProfileView({ onOpenCognitive }: ProfileViewProps = {}) {
       </div>
 
       {/* Esagono Cognitivo */}
-      <div className="rounded-card bg-card border border-outline-variant/60 shadow-level-1 transition-colors duration-200 hover:bg-surface-container-low p-5 space-y-4">
+      <div className="squircle-surface rounded-card bg-card border border-outline-variant/60 shadow-level-1 transition-colors duration-200 hover:bg-surface-container-low p-5 space-y-4">
         <div className="flex items-center gap-2 mb-1">
           <Hexagon className="w-5 h-5 text-foreground" aria-hidden="true" />
           <h2 className="title-medium font-display text-foreground">Esagono Cognitivo</h2>

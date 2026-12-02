@@ -645,7 +645,7 @@ export function PathHero({
         layout
         layoutId={transitioningId ? `course-card-${transitioningId}` : isSelectingCourse ? undefined : `course-card-${active?.id}`}
         transition={effectiveLayoutTransition}
-        className={`relative overflow-hidden rounded-[24px] border border-border bg-card p-6 text-foreground sm:p-6 ${isSelectingCourse && !transitioningId ? "invisible pointer-events-none h-0 overflow-hidden p-0 border-0" : ""}`}
+        className={`squircle-surface relative overflow-hidden rounded-[24px] border border-border bg-card p-6 text-foreground sm:p-6 ${isSelectingCourse && !transitioningId ? "invisible pointer-events-none h-0 overflow-hidden p-0 border-0" : ""}`}
       >
           {heroInner(false)}
         </motion.div>
@@ -699,7 +699,7 @@ export function PathHero({
                       ref={heroRef}
                       layoutId={`course-card-${active?.id}`}
                       transition={effectiveLayoutTransition}
-                      className="relative overflow-hidden rounded-[24px] border border-border bg-card p-6 text-foreground sm:p-6"
+                      className="squircle-surface relative overflow-hidden rounded-[24px] border border-border bg-card p-6 text-foreground sm:p-6"
                       layoutScroll
                     >
                       {heroInner(true)}

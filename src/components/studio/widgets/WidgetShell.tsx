@@ -24,7 +24,7 @@ interface WidgetShellProps {
 
 export function WidgetShell({ title, caption, readouts, onReset, children }: WidgetShellProps) {
   return (
-    <div className="my-4 rounded-2xl border-2 border-outline-variant bg-surface-container-lowest overflow-hidden">
+    <div className="squircle-surface my-4 rounded-2xl border-2 border-outline-variant bg-surface-container-lowest overflow-hidden">
       <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
         <p className="title-small text-foreground">{title}</p>
         {onReset && (

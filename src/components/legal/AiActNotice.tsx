@@ -41,7 +41,7 @@ export function AiActFirstOpen() {
     <div
       role="dialog"
       aria-labelledby="ai-act-first-open"
-      className="mx-3 mt-3 rounded-lg border border-border bg-card p-4"
+      className="squircle-surface mx-3 mt-3 rounded-lg border border-border bg-card p-4"
     >
       <p id="ai-act-first-open" className="text-base leading-6 text-foreground">
         {AI_FIRST_OPEN}

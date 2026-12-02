@@ -219,7 +219,7 @@ export function CourseSelector({
             onPointerCancel={clearLongPress}
             onContextMenu={(e) => e.preventDefault()}
             className={cn(
-              "flex min-w-0 flex-1 items-center gap-4 rounded-card border border-border bg-card px-4 py-4 text-left select-none touch-none",
+              "squircle-surface flex min-w-0 flex-1 items-center gap-4 rounded-card border border-border bg-card px-4 py-4 text-left select-none touch-none",
               "transition-colors duration-200",
               multi && "hover:bg-surface-container-high active:bg-surface-container-highest",
             )}
@@ -268,7 +268,7 @@ export function CourseSelector({
             style={{ top: menuPos.top, right: menuPos.right }}
             data-studio=""
             className={cn(
-              "studio-surface fixed z-[86] min-w-[200px] rounded-md bg-popover shadow-level-3 border border-outline-variant/60 p-2",
+              "squircle-surface studio-surface fixed z-[86] min-w-[200px] rounded-md bg-popover shadow-level-3 border border-outline-variant/60 p-2",
               "animate-in fade-in-0 zoom-in-95 duration-200 ease-m3-emphasized-decel origin-top-right",
             )}
           >
@@ -331,7 +331,7 @@ export function CourseSelector({
             aria-label="Seleziona un percorso"
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "w-full max-w-sm rounded-card border border-border bg-card p-6",
+              "squircle-surface w-full max-w-sm rounded-card border border-border bg-card p-6",
               "animate-in fade-in-0 zoom-in-95 duration-300 ease-m3-emphasized-decel",
             )}
           >

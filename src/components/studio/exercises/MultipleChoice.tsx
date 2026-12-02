@@ -54,7 +54,7 @@ export function MultipleChoice({
               onClick={() => handleSelect(index)}
               disabled={showResult}
               className={cn(
-                "w-full rounded-card border-2 p-4 text-left font-normal transition-[transform,border-color,background-color] duration-150",
+                "squircle-surface w-full rounded-card border-2 p-4 text-left font-normal transition-[transform,border-color,background-color] duration-150",
                 // Default
                 !showResult && !isSelected && "border-outline-variant bg-surface-container-lowest text-foreground hover:border-white/50 hover:bg-white/5 active:scale-[0.97]",
                 // Selected pre-submit
@@ -102,7 +102,7 @@ export function MultipleChoice({
           role="status"
           aria-live="polite"
           className={cn(
-          "flex items-center justify-center gap-2 rounded-2xl border p-4 text-center font-medium animate-fade-up",
+          "squircle-surface flex items-center justify-center gap-2 rounded-2xl border p-4 text-center font-medium animate-fade-up",
           isCorrect
             ? "border-success bg-success/10 text-success"
             : "border-destructive bg-destructive/10 text-destructive"

@@ -149,7 +149,7 @@ export function ChangePreview({
                   const checkboxId = `${id}-change-${row.index}`;
                   const detailId = `${checkboxId}-detail`;
                   return (
-                    <li key={checkboxId} className="rounded-xl border border-border bg-background">
+                    <li key={checkboxId} className="squircle-surface rounded-xl border border-border bg-background">
                       <label htmlFor={checkboxId} className="flex min-h-11 cursor-pointer items-center gap-3 p-2">
                         <input
                           id={checkboxId}
@@ -176,7 +176,7 @@ export function ChangePreview({
           ))}
 
           {warnings.length > 0 && (
-            <section className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4" aria-labelledby={`${id}-warnings`}>
+            <section className="squircle-surface rounded-xl border border-amber-500/50 bg-amber-500/10 p-4" aria-labelledby={`${id}-warnings`}>
               <h3 id={`${id}-warnings`} className="font-semibold">{t("piano.changePreview.warningsTitle")}</h3>
               <p className="mt-1 text-sm">{t("piano.changePreview.warningsSummary", { count: warnings.length })}</p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">

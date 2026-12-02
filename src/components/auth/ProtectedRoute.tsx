@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { SplashScreen } from "@/components/shared/SplashScreen";
+import { SquiCircleFilterStatic } from "@/components/ui/skiper-ui/skiper63";
 import { useSplashGate } from "@/hooks/useSplashGate";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -36,5 +37,10 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   // Se è arrivato qui, è loggato (o con Google o con User/Pass). Fallo passare!
-  return <>{children}</>;
+  return (
+    <>
+      <SquiCircleFilterStatic />
+      {children}
+    </>
+  );
 }

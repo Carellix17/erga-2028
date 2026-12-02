@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * Ora scriviamo direttamente il token vero, che è quello che si vedeva già.
  */
 export const CORE_CARD_CLASS =
-  "core-surface core-radius border text-white shadow-none";
+  "squircle-surface core-surface core-radius border text-white shadow-none";
 
 interface CoreCardProps {
   /** Titolo della scheda (diventa anche il nome accessibile della sezione). */

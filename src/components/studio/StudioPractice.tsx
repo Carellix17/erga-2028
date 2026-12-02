@@ -54,7 +54,7 @@ function LauncherCard({
       type="button"
       onClick={onClick}
       aria-label={`Apri ${label}`}
-      className="flex min-h-[92px] flex-col items-start gap-2 rounded-card border border-border bg-card p-4 text-left text-foreground transition-[transform,background-color] duration-150 hover:bg-white/5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none"
+      className="squircle-surface flex min-h-[92px] flex-col items-start gap-2 rounded-card border border-border bg-card p-4 text-left text-foreground transition-[transform,background-color] duration-150 hover:bg-white/5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none"
     >
       <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
       <span className="w-full min-w-0">
@@ -139,7 +139,7 @@ export function ModuleHeaderCard({ courseTitle, moduleIndex, moduleTitle, layout
       layout
       layoutId={layoutId}
       transition={{ layout: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
-      className="relative overflow-hidden rounded-card border border-border bg-card text-foreground"
+      className="squircle-surface relative overflow-hidden rounded-card border border-border bg-card text-foreground"
     >
       <div className="relative p-4">
         <div className="pr-14">
@@ -209,7 +209,8 @@ export function SheetDrawer({ title, step, onClose, children }: SheetDrawerProps
       />
       <motion.div
         data-step={step}
-        className="absolute inset-x-4 bottom-0 flex h-[100dvh] flex-col rounded-t-dialog border border-border bg-popover text-foreground shadow-level-4 sm:inset-x-6"
+        data-squircle-edge="bottom"
+        className="squircle-surface absolute inset-x-4 bottom-0 flex h-[100dvh] flex-col rounded-t-dialog border border-border bg-popover text-foreground shadow-level-4 sm:inset-x-6"
         initial={{ y: "100%" }}
         animate={{ y: step === "active" ? "0%" : "12%" }}
         exit={{ y: "100%" }}

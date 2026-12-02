@@ -298,7 +298,7 @@ export function ModulesOverview({ modules, onOpenModule }: ModulesOverviewProps)
               data-module-row={m.index}
               data-module-state={m.state}
               className={cn(
-                "flex items-center gap-4 rounded-card border px-4 py-4 text-left font-normal transition-[transform,background-color,border-color] duration-150",
+                "squircle-surface flex items-center gap-4 rounded-card border px-4 py-4 text-left font-normal transition-[transform,background-color,border-color] duration-150",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transform-none",
                 isCur && "studio-current border-[#FFFBF4] bg-[#0a0a0a] text-white",
                 !isCur && "border-border bg-card text-foreground",

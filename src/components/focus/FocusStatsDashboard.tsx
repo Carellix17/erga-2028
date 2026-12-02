@@ -212,7 +212,7 @@ export function FocusStatsDashboard() {
   if (dashboard.isError || !data) {
     return (
       <main className="mx-auto flex min-h-[55vh] w-full max-w-lg items-center px-4 py-10 sm:max-w-2xl sm:px-6 lg:max-w-4xl">
-        <section className="w-full rounded-card border border-destructive/25 bg-card p-6 text-center shadow-level-1" aria-labelledby="focus-stats-error-title">
+        <section className="squircle-surface w-full rounded-card border border-destructive/25 bg-card p-6 text-center shadow-level-1" aria-labelledby="focus-stats-error-title">
           <Clock3 className="mx-auto h-8 w-8 text-destructive" aria-hidden="true" />
           <h2 id="focus-stats-error-title" className="mt-4 font-display text-xl font-semibold text-foreground">
             {t("focusStats.error.title")}
@@ -278,7 +278,7 @@ export function FocusStatsDashboard() {
           </div>
         </section>
 
-        <section aria-labelledby="focus-timeline-title" className="overflow-hidden rounded-card border border-border bg-card shadow-level-1">
+        <section aria-labelledby="focus-timeline-title" className="squircle-surface overflow-hidden rounded-card border border-border bg-card shadow-level-1">
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
@@ -432,7 +432,7 @@ export function FocusStatsDashboard() {
         </section>
 
         {recentSessions.length > 0 && (
-          <section aria-labelledby="recent-focus-title" className="overflow-hidden rounded-card border border-border bg-card shadow-level-1">
+          <section aria-labelledby="recent-focus-title" className="squircle-surface overflow-hidden rounded-card border border-border bg-card shadow-level-1">
             <div className="flex items-baseline justify-between gap-4 px-5 py-5 sm:px-6">
               <h2 id="recent-focus-title" className="font-display text-xl font-semibold text-foreground">
                 {t("focusStats.recent.title")}

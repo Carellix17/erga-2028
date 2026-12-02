@@ -77,7 +77,7 @@ export function SubscriptionSheet({ open, onOpenChange, currentTier }: Subscript
 
         <div className="flex-1 overflow-y-auto pb-6 space-y-6">
           {/* Current plan card — minimal editorial */}
-          <div className="relative rounded-2xl p-5 overflow-hidden bg-surface-container border border-outline-variant/40 shadow-sm">
+          <div className="squircle-surface relative rounded-2xl p-5 overflow-hidden bg-surface-container border border-outline-variant/40 shadow-sm">
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-foreground/5 flex items-center justify-center border border-outline-variant/40">
@@ -152,7 +152,7 @@ function UpgradeSection({ currentTier }: { currentTier: PlanTier }) {
 
   if (currentTier === "pro") {
     return (
-      <div className="bg-surface-container rounded-2xl p-4 border border-outline-variant/30">
+      <div className="squircle-surface bg-surface-container rounded-2xl p-4 border border-outline-variant/30">
         <p className="text-muted-foreground body-small mb-3">
           Puoi cambiare metodo di pagamento, vedere le fatture o disdire. Se disdici resti Pro fino alla fine del periodo già pagato.
         </p>
@@ -174,7 +174,7 @@ function UpgradeSection({ currentTier }: { currentTier: PlanTier }) {
   }
 
   return (
-    <div className="bg-surface-container rounded-2xl p-4 border border-outline-variant/30">
+    <div className="squircle-surface bg-surface-container rounded-2xl p-4 border border-outline-variant/30">
       <div className="flex items-center gap-3 mb-3">
         <div className="w-10 h-10 rounded-lg bg-surface-container-highest border border-outline-variant/50 flex items-center justify-center">
           <Crown className="w-5 h-5 text-foreground/70" aria-hidden="true" />

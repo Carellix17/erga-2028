@@ -18,7 +18,7 @@ export function HomeDashboardSkeleton() {
 
       <div className="flex min-w-0 flex-col gap-4">
         {/* Percorso da riprendere: titolo, lezione, progressione e CTA. */}
-        <div className="min-w-0 rounded-[24px] border border-[#212327] bg-[#FFFBF4] p-5 sm:p-6">
+        <div className="squircle-surface min-w-0 rounded-[24px] border border-[#212327] bg-[#FFFBF4] p-5 sm:p-6">
           <Skeleton className="h-8 w-1/2 max-w-[22ch]" />
           <Skeleton className="mt-3 h-6 w-3/4" />
           <Skeleton className="mt-2 h-4 w-1/2" />
@@ -26,7 +26,7 @@ export function HomeDashboardSkeleton() {
           <Skeleton className="mt-4 h-12 w-full sm:w-48" />
         </div>
 
-        <div className="rounded-[24px] border border-[#212327] bg-[#FFFBF4] p-5 sm:p-6">
+        <div className="squircle-surface rounded-[24px] border border-[#212327] bg-[#FFFBF4] p-5 sm:p-6">
           <Skeleton className="h-6 w-40" />
           <Skeleton className="mt-3 h-[60px] w-full rounded-[24px]" />
           <Skeleton className="mt-2 h-[60px] w-full rounded-[24px]" />

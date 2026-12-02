@@ -27,7 +27,7 @@ export default function SettingsLanguage() {
       <SettingsHeader title={t("common.language")} subtitle={t("settings.languageSubtitle")} />
       <main className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-6 pb-32 sm:px-6 md:max-w-2xl lg:max-w-4xl">
         <RoomClarify screenKey="impostazioni-lingua" className="flex flex-col gap-6">
-        <section className="erga-settings-panel space-y-4 rounded-[24px] p-6">
+        <section className="squircle-surface erga-settings-panel space-y-4 rounded-[24px] p-6">
           <div className="mb-1 flex items-center gap-2">
             <Languages className="h-5 w-5 text-foreground" />
             <h2 className="title-medium font-display text-foreground">{t("common.language")}</h2>

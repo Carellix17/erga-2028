@@ -20,7 +20,7 @@ function Row({
   icon: Icon, title, desc, children,
 }: { icon: typeof Type; title: string; desc: string; children: React.ReactNode }) {
   return (
-    <section className="erga-settings-panel space-y-4 rounded-[24px] p-6">
+    <section className="squircle-surface erga-settings-panel space-y-4 rounded-[24px] p-6">
       <div className="flex items-start gap-3">
         <div className="erga-list-item-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-button">
           <Icon className="h-5 w-5 text-foreground" />

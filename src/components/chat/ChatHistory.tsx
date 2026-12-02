@@ -33,7 +33,7 @@ export function ChatHistory({ conversations, activeId, onSelect, onNew, onDelete
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col h-full bg-surface-container rounded-2xl shadow-level-1 overflow-hidden">
+    <div className="squircle-surface flex flex-col h-full bg-surface-container rounded-2xl shadow-level-1 overflow-hidden">
       {/* New chat button */}
       <button
         onClick={onNew}

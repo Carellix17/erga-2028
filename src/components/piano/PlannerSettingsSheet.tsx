@@ -148,7 +148,7 @@ export function PlannerSettingsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="core-surface core-radius max-h-[92vh] overflow-y-auto border pb-safe text-white">
+      <SheetContent side="bottom" data-squircle-edge="none" className="core-surface core-radius max-h-[92vh] overflow-y-auto border pb-safe text-white">
         <SheetHeader className="mb-5 pr-10 text-left">
           <SheetTitle>{t("piano.settings.title")}</SheetTitle>
           <SheetDescription>{t("piano.settings.description")}</SheetDescription>
@@ -168,7 +168,7 @@ export function PlannerSettingsSheet({
           </div>
         ) : draft ? (
           <form className="space-y-5" onSubmit={handleSubmit}>
-            <section className="core-radius space-y-4 border border-[#6a6e74] p-4">
+            <section className="squircle-surface core-radius space-y-4 border border-[#6a6e74] p-4">
               <div>
                 <h3 className="font-semibold">{t("piano.settings.dailyLimitsTitle")}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{t("piano.settings.dailyLimitsDescription")}</p>
@@ -193,7 +193,7 @@ export function PlannerSettingsSheet({
               </div>
             </section>
 
-            <section className="core-radius space-y-4 border border-[#6a6e74] p-4">
+            <section className="squircle-surface core-radius space-y-4 border border-[#6a6e74] p-4">
               <h3 className="font-semibold">{t("piano.settings.behaviorTitle")}</h3>
               <div className="flex min-h-11 items-center justify-between gap-4">
                 <Label htmlFor="planner-ask-before-move" className="leading-relaxed">
@@ -217,7 +217,7 @@ export function PlannerSettingsSheet({
               </div>
             </section>
 
-            <section className="core-radius space-y-4 border border-[#6a6e74] p-4">
+            <section className="squircle-surface core-radius space-y-4 border border-[#6a6e74] p-4">
               <div>
                 <h3 className="font-semibold">{t("piano.settings.subjectTypesTitle")}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{t("piano.settings.subjectTypesDescription")}</p>
@@ -261,7 +261,7 @@ export function PlannerSettingsSheet({
               )}
             </section>
 
-            <section className="core-radius space-y-4 border border-[#6a6e74] p-4">
+            <section className="squircle-surface core-radius space-y-4 border border-[#6a6e74] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold">{t("piano.settings.blockSettingsTitle")}</h3>
                 <Badge variant="secondary">{t("piano.settings.proLabel")}</Badge>

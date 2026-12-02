@@ -28,8 +28,8 @@ export function EserciziMenuSkeleton() {
       </div>
       <div className="space-y-3 pt-4">
         <Skeleton className="h-5 w-32 rounded-button" />
-        <Skeleton className="h-20 rounded-card" />
-        <Skeleton className="h-20 rounded-card" />
+        <Skeleton className="squircle-surface h-20 rounded-card" />
+        <Skeleton className="squircle-surface h-20 rounded-card" />
       </div>
     </div>
   );
@@ -46,8 +46,8 @@ export function EserciziGenerationSkeleton() {
         <Skeleton className="h-3 w-24 rounded-pill mx-auto" />
       </div>
       <div className="w-full max-w-sm space-y-2 pt-4">
-        <Skeleton className="h-16 rounded-card" />
-        <Skeleton className="h-16 rounded-card" />
+        <Skeleton className="squircle-surface h-16 rounded-card" />
+        <Skeleton className="squircle-surface h-16 rounded-card" />
       </div>
     </div>
   );
@@ -55,7 +55,7 @@ export function EserciziGenerationSkeleton() {
 
 export function EserciziCardSkeleton() {
   return (
-    <div className="rounded-card border border-border bg-card p-5 space-y-4 animate-pulse" aria-hidden="true">
+    <div className="squircle-surface rounded-card border border-border bg-card p-5 space-y-4 animate-pulse" aria-hidden="true">
       <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-16 rounded-pill" />
         <Skeleton className="h-4 w-12 rounded-full" />
@@ -81,7 +81,7 @@ export function LessonPickerSkeleton() {
         </div>
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="w-full flex items-center gap-3 p-4 rounded-2xl border bg-surface-container">
+            <div key={i} className="squircle-surface w-full flex items-center gap-3 p-4 rounded-2xl border bg-surface-container">
               <Skeleton className="h-5 w-5 rounded" />
               <Skeleton className="h-5 w-3/4 rounded-button" />
             </div>

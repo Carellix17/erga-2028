@@ -40,7 +40,7 @@ function CalloutBlockquote({ children }: { children?: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "my-3 rounded-card border border-border bg-card px-4 py-3 leading-relaxed text-foreground [&>p]:m-0 [&_strong]:font-normal"
+        "squircle-surface my-3 rounded-card border border-border bg-card px-4 py-3 leading-relaxed text-foreground [&>p]:m-0 [&_strong]:font-normal"
       )}
     >
       {children}
@@ -565,7 +565,7 @@ function ExplanationPartStep({ part, partNumber, totalParts, figures, figuresLoa
       <div className={cn(
         "space-y-4 py-6",
         isExample
-          ? "rounded-card border border-border bg-card"
+          ? "squircle-surface rounded-card border border-border bg-card"
           : "bg-transparent"
       )}>
         {segments.map((seg, i) => {
@@ -581,7 +581,7 @@ function ExplanationPartStep({ part, partNumber, totalParts, figures, figuresLoa
           }
           // fig-pending: il segnaposto esiste solo mentre la figura è in lavorazione
           return (
-            <div key={i} className="rounded-2xl bg-surface-container-highest/60 border-2 border-dashed border-outline-variant/60 p-6 flex flex-col items-center justify-center gap-2 min-h-[140px]">
+            <div key={i} className="squircle-surface rounded-2xl bg-surface-container-highest/60 border-2 border-dashed border-outline-variant/60 p-6 flex flex-col items-center justify-center gap-2 min-h-[140px]">
               <Loader2 className="w-6 h-6 text-foreground animate-spin" />
               <p className="body-small text-muted-foreground">{t("lesson.loadingFigure")}</p>
             </div>
@@ -604,7 +604,7 @@ function ExampleStep({ example }: { example: string }) {
       </div>
       {/* V2-01: l'esempio porta l'ACCENTO MATERIA (tinta leggera del colore
           del corso, bordo al 30%): stesso trattamento dei callout della lettura. */}
-      <div className="space-y-4 rounded-card border border-border bg-card p-6 sm:p-6">
+      <div className="squircle-surface space-y-4 rounded-card border border-border bg-card p-6 sm:p-6">
         <div className="font-reading text-[1.125rem] font-normal text-foreground/90 leading-[1.65] prose prose-sm max-w-none prose-p:font-normal prose-p:leading-[1.65] prose-strong:font-semibold prose-table:rounded-card prose-table:overflow-hidden prose-th:bg-secondary/70 prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 prose-td:border-t prose-td:border-outline-variant/60">
           <LessonMarkdown>{example}</LessonMarkdown>
         </div>
@@ -644,7 +644,7 @@ function ExerciseStep({
           ))}
         </div>
       </div>
-      <div className="rounded-card border border-border bg-card p-6 shadow-tactile">
+      <div className="squircle-surface rounded-card border border-border bg-card p-6 shadow-tactile">
         <ExerciseRenderer exercise={exercise} onComplete={onComplete} isCompleted={isCompleted} />
       </div>
     </div>

@@ -2327,6 +2327,23 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
   box-shadow: none;
 }
 .core-radius { border-radius: 24px; }
+
+/* Skiper UI, Skiper 63. Keep the 24px base radius on authenticated surfaces,
+   including panels portalled outside the app shell. */
+:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface {
+  border-radius: 24px;
+  corner-shape: squircle;
+  filter: url(#SkiperSquiCircleFilterLayout);
+}
+
+:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="top"] { border-radius: 0 0 24px 24px; }
+:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="right"] { border-radius: 24px 0 0 24px; }
+:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="bottom"] { border-radius: 24px 24px 0 0; }
+:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="left"] { border-radius: 0 24px 24px 0; }
+
+@media (forced-colors: active) {
+  :root:has(#SkiperSquiCircleFilterLayout) .squircle-surface { filter: none; }
+}
 .core-ivory {
   background-color: #FFFBF4;
   color: #0a0a0a;

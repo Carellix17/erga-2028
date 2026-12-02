@@ -49,7 +49,7 @@ export function CognitiveHexagonEditor({ onOpenDiagnostic }: Props) {
               {DIMENSIONS.map((d) => (
                 <div
                   key={d.key}
-                  className="core-surface core-radius border px-2 py-3 text-center"
+                  className="squircle-surface core-surface core-radius border px-2 py-3 text-center"
                 >
                   <div className="font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#D8CFBC]">
                     {d.label}

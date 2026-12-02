@@ -52,7 +52,7 @@ export function TrueFalse({
               onClick={() => handleSelect(value)}
               disabled={showResult}
               className={cn(
-                "flex flex-col items-center gap-2 rounded-card border-2 p-6 font-normal transition-[transform,border-color,background-color] duration-150",
+                "squircle-surface flex flex-col items-center gap-2 rounded-card border-2 p-6 font-normal transition-[transform,border-color,background-color] duration-150",
                 !showResult && !isSelected && "border-outline-variant bg-surface-container-lowest text-foreground hover:border-white/50 active:scale-[0.95]",
                 !showResult && isSelected && "border-foreground bg-white/10 text-foreground",
                 showResult && isCorrectOption && "border-success bg-success/10 animate-feedback-correct",
@@ -93,7 +93,7 @@ export function TrueFalse({
           role="status"
           aria-live="polite"
           className={cn(
-            "flex items-center justify-center gap-2 rounded-2xl border p-4 text-center font-medium animate-fade-up",
+            "squircle-surface flex items-center justify-center gap-2 rounded-2xl border p-4 text-center font-medium animate-fade-up",
             isCorrect ? "border-success bg-success/10 text-success" : "border-destructive bg-destructive/10 text-destructive"
           )}>
           {isCorrect ? (

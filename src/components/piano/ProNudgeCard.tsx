@@ -158,7 +158,7 @@ export function ProNudgeCard({ userId, isPro, subscriptionLoading = false }: Pro
 
   return (
     <>
-      <aside className="space-y-3 rounded-xl border border-cognitive/30 bg-cognitive/5 p-4">
+      <aside className="squircle-surface space-y-3 rounded-xl border border-cognitive/30 bg-cognitive/5 p-4">
         <div className="space-y-1">
           <h3 className="font-semibold text-foreground">{t("piano.pro.nudge.title")}</h3>
           <p className="text-sm leading-relaxed text-muted-foreground">{t("piano.pro.nudge.description")}</p>

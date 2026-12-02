@@ -97,7 +97,7 @@ export function GenerationProgress({
   // ─────────────────────────── PANNELLO COMPATTO (P24) ───────────────────────────
   if (compact) {
     return (
-      <div className="mt-4 rounded-card bg-card border border-border p-6 animate-fade-up">
+      <div className="squircle-surface mt-4 rounded-card bg-card border border-border p-6 animate-fade-up">
         <div className="flex items-center gap-3 mb-4">
           <span className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center flex-shrink-0">
             <Sparkles className="w-5 h-5" strokeWidth={1.75} />
@@ -209,7 +209,7 @@ export function GenerationProgress({
             <div
               key={step.id}
               className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-card transition-colors duration-300",
+                "squircle-surface flex items-center gap-3 px-4 py-3 rounded-card transition-colors duration-300",
                 isActive && "bg-surface-container-high",
                 isComplete && "opacity-60",
                 isPending && "opacity-40"

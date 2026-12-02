@@ -31,7 +31,7 @@ export function FillBlank({
 
   return (
     <div className="space-y-6">
-      <div className="title-medium text-foreground leading-relaxed p-4 rounded-2xl bg-surface-container">
+      <div className="squircle-surface title-medium text-foreground leading-relaxed p-4 rounded-2xl bg-surface-container">
         {parts.map((part, index) => (
           <span key={index}>
             <MathText text={part} />
@@ -81,12 +81,12 @@ export function FillBlank({
       {showResult && (
         <div role="status" aria-live="polite" className="animate-fade-up">
           {isCorrect ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl border border-success bg-success/10 p-4 text-center font-medium text-success">
+            <div className="squircle-surface flex items-center justify-center gap-2 rounded-2xl border border-success bg-success/10 p-4 text-center font-medium text-success">
               <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
               {t("exercise.exact")}
             </div>
           ) : (
-            <div className="rounded-2xl border border-success bg-surface-container-low p-4 text-center">
+            <div className="squircle-surface rounded-2xl border border-success bg-surface-container-low p-4 text-center">
               <p className="mb-1 inline-flex items-center gap-1 body-small text-muted-foreground">
                 <XCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
                 {t("exercise.correctAnswer")}

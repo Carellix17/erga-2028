@@ -44,7 +44,7 @@ export function AccountAccessCard() {
   };
 
   return (
-    <section className="erga-settings-panel space-y-3 rounded-[24px] p-6" aria-labelledby="settings-access-title">
+    <section className="squircle-surface erga-settings-panel space-y-3 rounded-[24px] p-6" aria-labelledby="settings-access-title">
       <div className="flex items-center gap-2 mb-3">
         <ShieldCheck className="w-5 h-5 text-foreground" aria-hidden="true" />
         <h2 id="settings-access-title" className="title-medium font-display text-foreground">

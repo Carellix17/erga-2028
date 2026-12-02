@@ -74,8 +74,8 @@ export default function SettingsAccount() {
         {isLoading ? (
           <div className="space-y-6">
             <Skeleton className="h-24 w-24 rounded-card mx-auto" />
-            <Skeleton className="h-56 rounded-card" />
-            <Skeleton className="h-44 rounded-card" />
+            <Skeleton className="squircle-surface h-56 rounded-card" />
+            <Skeleton className="squircle-surface h-44 rounded-card" />
           </div>
         ) : (
           <>
@@ -103,7 +103,7 @@ export default function SettingsAccount() {
             </div>
 
             {/* Dati personali */}
-            <section className="erga-settings-panel space-y-4 rounded-[24px] p-6">
+            <section className="squircle-surface erga-settings-panel space-y-4 rounded-[24px] p-6">
               <div className="flex items-center gap-2 mb-1">
                 <User className="w-5 h-5 text-foreground" />
                 <h2 className="title-medium font-display text-foreground">Dati personali</h2>
@@ -154,7 +154,7 @@ export default function SettingsAccount() {
             </section>
 
             {/* Tipo di istituto */}
-            <section className="erga-settings-panel space-y-4 rounded-[24px] p-6">
+            <section className="squircle-surface erga-settings-panel space-y-4 rounded-[24px] p-6">
               <div className="flex items-center gap-2 mb-1">
                 <GraduationCap className="w-5 h-5 text-foreground" />
                 <h2 className="title-medium font-display text-foreground">Tipo di istituto</h2>
@@ -176,7 +176,7 @@ export default function SettingsAccount() {
             <NotificationsCard />
 
             {/* Zona pericolosa */}
-            <section className="erga-settings-panel space-y-3 rounded-[24px] p-6">
+            <section className="squircle-surface erga-settings-panel space-y-3 rounded-[24px] p-6">
               <h2 className="title-medium font-display text-foreground">Elimina account</h2>
               <p className="body-small text-muted-foreground">
                 L'eliminazione rimuove definitivamente i tuoi dati, i percorsi e le lezioni. L'azione non può essere annullata.

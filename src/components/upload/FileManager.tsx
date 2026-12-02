@@ -112,7 +112,7 @@ export function FileManager({ onFileDeleted, onAttachFiles, attaching, focusCont
   );
 
   if (contexts.length === 0) return (
-    <div className="material-surface border border-border/40 bg-card p-6">
+    <div className="squircle-surface material-surface border border-border/40 bg-card p-6">
       <FolderOpen className="mb-3 size-6" aria-hidden="true" />
       <p className="text-base">Nessun file caricato</p>
       <p className="body-small mt-1">Aggiungi i tuoi materiali dalla scheda Caricamento.</p>
@@ -137,13 +137,13 @@ export function FileManager({ onFileDeleted, onAttachFiles, attaching, focusCont
         </div>
 
         {openContext.new_material_pending && (
-          <div className="material-surface border border-border/40 bg-card px-4 py-3 text-sm">
+          <div className="squircle-surface material-surface border border-border/40 bg-card px-4 py-3 text-sm">
             Hai aggiunto nuovo materiale. Rigenera il percorso dal menu di Studio per includerlo nelle lezioni.
           </div>
         )}
 
         {isWeb ? (
-          <div className="material-surface flex items-center gap-3 border border-border/40 bg-card p-4">
+          <div className="squircle-surface material-surface flex items-center gap-3 border border-border/40 bg-card p-4">
             <Globe className="size-5 shrink-0" aria-hidden="true" />
             <p className="body-small text-muted-foreground">
               Questo percorso è nato dal web o dall'AI: nessun file nel deposito.
@@ -157,7 +157,7 @@ export function FileManager({ onFileDeleted, onAttachFiles, attaching, focusCont
               return (
                 <div
                   key={path}
-                  className="material-surface flex items-center gap-3 border border-border/40 bg-card p-3"
+                  className="squircle-surface material-surface flex items-center gap-3 border border-border/40 bg-card p-3"
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
                   <p className="min-w-0 flex-1 break-words text-base">{name}</p>

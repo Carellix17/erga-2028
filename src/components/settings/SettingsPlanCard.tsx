@@ -31,7 +31,7 @@ export function SettingsPlanCard() {
 
   return (
     <section aria-label={t("settings.plan.eyebrow")}>
-      <article className="erga-settings-panel w-full rounded-[24px] p-6 text-left">
+      <article className="squircle-surface erga-settings-panel w-full rounded-[24px] p-6 text-left">
           <p className="text-sm leading-none text-[#3a3f45]">
             {t("settings.plan.eyebrow")}
           </p>

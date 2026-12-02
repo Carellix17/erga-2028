@@ -562,7 +562,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                     key={lesson.id}
                     onClick={() => toggleLessonSelection(lesson.id)}
                     className={cn(
-                      "w-full flex items-center gap-3 p-4 rounded-2xl border transition-all active:scale-[0.98]",
+                      "squircle-surface w-full flex items-center gap-3 p-4 rounded-2xl border transition-all active:scale-[0.98]",
                       selectedLessonIds.includes(lesson.id)
                         ? "bg-primary-container border-white/30 shadow-level-1"
                         : "bg-surface-container border-outline-variant/30 hover:bg-surface-container-high"
@@ -591,7 +591,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
             {selectedLessonIds.length > 0 && (() => {
               const { min, max } = exerciseRangeFor(selectedLessonIds.length);
               return (
-                <div className="mb-4 p-3 rounded-2xl bg-surface-container-low border border-outline-variant/30">
+                <div className="squircle-surface mb-4 p-3 rounded-2xl bg-surface-container-low border border-outline-variant/30">
                   <div className="flex items-center justify-between mb-2">
                     <span className="label-medium text-foreground">Numero di esercizi</span>
                     <span className="label-large font-display font-semibold text-brand-deep">{exerciseCount}</span>
@@ -647,7 +647,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                   setView("generate");
                 }
               }}
-              className="group relative overflow-hidden text-left p-6 rounded-2xl bg-primary text-primary-foreground shadow-level-2 transition-all duration-200 ease-m3-emphasized active:scale-[0.98]"
+              className="squircle-surface group relative overflow-hidden text-left p-6 rounded-2xl bg-primary text-primary-foreground shadow-level-2 transition-all duration-200 ease-m3-emphasized active:scale-[0.98]"
             >
               <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-primary-foreground/10 blur-2xl" />
               <div className="relative space-y-3">
@@ -666,7 +666,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
 
             <button
               onClick={() => setView("history")}
-              className="group relative overflow-hidden text-left p-6 rounded-2xl bg-tertiary-container text-foreground shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] border border-outline-variant/60"
+              className="squircle-surface group relative overflow-hidden text-left p-6 rounded-2xl bg-tertiary-container text-foreground shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] border border-outline-variant/60"
             >
               <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-tertiary/10 blur-2xl" />
               <div className="relative space-y-3">
@@ -719,7 +719,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                 <button
                   key={course.id}
                   onClick={() => loadLessonsForCourse(course.id)}
-                  className="w-full flex items-center gap-3 p-4 rounded-2xl border bg-surface-container border-outline-variant/30 hover:bg-surface-container-high transition-all active:scale-[0.98]"
+                  className="squircle-surface w-full flex items-center gap-3 p-4 rounded-2xl border bg-surface-container border-outline-variant/30 hover:bg-surface-container-high transition-all active:scale-[0.98]"
                 >
                   <BookOpen className="w-5 h-5 text-brand-deep flex-shrink-0" />
                   <span className="label-large text-foreground truncate">
@@ -764,7 +764,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                   const wrong = (r.details || []).filter((d) => !d.ok);
                   const expanded = expandedResultId === r.id;
                   return (
-                    <div key={r.id} className="rounded-2xl bg-surface-container-high border border-outline-variant/30 shadow-level-1 overflow-hidden">
+                    <div key={r.id} className="squircle-surface rounded-2xl bg-surface-container-high border border-outline-variant/30 shadow-level-1 overflow-hidden">
                       <button
                         onClick={() => setExpandedResultId(expanded ? null : r.id)}
                         className="w-full flex items-center gap-3 p-4 text-left hover:bg-foreground/[0.03] transition-colors"
@@ -794,7 +794,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                             <p className="body-small text-success">Nessun errore: perfetto</p>
                           ) : (
                             wrong.map((d, i) => (
-                              <div key={i} className="space-y-1 rounded-xl border border-destructive bg-destructive/10 p-3">
+                              <div key={i} className="squircle-surface space-y-1 rounded-xl border border-destructive bg-destructive/10 p-3">
                                 <p className="flex items-start gap-2 body-small font-medium text-foreground">
                                   <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
                                   {d.q}
@@ -855,7 +855,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                       <button
                         key={job.id}
                         onClick={() => openPastJob(job)}
-                        className="w-full flex items-center gap-3 p-4 rounded-2xl border bg-tertiary-container/30 border-outline-variant/30 hover:bg-tertiary-container/60 transition-all active:scale-[0.98]"
+                        className="squircle-surface w-full flex items-center gap-3 p-4 rounded-2xl border bg-tertiary-container/30 border-outline-variant/30 hover:bg-tertiary-container/60 transition-all active:scale-[0.98]"
                       >
                         <div className="w-10 h-10 rounded-2xl bg-tertiary-container flex items-center justify-center flex-shrink-0">
                           <Dumbbell className="w-5 h-5 text-tertiary" />
@@ -923,7 +923,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
               Da ripassare ({results.filter((r) => !r.isCorrect).length}):
             </p>
             {results.filter((r) => !r.isCorrect).map((r, i) => (
-              <div key={i} className="space-y-2 rounded-2xl border border-destructive bg-destructive/10 p-3 text-left">
+              <div key={i} className="squircle-surface space-y-2 rounded-2xl border border-destructive bg-destructive/10 p-3 text-left">
                 <p className="flex items-start gap-2 body-small font-medium text-foreground">
                   <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
                   {r.exercise.question}
@@ -1020,7 +1020,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                       onClick={() => setUserAnswer(opt)}
                       disabled={showResult}
                       className={cn(
-                        "w-full text-left p-4 rounded-xl border transition-all duration-200",
+                        "squircle-surface w-full text-left p-4 rounded-xl border transition-all duration-200",
                         !showResult && (
                           userAnswer === opt
                             ? "bg-primary text-primary-foreground border-primary shadow-level-1"
@@ -1114,7 +1114,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
         {/* Result feedback — outside slide, fade only */}
         {showResult && (
           <div className={cn(
-            "p-4 rounded-2xl border animate-fade-up mt-4",
+            "squircle-surface p-4 rounded-2xl border animate-fade-up mt-4",
             results[results.length - 1]?.isCorrect
               ? "border-success bg-success/10"
               : "border-destructive bg-destructive/10"

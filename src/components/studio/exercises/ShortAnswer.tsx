@@ -55,7 +55,7 @@ export function ShortAnswer({
       {showResult && (
         <div role="status" aria-live="polite" className="space-y-3 animate-fade-up">
           <div className={cn(
-            "p-4 rounded-2xl font-medium flex items-center gap-2",
+            "squircle-surface p-4 rounded-2xl font-medium flex items-center gap-2",
             isGood ? "bg-success-container text-success animate-feedback-correct" : "bg-warning/10 text-warning animate-feedback-wrong"
           )}>
             {isGood ? (
@@ -65,7 +65,7 @@ export function ShortAnswer({
             )}
           </div>
 
-          <div className="p-4 rounded-2xl bg-surface-container-low">
+          <div className="squircle-surface p-4 rounded-2xl bg-surface-container-low">
             <p className="label-medium text-muted-foreground mb-2">{t("exercise.keyConcepts")}</p>
             <div className="flex flex-wrap gap-2">
               {expectedKeywords.map((keyword, index) => (

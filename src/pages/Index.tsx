@@ -197,7 +197,7 @@ const Index = () => {
   if (cognitiveGate.kind === "error") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background p-6">
-        <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-level-1">
+        <div className="squircle-surface w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-level-1">
           <Brain className="mx-auto h-10 w-10 text-brand-deep" />
           <h1 className="mt-3 font-display text-xl font-semibold tracking-tight">
             Non riusciamo a caricare i tuoi dati
@@ -300,7 +300,7 @@ const Index = () => {
         {activeTab === "studio" && cognitive && [cognitive.log_score, cognitive.mem_score, cognitive.foc_score, cognitive.voc_score, cognitive.ans_score, cognitive.app_score].every((s) => s === 50) && (
           <button
             onClick={() => setShowOnboarding(true)}
-            className="interactive-card mt-4 mb-2 flex w-full items-center gap-3 rounded-card border border-border bg-card px-4 py-3 text-left"
+            className="squircle-surface interactive-card mt-4 mb-2 flex w-full items-center gap-3 rounded-card border border-border bg-card px-4 py-3 text-left"
           >
             <Brain className="w-5 h-5 text-brand-deep shrink-0" />
             <div className="flex-1">

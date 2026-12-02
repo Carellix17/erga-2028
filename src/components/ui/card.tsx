@@ -19,7 +19,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        "rounded-card border shadow-none transition-[background-color,border-color] duration-200 ease-in-out",
+        "squircle-surface rounded-card border shadow-none transition-[background-color,border-color] duration-200 ease-in-out",
         CARD_VARIANTS[variant],
         className,
       )}

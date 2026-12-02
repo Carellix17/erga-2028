@@ -145,7 +145,7 @@ export function FinalTest({ exercises, onClose, onComplete }: FinalTestProps) {
                     </div>
                   </div>
                 </div>
-                <div className="p-6 rounded-xl bg-surface-container-high">
+                <div className="squircle-surface p-6 rounded-xl bg-surface-container-high">
                   <ExerciseRenderer
                     exercise={prepared[currentIndex]}
                     onComplete={handleAnswer}

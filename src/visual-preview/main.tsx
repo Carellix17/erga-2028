@@ -12,6 +12,7 @@ import { SaveStatusProvider } from "@/contexts/SaveStatusContext";
 import { HomeView } from "@/components/home/HomeView";
 import { StudioView } from "@/components/studio/StudioView";
 import { UploadSheet } from "@/components/upload/UploadSheet";
+import { SquiCircleFilterStatic } from "@/components/ui/skiper-ui/skiper63";
 import { LessonReaderPreview } from "./LessonReaderPreview";
 import i18n from "@/i18n";
 import "@/index.css";
@@ -65,6 +66,7 @@ export function VisualPreview() {
 
   return (
     <MemoryRouter initialEntries={["/app"]}>
+      <SquiCircleFilterStatic />
       <InteractionFeedback />
       <p className="sr-only">Anteprima isolata · Dati dimostrativi · Nessun accesso al tuo account</p>
       <AppLayout

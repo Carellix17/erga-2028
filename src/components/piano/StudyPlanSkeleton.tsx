@@ -24,7 +24,7 @@ export function StudyPlanSkeleton() {
         </div>
         <div className="planner-month-grid grid grid-cols-7 gap-2">
           {Array.from({ length: 42 }, (_, index) => (
-            <div key={index} className="h-16 min-w-0 animate-pulse rounded-[24px] border border-[#212327] bg-[#191919]" />
+            <div key={index} className="squircle-surface h-16 min-w-0 animate-pulse rounded-[24px] border border-[#212327] bg-[#191919]" />
           ))}
         </div>
       </section>

@@ -233,7 +233,7 @@ export function WeeklyRoutineEditor() {
             </p>
           </div>
         ) : (
-          <div className="core-surface core-radius overflow-hidden border">
+          <div className="squircle-surface core-surface core-radius overflow-hidden border">
             <div className="flex gap-1 border-b border-[#6a6e74] p-2 md:hidden">
               {ROUTINE_DAYS.map((d) => {
                 const active = mobileDay === d.n;

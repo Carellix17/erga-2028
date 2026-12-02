@@ -53,7 +53,7 @@ export function CourseHeroCard({
   const percent = clampPercent(progressPercent);
 
   return (
-    <article className="relative isolate min-w-0 overflow-hidden rounded-[24px] border border-[#212327] bg-[#FFFBF4] text-[#0a0a0a]">
+    <article className="squircle-surface relative isolate min-w-0 overflow-hidden rounded-[24px] border border-[#212327] bg-[#FFFBF4] text-[#0a0a0a]">
       {active ? (
         <div className="relative p-5 sm:p-6">
           <h2 className="max-w-[22ch] break-words text-3xl font-semibold leading-tight tracking-tight text-[#0a0a0a] sm:text-4xl">

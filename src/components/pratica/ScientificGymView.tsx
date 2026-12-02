@@ -290,7 +290,7 @@ export function ScientificGymView({ contextId, contextName }: { contextId?: stri
 
         {/* Preparazione */}
         {stage === "generating" && (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-outline-variant bg-surface-container-lowest p-8 text-center">
+          <div className="squircle-surface flex flex-col items-center gap-3 rounded-2xl border-2 border-outline-variant bg-surface-container-lowest p-8 text-center">
             <Loader2 className="w-8 h-8 animate-spin text-brand-deep" />
             <p className="title-medium text-foreground">{t("gym.generating")}</p>
             <p className="body-medium text-muted-foreground">{t("gym.generatingNote")}</p>
@@ -309,7 +309,7 @@ export function ScientificGymView({ contextId, contextName }: { contextId?: stri
               </span>
             </div>
 
-            <div className="rounded-2xl border-2 border-outline-variant bg-surface-container-lowest p-4 sm:p-6">
+            <div className="squircle-surface rounded-2xl border-2 border-outline-variant bg-surface-container-lowest p-4 sm:p-6">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-surface-container px-3 py-0.5 font-mono text-xs uppercase tracking-wide text-muted-foreground">
                   {ex.kind === "problem" ? t("gym.problem") : t("gym.drill")}
@@ -333,7 +333,7 @@ export function ScientificGymView({ contextId, contextName }: { contextId?: stri
 
               {/* Soluzione */}
               {solutionShown && (
-                <div className="mt-4 rounded-2xl border-2 border-outline-variant bg-surface-container p-4">
+                <div className="squircle-surface mt-4 rounded-2xl border-2 border-outline-variant bg-surface-container p-4">
                   <p className="mb-2 flex items-center gap-2 title-small text-foreground">
                     <Eye className="w-4 h-4" /> {t("gym.solution")}
                   </p>
@@ -414,7 +414,7 @@ export function ScientificGymView({ contextId, contextName }: { contextId?: stri
 
         {/* Risultato */}
         {stage === "done" && (
-          <div className="space-y-4 rounded-2xl border-2 border-outline-variant bg-surface-container-lowest p-6 text-center">
+          <div className="squircle-surface space-y-4 rounded-2xl border-2 border-outline-variant bg-surface-container-lowest p-6 text-center">
             <p className="title-large text-foreground">{t("gym.doneTitle")}</p>
             <p className="font-mono text-3xl text-brand-deep">
               {score}/{exercises.length}

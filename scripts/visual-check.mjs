@@ -173,8 +173,10 @@ async function inspectHome(viewport) {
         return { left: rect.left, top: rect.top, bottom: rect.bottom };
       }),
       nav,
+      dockHasSquircle: !!document.querySelector("nav .squircle-surface, nav.squircle-surface"),
       courseCardColor: courseCardStyle?.backgroundColor,
       courseCardRadius: courseCardStyle?.borderRadius,
+      courseCardFilter: courseCardStyle?.filter,
       courseCardHasImage: !!courseCard?.querySelector("img, [data-cover-root]") ||
         Boolean(courseCardStyle && courseCardStyle.backgroundImage !== "none"),
       actionButtons: ["Interrogazione", "Esercizi", "Carica materiale", "Chat"].map((label) => {
@@ -213,6 +215,8 @@ async function inspectHome(viewport) {
     `${viewport.name}: le attività non sono in ordine verticale`);
   assert.equal(metrics.courseCardColor, "rgb(255, 251, 244)", `${viewport.name}: card del percorso non avorio`);
   assert.equal(metrics.courseCardRadius, "24px", `${viewport.name}: raggio della card del percorso`);
+  assert.match(metrics.courseCardFilter, /#SkiperSquiCircleFilterLayout/, `${viewport.name}: squircle della card del percorso`);
+  assert.equal(metrics.dockHasSquircle, false, `${viewport.name}: la dock conserva la sua forma`);
   assert.equal(metrics.courseCardHasImage, false, `${viewport.name}: immagine nella card del percorso`);
   for (const action of metrics.actionButtons.filter(({ found }) => found)) {
     assert.equal(action.whiteSpace, "normal",
@@ -324,6 +328,7 @@ async function inspectStudio(viewport) {
           iconColors: [...button.querySelectorAll("svg")].map((icon) => getComputedStyle(icon).color),
           background: computed.backgroundColor,
           radius: computed.borderRadius,
+          filter: computed.filter,
         };
       });
       const options = ["Carica PDF", "Carica foto", "Ricerca web"].map((label) => {
@@ -348,6 +353,7 @@ async function inspectStudio(viewport) {
         height: rect.height,
         background: style.backgroundColor,
         radius: style.borderRadius,
+        filter: style.filter,
         font: style.fontFamily,
         buttons,
         text: dialog.textContent ?? "",
@@ -361,12 +367,14 @@ async function inspectStudio(viewport) {
       `${viewport.name}: bottom sheet supera il limite previsto (${JSON.stringify(sheet)})`);
     assert.equal(sheet.background, "rgb(10, 10, 10)");
     assert.equal(sheet.radius, "24px");
+    assert.match(sheet.filter, /#SkiperSquiCircleFilterLayout/);
     assert.match(sheet.font, /Geist/);
     for (const button of sheet.buttons) {
       assert.equal(button.background, "rgb(255, 255, 255)", button.label);
       assert.equal(button.color, "rgb(10, 10, 10)", button.label);
       assert.ok(button.iconColors.every((color) => color === button.color), button.label);
       assert.equal(button.radius, "24px", button.label);
+      assert.equal(button.filter, "none", button.label);
       assert.ok(button.width >= 44 && button.height >= 44, button.label);
     }
     for (const label of ["Carica PDF", "Carica foto", "Ricerca web"]) {

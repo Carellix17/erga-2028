@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export function CourseCardSkeleton() {
   return (
-    <div className="relative w-full overflow-hidden rounded-card border border-inverse-on-surface/15 p-4 sm:p-6 bg-card shadow-level-2 animate-pulse" aria-hidden="true">
+    <div className="squircle-surface relative w-full overflow-hidden rounded-card border border-inverse-on-surface/15 p-4 sm:p-6 bg-card shadow-level-2 animate-pulse" aria-hidden="true">
       <div className="relative z-10 space-y-3">
         <Skeleton className="h-4 w-24 rounded-pill" />
         <Skeleton className="h-6 w-3/4 rounded-button" />

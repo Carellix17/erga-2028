@@ -440,7 +440,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 max-w-lg mx-auto w-full">
          <button
            onClick={() => { setSelectedCourse(contextId); setMode("config"); }}
-           className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 hover:bg-surface-container-high"
+           className="squircle-surface flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 hover:bg-surface-container-high"
          >
            <div className="w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-level-1"><MessageSquare className="w-7 h-7" /></div>
            <span className="label-large text-foreground font-semibold tracking-tight">Domande</span>
@@ -448,7 +448,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
          </button>
          <button
            onClick={() => { setSelectedCourse(contextId); startInterrogazione(contextId, "free"); }}
-           className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 hover:bg-surface-container-high"
+           className="squircle-surface flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 hover:bg-surface-container-high"
          >
            <div className="w-14 h-14 rounded-full bg-tertiary text-tertiary-foreground flex items-center justify-center shadow-level-1"><Volume2 className="w-7 h-7" /></div>
            <span className="label-large text-foreground font-semibold tracking-tight">Esposizione</span>
@@ -481,7 +481,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  key={course.id}
  onClick={() => setSelectedCourse(course.id)}
  className={cn(
-"w-full flex items-center gap-3 p-6 rounded-2xl border transition-all duration-200 ease-m3-emphasized shadow-level-1 active:scale-[0.98]",
+"squircle-surface w-full flex items-center gap-3 p-6 rounded-2xl border transition-all duration-200 ease-m3-emphasized shadow-level-1 active:scale-[0.98]",
  selectedCourse === course.id
  ?"bg-white/5 border-white/60"
  :"bg-card border-outline-variant/60 hover:bg-surface-container-high"
@@ -518,7 +518,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  <div className="grid grid-cols-2 gap-4 pt-3">
  <button
  onClick={() => { if (selectedCourse) { setMode("config"); } }}
- className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+ className="squircle-surface flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
  >
  <div className="w-14 h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-level-1"><MessageSquare className="w-7 h-7" /></div>
  <span className="label-large text-foreground font-semibold tracking-tight">Domande</span>
@@ -526,7 +526,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  </button>
  <button
  onClick={() => selectedCourse && startInterrogazione(selectedCourse,"free")}
- className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
+ className="squircle-surface flex flex-col items-center gap-3 p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 transition-all duration-200 ease-m3-emphasized active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
  >
  <div className="w-14 h-14 rounded-full bg-tertiary text-tertiary-foreground flex items-center justify-center shadow-level-1"><Volume2 className="w-7 h-7" /></div>
  <span className="label-large text-foreground font-semibold tracking-tight">Esposizione</span>
@@ -565,7 +565,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  )}
  </div>
 
- <div className="p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 space-y-6">
+ <div className="squircle-surface p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 space-y-6">
  <div className="flex items-baseline justify-between">
  <span className="label-large font-semibold tracking-tight text-foreground">Numero di domande</span>
  <span className="font-display text-4xl font-semibold text-brand-deep tabular-nums">{maxQuestions}</span>
@@ -614,7 +614,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  </div>
 
  <div className={cn(
-"p-8 rounded-2xl border border-outline-variant/60 shadow-level-1 text-center space-y-2",
+"squircle-surface p-8 rounded-2xl border border-outline-variant/60 shadow-level-1 text-center space-y-2",
  avgBg
  )}>
  <p className="label-medium text-muted-foreground uppercase tracking-wider">Voto complessivo</p>
@@ -625,7 +625,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  <p className="label-small text-muted-foreground">media su {finalReport.scores.length} domande</p>
  </div>
 
- <div className="p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 space-y-3">
+ <div className="squircle-surface p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 space-y-3">
  <p className="label-large font-semibold tracking-tight text-foreground">Voti per domanda</p>
  <ul className="space-y-2">
           {finalReport.scores.map((s) => {
@@ -646,7 +646,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  </ul>
  </div>
 
- <div className="p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 space-y-3">
+ <div className="squircle-surface p-6 rounded-2xl bg-card border border-outline-variant/60 shadow-level-1 space-y-3">
  <div className="flex items-center gap-2">
  <Brain className="w-5 h-5 text-foreground" />
  <p className="label-large font-semibold tracking-tight text-foreground">Considerazioni finali del Tutor</p>
@@ -713,7 +713,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  <div
  key={i}
  className={cn(
-"rounded-2xl px-6 py-4 border shadow-level-1 transition-all duration-300 ease-m3-emphasized animate-fade-up",
+"squircle-surface rounded-2xl px-6 py-4 border shadow-level-1 transition-all duration-300 ease-m3-emphasized animate-fade-up",
  item.type ==="question" &&"bg-surface-container-high text-foreground border-outline-variant/60",
  item.type ==="answer" &&"bg-primary text-primary-foreground ml-8 border-primary",
  item.type ==="feedback" &&"bg-card text-foreground border-outline-variant/60"
@@ -769,7 +769,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  {phase ==="question" && (
  <div className="shrink-0 px-6 pb-6 pt-3 space-y-3 bg-background border-t border-outline-variant/60">
  {transcript && (
- <div className="p-4 rounded-xl bg-surface-container-high border border-outline-variant/60 text-foreground body-small max-h-24 overflow-y-auto">
+ <div className="squircle-surface p-4 rounded-xl bg-surface-container-high border border-outline-variant/60 text-foreground body-small max-h-24 overflow-y-auto">
  {transcript}
  </div>
  )}
