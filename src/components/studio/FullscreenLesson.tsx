@@ -920,7 +920,7 @@ function SlideAIAssistant({
               <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center">
                 <Bot className="w-3.5 h-3.5 text-foreground" strokeWidth={1.75} />
               </div>
-              <div className="bg-surface-container-high rounded-2xl rounded-bl-md px-3 py-3">
+              <div className="bg-surface-container-high squircle-corners rounded-2xl rounded-bl-md px-3 py-3">
                 <div className="flex gap-1">
                   {[0, 150, 300].map((d) => (
                     <div

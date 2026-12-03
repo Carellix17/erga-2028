@@ -132,7 +132,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
   return (
     <form onSubmit={handleSubmit}>
       <div className={cn(
-        "relative rounded-2xl shadow-level-2 transition-all duration-300 ease-m3-standard",
+        "relative squircle-corners rounded-2xl shadow-level-2 transition-all duration-300 ease-m3-standard",
         "bg-surface-container-high",
         "focus-within:shadow-level-3",
         isListening && "ring-2 ring-destructive/50 shadow-level-3"
@@ -141,7 +141,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         {imagePreview && (
           <div className="px-4 pt-3 animate-scale-in">
             <div className="relative inline-block">
-              <img src={imagePreview} alt="Anteprima immagine allegata al messaggio" className="h-20 w-auto rounded-xl object-cover shadow-level-1" />
+              <img src={imagePreview} alt="Anteprima immagine allegata al messaggio" className="h-20 w-auto squircle-corners rounded-xl object-cover shadow-level-1" />
               <button
                 type="button"
                 onClick={removeImage}

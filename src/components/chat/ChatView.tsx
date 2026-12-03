@@ -610,7 +610,7 @@ export function ChatView({ hasFiles, onUploadClick, contextId, seedMessage, onSe
               <div className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-level-1">
                 <Brain className="w-4 h-4" />
               </div>
-              <div className="bg-surface-container-high rounded-2xl rounded-bl-md px-4 py-3 shadow-level-1">
+              <div className="bg-surface-container-high squircle-corners rounded-2xl rounded-bl-md px-4 py-3 shadow-level-1">
                 <div className="flex gap-2">
                   <div className="w-2 h-2 bg-foreground/80 rounded-full animate-typing-dot" style={{ animationDelay: "0ms" }} />
                   <div className="w-2 h-2 bg-foreground/50 rounded-full animate-typing-dot" style={{ animationDelay: "-400ms" }} />

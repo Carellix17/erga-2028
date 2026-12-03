@@ -141,7 +141,7 @@ export default function Registrati() {
           <p className="text-muted-foreground text-sm mt-1">{t("signup.subtitle")}</p>
         </div>
 
-        <div className="rounded-card bg-card shadow-level-1 p-6">
+        <div className="squircle-corners rounded-card bg-card shadow-level-1 p-6">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label className="text-sm font-medium text-foreground">{t("signup.email")}</Label>

@@ -99,7 +99,7 @@ export function CodeRunnerWidget({ spec }: { spec: WidgetSpec }) {
         onChange={(e) => setCode(e.target.value)}
         spellCheck={false}
         rows={7}
-        className="w-full rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-3 font-mono text-sm text-foreground leading-relaxed focus:outline-none focus:border-primary"
+        className="squircle-corners w-full rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-3 font-mono text-sm text-foreground leading-relaxed focus:outline-none focus:border-primary"
       />
       <div className="pt-2 pb-1">
         <Button onClick={execute} disabled={running} className="h-10 rounded-xl px-4">

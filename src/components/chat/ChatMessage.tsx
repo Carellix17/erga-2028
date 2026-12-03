@@ -357,8 +357,8 @@ export function ChatMessage({ message, onExecuteAction, executedActions }: ChatM
           className={cn(
             "max-w-[85%] overflow-hidden transition-all duration-300 ease-m3-emphasized",
             isUser
-              ? "bg-primary text-primary-foreground rounded-2xl rounded-br-md shadow-level-2"
-              : "bg-surface-container-high text-foreground rounded-2xl rounded-bl-md shadow-level-1"
+              ? "bg-primary text-primary-foreground squircle-corners rounded-2xl rounded-br-md shadow-level-2"
+              : "bg-surface-container-high text-foreground squircle-corners rounded-2xl rounded-bl-md shadow-level-1"
           )}
         >
           {message.imageUrl && (
@@ -366,7 +366,7 @@ export function ChatMessage({ message, onExecuteAction, executedActions }: ChatM
               <img
                 src={message.imageUrl}
                 alt="Immagine allegata al messaggio in chat"
-                className="max-w-full max-h-52 rounded-2xl object-cover shadow-level-1"
+                className="max-w-full max-h-52 squircle-corners rounded-2xl object-cover shadow-level-1"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
               />
               {!isUser && (
@@ -402,7 +402,7 @@ export function ChatMessage({ message, onExecuteAction, executedActions }: ChatM
                       </code>
                     ),
                     pre: ({ children }) => (
-                      <pre className="bg-surface-container-highest p-3 rounded-2xl overflow-x-auto my-2 text-xs">
+                      <pre className="bg-surface-container-highest p-3 squircle-corners rounded-2xl overflow-x-auto my-2 text-xs">
                         {children}
                       </pre>
                     ),

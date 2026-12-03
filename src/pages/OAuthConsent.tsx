@@ -59,7 +59,7 @@ export default function OAuthConsent() {
   if (error) {
     return (
       <main className="min-h-screen flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl bg-card border border-border p-6 text-center">
+        <div className="squircle-corners max-w-md w-full rounded-3xl bg-card border border-border p-6 text-center">
           <h1 className="text-lg font-semibold text-foreground">Autorizzazione non disponibile</h1>
           <p className="text-sm text-muted-foreground mt-2">{error}</p>
         </div>
@@ -84,7 +84,7 @@ export default function OAuthConsent() {
         path="/.lovable/oauth/consent"
         noindex
       />
-      <div className="max-w-md w-full rounded-3xl bg-card border border-border shadow-level-2 p-6">
+      <div className="squircle-corners max-w-md w-full rounded-3xl bg-card border border-border shadow-level-2 p-6">
         <h1 className="text-xl font-semibold text-foreground">
           Collega {clientName} a Erga
         </h1>

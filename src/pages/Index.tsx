@@ -257,7 +257,7 @@ const Index = () => {
         {hasContentError && (
           <div
             role="alert"
-            className="mb-3 flex items-start gap-2 rounded-card border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground"
+            className="squircle-corners mb-3 flex items-start gap-2 rounded-card border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
             <p>

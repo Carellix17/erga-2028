@@ -229,7 +229,7 @@ export default function Login() {
                 {forgotSent ? (
                   <div
                     role="status"
-                    className="mt-6 flex items-start gap-2.5 rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-foreground"
+                    className="mt-6 squircle-corners flex items-start gap-2.5 rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-foreground"
                   >
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-deep" aria-hidden="true" />
                     <span>{t("login.forgotSent")}</span>
@@ -239,7 +239,7 @@ export default function Login() {
                     {formError && (
                       <div
                         role="alert"
-                        className="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                        className="squircle-corners flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
                       >
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{formError}</span>
@@ -284,7 +284,7 @@ export default function Login() {
                 {formError && (
                   <div
                     role="alert"
-                    className="mt-5 flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                    className="mt-5 squircle-corners flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
                   >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{formError}</span>

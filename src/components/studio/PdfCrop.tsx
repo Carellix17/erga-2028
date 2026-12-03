@@ -46,13 +46,13 @@ export function PdfCrop({ url, bbox, description, className }: PdfCropProps) {
             src={url}
             alt={description || "Figura dal materiale"}
             onLoad={() => setLoaded(true)}
-            className="block w-full h-auto max-h-[60vh] rounded-2xl object-contain mx-auto select-none pointer-events-none border border-border/60"
+            className="block w-full h-auto max-h-[60vh] squircle-corners rounded-2xl object-contain mx-auto select-none pointer-events-none border border-border/60"
             loading="lazy"
             draggable={false}
           />
         ) : (
           <div
-            className="absolute inset-0 overflow-hidden rounded-2xl bg-transparent border border-border/60"
+            className="absolute inset-0 overflow-hidden squircle-corners rounded-2xl bg-transparent border border-border/60"
           >
             <img
               src={url}
@@ -70,7 +70,7 @@ export function PdfCrop({ url, bbox, description, className }: PdfCropProps) {
           </div>
         )}
         {!loaded && (
-          <div className="absolute inset-0 rounded-2xl bg-surface-container animate-pulse pointer-events-none" />
+          <div className="absolute inset-0 squircle-corners rounded-2xl bg-surface-container animate-pulse pointer-events-none" />
         )}
         <div className="absolute top-2 right-2 w-8 h-8 rounded-full bg-background shadow-level-1 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-level-1">
           <ZoomIn className="w-4 h-4 text-foreground" />

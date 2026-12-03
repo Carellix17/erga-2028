@@ -97,7 +97,7 @@ export function ProfileView({ onOpenCognitive }: ProfileViewProps = {}) {
   return (
     <div className="px-4 pt-4 pb-12 space-y-6 max-w-lg mx-auto">
       {loadError && (
-        <div role="alert" className="rounded-card border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+        <div role="alert" className="squircle-corners rounded-card border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           <p className="font-semibold">Profilo non disponibile</p>
           <p className="text-muted-foreground">
             Non è stato possibile leggere i tuoi dati: {loadError}

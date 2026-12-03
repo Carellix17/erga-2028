@@ -6,62 +6,14 @@ import React, { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-// to use the filter just add this to your layout.tsx
-// <SkiperSquiCircleFilterLayout/>
-// {children}
-
-// on element you need to add squicircle just add the filter id SkiperSquiCircleFilter
-//<div style={{filter: "url(#SquiCircleFilter)"}}></div>
-
-// thats it you can use the filter now no extra rerenders no complications just pure css filter
-
-/** Skiper UI (skiper-ui.com/v1/skiper63), calibrated for Erga's 24px surfaces. */
-export const SquiCircleFilterStatic = () => {
-  const nativeCorners = globalThis.CSS?.supports?.("corner-shape", "squircle");
-  const blur = nativeCorners ? 1.5 : 6;
-  const alpha = nativeCorners ? -9.5 : -9;
-
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="pointer-events-none absolute"
-      width="0"
-      height="0"
-      version="1.1"
-    >
-      <defs>
-        <filter id="SkiperSquiCircleFilterLayout">
-          <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="blur" />
-          <feColorMatrix
-            in="blur"
-            mode="matrix"
-            values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 ${alpha}`}
-            result="goo"
-          />
-          {/* Add smoothing at the silhouette without repainting translucent content. */}
-          <feComponentTransfer in="SourceAlpha" result="painted">
-            <feFuncA type="linear" slope="255" />
-          </feComponentTransfer>
-          <feComposite in="goo" in2="painted" operator="out" result="corners" />
-          <feBlend in="SourceGraphic" in2="corners" />
-        </filter>
-      </defs>
-    </svg>
-  );
-};
-
-// ------------------------------------------------------------
-// use this to toggle the values no need to use this anywhere else
-// else bcz it will just add more reRenders and you probably wont need that
-// ------------------------------------------------------------
+// Demo di riferimento Skiper 63 per il contorno usato in index.css.
 
 const Skiper63 = () => {
   const [toggle, setToggle] = useState(true);
   const [height, setHeight] = useState(200);
   const [width, setWidth] = useState(300);
-  const [blurValue, setBlurValue] = useState(10);
-  const [colorMatrixValue, setColorMatrixValue] = useState(20);
+  const [blurValue, setBlurValue] = useState(14);
+  const [colorMatrixValue, setColorMatrixValue] = useState(26);
   const [alphaValue, setAlphaValue] = useState(-7);
 
   return (
@@ -105,13 +57,13 @@ const Skiper63 = () => {
 export { Skiper63 };
 
 const SquiCircleFilter = ({
-  blurValue = 10,
-  colorMatrixValue = 20,
-  alphaValue = -7,
+  blurValue,
+  colorMatrixValue,
+  alphaValue,
 }: {
-  blurValue?: number;
-  colorMatrixValue?: number;
-  alphaValue?: number;
+  blurValue: number;
+  colorMatrixValue: number;
+  alphaValue: number;
 }) => {
   return (
     <svg
@@ -128,7 +80,7 @@ const SquiCircleFilter = ({
           />
           <feColorMatrix
             in="blur"
-            mode="matrix"
+            type="matrix"
             values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${colorMatrixValue} ${alphaValue}`}
             result="goo"
           />

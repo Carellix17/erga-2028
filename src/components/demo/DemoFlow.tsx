@@ -192,7 +192,7 @@ function InputStep({
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "rounded-card border-[1.5px] border-dashed transition-colors duration-300 p-6 sm:p-8 bg-card shadow-level-1",
+          "squircle-corners rounded-card border-[1.5px] border-dashed transition-colors duration-300 p-6 sm:p-8 bg-card shadow-level-1",
           isDragging ? "border-white/60 bg-white/5" : "border-border",
         )}
       >
@@ -341,7 +341,7 @@ function CourseStep({
       </ol>
 
       {showHex && (
-        <div className="mt-8 rounded-card bg-card shadow-level-1 p-5">
+        <div className="mt-8 squircle-corners rounded-card bg-card shadow-level-1 p-5">
           <div className="text-center mb-2">
             <p className="text-xs uppercase tracking-widest text-muted-foreground">{t("demo.hexTitle")}</p>
           </div>
@@ -446,7 +446,7 @@ function FullscreenLesson({
             <h2 className="font-display font-semibold text-2xl sm:text-4xl text-foreground tracking-tight mb-5">
               {lesson.slides[slideIdx].part_title}
             </h2>
-            <div className="rounded-card bg-card shadow-level-1 p-6 sm:p-8">
+            <div className="squircle-corners rounded-card bg-card shadow-level-1 p-6 sm:p-8">
               <p
                 className="text-foreground/80 leading-relaxed whitespace-pre-line text-[15px] sm:text-base"
                 dangerouslySetInnerHTML={{
@@ -478,7 +478,7 @@ function FullscreenLesson({
             <div className="text-xs uppercase tracking-widest text-muted-foreground mb-3 text-center">
               Domanda {quizIdx + 1} / {lesson.quiz.length}
             </div>
-            <div className="rounded-card bg-card shadow-level-1 p-6 sm:p-8">
+            <div className="squircle-corners rounded-card bg-card shadow-level-1 p-6 sm:p-8">
               <h3 className="font-display font-semibold text-xl sm:text-2xl text-foreground mb-5">
                 {lesson.quiz[quizIdx].question}
               </h3>
@@ -613,7 +613,7 @@ function AuthWallModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-scrim/60 backdrop-blur-sm animate-fade-in p-4">
-      <div className="w-full max-w-md rounded-card bg-card shadow-level-3 p-6 sm:p-8">
+      <div className="w-full max-w-md squircle-corners rounded-card bg-card shadow-level-3 p-6 sm:p-8">
         <div className="flex items-center justify-between mb-1">
           <h3 className="font-display font-semibold text-xl text-foreground">
             {mode === "signup" ? "Consolida la tua conoscenza" : "Bentornato"}

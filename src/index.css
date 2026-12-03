@@ -2328,21 +2328,20 @@ button.rounded-full, a.rounded-full, [role="button"].rounded-full { border-radiu
 }
 .core-radius { border-radius: 24px; }
 
-/* Skiper UI, Skiper 63. Keep the 24px base radius on authenticated surfaces,
-   including panels portalled outside the app shell. */
-:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface {
-  border-radius: 24px;
-  corner-shape: squircle;
-  filter: url(#SkiperSquiCircleFilterLayout);
-}
+/* Raggi introdotti con le superfici Skiper, anche nei portali. */
+:root .squircle-surface { border-radius: 24px; }
+:root .squircle-surface[data-squircle-edge="top"] { border-radius: 0 0 24px 24px; }
+:root .squircle-surface[data-squircle-edge="right"] { border-radius: 24px 0 0 24px; }
+:root .squircle-surface[data-squircle-edge="bottom"] { border-radius: 24px 24px 0 0; }
+:root .squircle-surface[data-squircle-edge="left"] { border-radius: 0 24px 24px 0; }
 
-:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="top"] { border-radius: 0 0 24px 24px; }
-:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="right"] { border-radius: 24px 0 0 24px; }
-:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="bottom"] { border-radius: 24px 24px 0 0; }
-:root:has(#SkiperSquiCircleFilterLayout) .squircle-surface[data-squircle-edge="left"] { border-radius: 0 24px 24px 0; }
-
-@media (forced-colors: active) {
-  :root:has(#SkiperSquiCircleFilterLayout) .squircle-surface { filter: none; }
+/* Contorno Skiper 63 (blur 14, matrix 26, alpha -7) approssimato sui raggi
+   esistenti: il filtro SVG espande i lati e ridisegna il bordo sul contenuto. */
+@media (forced-colors: none) {
+  :is(.squircle-surface, .squircle-corners):not(:where(button, input, select, [role="button"], [role="switch"], .rounded-full)) {
+    corner-shape: squircle;
+    corner-shape: superellipse(1.5);
+  }
 }
 .core-ivory {
   background-color: #FFFBF4;

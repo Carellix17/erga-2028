@@ -16,16 +16,14 @@ let origin;
 const viewports = [
   { name: "small-smartphone", width: 320, height: 844, isMobile: true },
   { name: "compact-smartphone", width: 360, height: 844, isMobile: true },
+  { name: "375px", width: 375, height: 812, isMobile: true },
   { name: "smartphone", width: 390, height: 844, isMobile: true },
+  { name: "768px", width: 768, height: 1024, isMobile: false },
   { name: "tablet", width: 820, height: 1180, isMobile: false },
+  { name: "1024px", width: 1024, height: 768, isMobile: false },
   { name: "desktop", width: 1440, height: 900, isMobile: false },
 ];
-const studioViewports = [
-  ...viewports.filter((viewport) => viewport.width >= 390),
-  { name: "375px", width: 375, height: 812, isMobile: true },
-  { name: "768px", width: 768, height: 1024, isMobile: false },
-  { name: "1024px", width: 1024, height: 768, isMobile: false },
-];
+const studioViewports = viewports.filter((viewport) => viewport.width >= 375);
 const prompt7Viewports = viewports.filter((viewport) => viewport.width === 390 || viewport.width === 1440);
 const interfaceMode = process.env.VISUAL_PROFILE === "interface-refinement";
 const studioMaterialsOnly = process.argv.includes("--studio-materials");
@@ -173,7 +171,11 @@ async function inspectHome(viewport) {
         return { left: rect.left, top: rect.top, bottom: rect.bottom };
       }),
       nav,
-      dockHasSquircle: !!document.querySelector("nav .squircle-surface, nav.squircle-surface"),
+      dockHasSquircle: [...document.querySelectorAll("nav, nav button")].some(
+        (element) => getComputedStyle(element).getPropertyValue("corner-shape") === "superellipse(1.5)",
+      ),
+      defaultCorner: getComputedStyle(document.documentElement).getPropertyValue("corner-shape"),
+      courseCorner: courseCardStyle?.getPropertyValue("corner-shape"),
       courseCardColor: courseCardStyle?.backgroundColor,
       courseCardRadius: courseCardStyle?.borderRadius,
       courseCardFilter: courseCardStyle?.filter,
@@ -197,6 +199,7 @@ async function inspectHome(viewport) {
           clientHeight: button?.clientHeight ?? null,
           scrollHeight: button?.scrollHeight ?? null,
           whiteSpace: buttonStyle?.whiteSpace ?? null,
+          corner: buttonStyle?.getPropertyValue("corner-shape") ?? null,
           textLeft: textRect?.left ?? null,
           textRight: textRect?.right ?? null,
         };
@@ -215,10 +218,12 @@ async function inspectHome(viewport) {
     `${viewport.name}: le attività non sono in ordine verticale`);
   assert.equal(metrics.courseCardColor, "rgb(255, 251, 244)", `${viewport.name}: card del percorso non avorio`);
   assert.equal(metrics.courseCardRadius, "24px", `${viewport.name}: raggio della card del percorso`);
-  assert.match(metrics.courseCardFilter, /#SkiperSquiCircleFilterLayout/, `${viewport.name}: squircle della card del percorso`);
+  assert.equal(metrics.courseCorner, "superellipse(1.5)", `${viewport.name}: squircle della card del percorso`);
+  assert.equal(metrics.courseCardFilter, "none", `${viewport.name}: la card del percorso è nitida`);
   assert.equal(metrics.dockHasSquircle, false, `${viewport.name}: la dock conserva la sua forma`);
   assert.equal(metrics.courseCardHasImage, false, `${viewport.name}: immagine nella card del percorso`);
   for (const action of metrics.actionButtons.filter(({ found }) => found)) {
+    assert.equal(action.corner, metrics.defaultCorner, `${viewport.name}: angoli del pulsante «${action.label}»`);
     assert.equal(action.whiteSpace, "normal",
       `${viewport.name}: «${action.label}» non consente il ritorno a capo`);
     assert.ok(action.left >= -1 && action.right <= viewport.width + 1,
@@ -329,6 +334,7 @@ async function inspectStudio(viewport) {
           background: computed.backgroundColor,
           radius: computed.borderRadius,
           filter: computed.filter,
+          corner: computed.getPropertyValue("corner-shape"),
         };
       });
       const options = ["Carica PDF", "Carica foto", "Ricerca web"].map((label) => {
@@ -354,6 +360,8 @@ async function inspectStudio(viewport) {
         background: style.backgroundColor,
         radius: style.borderRadius,
         filter: style.filter,
+        corner: style.getPropertyValue("corner-shape"),
+        defaultCorner: getComputedStyle(document.documentElement).getPropertyValue("corner-shape"),
         font: style.fontFamily,
         buttons,
         text: dialog.textContent ?? "",
@@ -367,7 +375,8 @@ async function inspectStudio(viewport) {
       `${viewport.name}: bottom sheet supera il limite previsto (${JSON.stringify(sheet)})`);
     assert.equal(sheet.background, "rgb(10, 10, 10)");
     assert.equal(sheet.radius, "24px");
-    assert.match(sheet.filter, /#SkiperSquiCircleFilterLayout/);
+    assert.equal(sheet.corner, "superellipse(1.5)");
+    assert.equal(sheet.filter, "none");
     assert.match(sheet.font, /Geist/);
     for (const button of sheet.buttons) {
       assert.equal(button.background, "rgb(255, 255, 255)", button.label);
@@ -375,6 +384,7 @@ async function inspectStudio(viewport) {
       assert.ok(button.iconColors.every((color) => color === button.color), button.label);
       assert.equal(button.radius, "24px", button.label);
       assert.equal(button.filter, "none", button.label);
+      assert.equal(button.corner, sheet.defaultCorner, button.label);
       assert.ok(button.width >= 44 && button.height >= 44, button.label);
     }
     for (const label of ["Carica PDF", "Carica foto", "Ricerca web"]) {
