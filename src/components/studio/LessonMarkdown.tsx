@@ -2,6 +2,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import { useTranslation } from "react-i18next";
+import type { ComponentPropsWithoutRef } from "react";
 import type { Components } from "react-markdown";
 import "katex/dist/katex.min.css";
 import { sanitizeWidgetSpec } from "@/lib/widgets";
@@ -38,7 +40,17 @@ function isWidgetBlock(className: unknown): boolean {
   return typeof className === "string" && className.includes("language-widget");
 }
 
+function ScrollableFormula({ className, ...props }: ComponentPropsWithoutRef<"span">) {
+  const { t } = useTranslation();
+  return <span {...props} className={`${className} materia-math-scroll`} role="group" aria-label={t("lesson.formulaScroll")} tabIndex={0} />;
+}
+
 const baseComponents: Components = {
+  span: ({ className, children, node: _node, ...props }) => (
+    className?.split(" ").includes("katex-display")
+      ? <ScrollableFormula className={className} {...props}>{children}</ScrollableFormula>
+      : <span className={className} {...props}>{children}</span>
+  ),
   code: ({ className, children, ...rest }) => {
     if (isWidgetBlock(className)) {
       try {

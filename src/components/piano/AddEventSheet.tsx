@@ -40,7 +40,7 @@ const VERIFICA_MODE_LABEL: Record<VerificaMode, string> = {
 const NONE = "__none__";
 
 const labelClass = "font-mono text-[11px] uppercase tracking-[0.08em] text-[#D8CFBC]";
-const controlClass = "rounded-[24px] border-[#212327] bg-[#0a0a0a] text-base text-white [color-scheme:dark] placeholder:text-[#dadbdf] focus:ring-0 focus-visible:border-[#212327] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF4] focus-visible:ring-0 focus-visible:ring-offset-0";
+const controlClass = "rounded-[24px] materia-well text-base text-white [color-scheme:dark] placeholder:text-[#dadbdf] focus:ring-0 focus-visible:border-[#212327] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF4] focus-visible:ring-0 focus-visible:ring-offset-0";
 const quietButtonClass = "h-auto min-h-11 justify-start rounded-[24px] border border-[#212327] bg-transparent px-4 text-base font-normal text-white hover:bg-white/5 hover:text-white active:scale-[0.98] motion-reduce:transform-none";
 
 function ChoiceRow<T extends string>({
@@ -508,9 +508,10 @@ export function AddEventSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
+        data-materia=""
         side={isMobile ? "bottom" : "right"}
         className={cn(
-          "max-h-[92vh] overflow-y-auto border-[#212327] bg-[#191919] pb-safe shadow-none",
+          "materia-portal materia-bottom-sheet materia-planner-sheet max-h-[92dvh] overflow-y-auto pb-safe",
           !isMobile && "w-full sm:max-w-md",
         )}
         style={{ borderRadius: 24 }}
@@ -755,7 +756,7 @@ export function AddEventSheet({
 
           <Button
             type="submit"
-            className="h-12 w-full rounded-[24px] border border-[#FFFBF4] bg-[#FFFBF4] text-base text-[#0a0a0a] hover:bg-[#FFFBF4] hover:text-[#0a0a0a] active:scale-[0.98] motion-reduce:transform-none"
+            data-emphasis="primary" className="materia-control materia-press h-12 w-full text-base"
             size="lg"
             disabled={submitting}
           >

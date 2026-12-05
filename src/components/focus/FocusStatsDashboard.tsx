@@ -138,7 +138,7 @@ function StreakEmblem({ days }: { days: number }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -12, scale: 0.9 }}
           transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 mt-8 font-display text-5xl font-semibold leading-none tracking-[-0.06em] text-foreground tabular-nums"
+          className="relative z-10 mt-8 materia-display text-5xl font-semibold leading-none tracking-[-0.06em] text-foreground tabular-nums"
         >
           {days}
         </motion.span>
@@ -262,14 +262,14 @@ export function FocusStatsDashboard() {
                 <p className="text-sm font-semibold text-muted-foreground">
                   {t("focusStats.today.minutes")}
                 </p>
-                <p className="mt-1.5 font-display text-[1.8rem] font-semibold leading-none tracking-[-0.04em] text-foreground tabular-nums sm:text-[2.1rem]">
+                <p className="mt-1.5 materia-display text-[1.8rem] font-semibold leading-none tracking-[-0.04em] text-foreground tabular-nums sm:text-[2.1rem]">
                   {formatMinutesForDisplay(todayMinutes)}
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">{t("focusStats.today.caption")}</p>
               </div>
               <div className="min-w-0 px-3 py-4 sm:px-5 sm:py-5">
                 <p className="text-sm font-semibold text-muted-foreground">{t("focusStats.today.sessions")}</p>
-                <p className="mt-1.5 font-display text-[1.8rem] font-semibold leading-none tracking-[-0.04em] text-foreground tabular-nums sm:text-[2.1rem]">
+                <p className="mt-1.5 materia-display text-[1.8rem] font-semibold leading-none tracking-[-0.04em] text-foreground tabular-nums sm:text-[2.1rem]">
                   {todaySessions}
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">{t("focusStats.today.sessionsCaption", { count: todaySessions })}</p>
@@ -278,7 +278,7 @@ export function FocusStatsDashboard() {
           </div>
         </section>
 
-        <section aria-labelledby="focus-timeline-title" className="squircle-surface overflow-hidden rounded-card border border-border bg-card shadow-level-1">
+        <section aria-labelledby="focus-timeline-title" className="materia-surface overflow-hidden" data-material="focus">
           <div className="flex flex-col gap-5 p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
@@ -423,7 +423,7 @@ export function FocusStatsDashboard() {
                 )}
               >
                 <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">{item.label}</dt>
-                <dd className="mt-2 font-display text-xl font-semibold tracking-[-0.03em] text-foreground tabular-nums">
+                <dd className="mt-2 materia-display text-xl font-semibold tracking-[-0.03em] text-foreground tabular-nums">
                   {item.value}
                 </dd>
               </div>
@@ -432,7 +432,7 @@ export function FocusStatsDashboard() {
         </section>
 
         {recentSessions.length > 0 && (
-          <section aria-labelledby="recent-focus-title" className="squircle-surface overflow-hidden rounded-card border border-border bg-card shadow-level-1">
+          <section aria-labelledby="recent-focus-title" className="materia-surface overflow-hidden" data-material="focus">
             <div className="flex items-baseline justify-between gap-4 px-5 py-5 sm:px-6">
               <h2 id="recent-focus-title" className="font-display text-xl font-semibold text-foreground">
                 {t("focusStats.recent.title")}

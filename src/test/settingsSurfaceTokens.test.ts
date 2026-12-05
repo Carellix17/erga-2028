@@ -5,19 +5,18 @@ import { join } from "node:path";
 const ROOT = join(__dirname, "..", "..");
 const read = (relativePath: string) => readFileSync(join(ROOT, relativePath), "utf-8");
 
-describe("superfici delle Impostazioni — token v3", () => {
-  it("definisce pannelli avorio a 24px, senza ombra e senza vetro", () => {
-    const css = read("src/index.css");
+describe("superfici delle Impostazioni — MATERIA", () => {
+  it("definisce superfici e righe satinate senza blur", () => {
+    const css = read("src/styles/materia-app.css");
 
     expect(css).toContain(".erga-settings-panel");
     expect(css).toContain(".erga-list-item");
     expect(css).toContain(".erga-list-item-icon");
-    const surfaces = css.slice(css.indexOf(".erga-settings-panel"), css.indexOf("/* ═══════ M3 SURFACE CONTAINERS"));
-    expect(surfaces).toContain("background-color: #FFFBF4");
+    const surfaces = css.slice(css.indexOf(".erga-settings-panel {"));
+    expect(surfaces).toContain("linear-gradient");
+    expect(surfaces).toContain("var(--materia-lip)");
     expect(surfaces).toContain("border-radius: 24px");
-    expect(surfaces).toContain("box-shadow: none");
     expect(surfaces).not.toContain("backdrop-filter");
-    expect(surfaces).not.toContain("box-shadow: var(--shadow-level-1)");
   });
 
   it("riusa le superfici e i controlli condivisi nelle pagine Impostazioni", () => {

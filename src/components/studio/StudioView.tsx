@@ -68,7 +68,7 @@ import { useSlotProgress } from "@/hooks/useSlotProgress";
 
 function StudioFrame({ children }: { children: ReactNode }) {
   return (
-    <div data-studio className="min-w-0 bg-[#0a0a0a] text-[#dadbdf]">
+    <div data-studio data-materia-area="study" className="min-w-0 bg-[#0a0a0a] text-[#dadbdf]">
       {children}
     </div>
   );
@@ -1151,6 +1151,7 @@ export function StudioView({
               : "Palestra"
             }
             step={drawerStep}
+            area={studioSubView === "chat" ? "study" : "practice"}
             onClose={closePratica}
           >
             {studioSubView === "chat" ? (

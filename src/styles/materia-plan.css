@@ -1,0 +1,65 @@
+.materia-month {
+  padding: clamp(5px, 1.8vw, 18px);
+}
+
+.materia-planner-day {
+  min-height: clamp(44px, 10vw, 68px);
+  border: 1px solid #b6aaff36;
+  border-radius: clamp(10px, 2.4vw, 18px);
+  background-color: #11102a;
+  color: #fbf7ff;
+  box-shadow: inset 0 1px 2px #cfc6fb26;
+}
+
+.materia-planner-day[data-in-month="false"] {
+  color: #c1bacc;
+  background-color: #110f1c;
+}
+
+.materia-planner-day[aria-current="date"] {
+  color: #fff;
+  border-color: #bfb9f3;
+  background-color: #363167;
+}
+
+.materia-planner-day[aria-pressed="true"] {
+  border-color: #f0daff;
+  box-shadow: inset 0 0 0 1px #e6d9fc88, inset 0 1px 2px #cfc6fb26;
+}
+
+.materia-planner-count {
+  color: #f1e7fa;
+  background: #100e20;
+}
+
+.materia-planner-switch-track {
+  background: linear-gradient(160deg, #f8efff, #a698c5);
+  box-shadow: inset 0 1px 1px #fff, 0 2px 6px #0008;
+  transition: transform var(--materia-panel) var(--materia-ease);
+}
+
+.materia-month-agenda {
+  background: #121124;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: start;
+  align-items: center;
+}
+
+.materia-agenda-copy {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 500px) {
+  .materia-month-agenda {
+    grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
+  }
+  .materia-agenda-copy { grid-column: auto; }
+}
+
+.materia-planner-sheet {
+  background: linear-gradient(150deg, #211d40, #100e1a 52%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .materia-planner-switch-track { transition: none; }
+}

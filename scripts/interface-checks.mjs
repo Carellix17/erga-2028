@@ -175,7 +175,7 @@ export async function inspectInterface({ browser, baseUrl, outputDir, report, fo
     await capture("lesson");
     const aligned = await page.evaluate(() => {
       const text = document.querySelector(".lesson-paper > div").getBoundingClientRect();
-      const footer = document.querySelector(".safe-area-bottom > div").getBoundingClientRect();
+      const footer = document.querySelector(".materia-reader-footer > div").getBoundingClientRect();
       return Math.abs(text.x - footer.x) <= 1 && Math.abs(text.width - footer.width) <= 1;
     });
     verify(aligned, "Reader text/footer columns do not align", { view: "lesson", width: viewport.width });

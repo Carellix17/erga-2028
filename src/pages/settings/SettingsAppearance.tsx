@@ -23,7 +23,7 @@ export default function SettingsAppearance() {
           <div className="flex min-h-12 items-center gap-4">
             <Moon className="h-5 w-5 shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-base text-[#0a0a0a]">Scuro</p>
+              <p className="text-base text-foreground">Scuro</p>
               <p className="body-small text-muted-foreground">Canvas nero, card avorio, angoli da 24px.</p>
             </div>
           </div>

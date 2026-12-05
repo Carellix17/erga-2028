@@ -149,34 +149,27 @@ describe("P38 — navigazione progressiva del corso", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("P42 SheetDrawer: stesso velo del doc di caricamento, X fissa in alto a destra, chiude tutto", () => {
+  it("il foglio MATERIA resta un dialogo con chiusura da tastiera e dal velo", () => {
     const onClose = vi.fn();
-    const { container } = render(
+    render(
       <SheetDrawer title="Interrogazione" step="select" onClose={onClose}>
         <p>Contenuto di scelta</p>
       </SheetDrawer>,
     );
     const dialog = screen.getByRole("dialog", { name: "Interrogazione" });
-    const backdrop = dialog.firstElementChild as HTMLElement;
-    // decisione proprietario (7 ottobre 2026): il velo è lo STESSO del doc di
-    // caricamento materiali — scrim al 40% + sfocatura leggera (blur-sm),
-    // mai nero pieno né vetro pesante
-    expect(backdrop.className).toMatch(/bg-scrim\/40/);
-    expect(backdrop.className).toMatch(/backdrop-blur-sm/);
-    expect(backdrop.className).not.toMatch(/bg-black\/50/);
-    const sheet = dialog.children[1] as HTMLElement;
-    expect(sheet.className).toMatch(/inset-x-4/);
-    expect(sheet.className).toMatch(/sm:inset-x-6/);
-    expect(sheet.className).toMatch(/h-\[100dvh\]/); // foglio alto quanto il viewport
-    expect(sheet.className).toMatch(/rounded-t-/); // bordi superiori stondati
-    expect(sheet.getAttribute("data-step")).toBe("select");
+    const backdrop = document.querySelector("[data-materia-backdrop]") as HTMLElement;
+    expect(backdrop).toHaveClass("bg-scrim/75");
+    expect(dialog).toHaveClass("inset-x-2", "sm:inset-x-6", "h-[100dvh]", "materia-bottom-sheet");
+    expect(dialog).toHaveAttribute("data-step", "select");
     const x = screen.getByRole("button", { name: "Chiudi" });
-    expect(x.className).toMatch(/h-11 w-11/); // target tattile ≥ 44px
+    expect(x).toHaveClass("h-11", "w-11");
+    expect(x).toHaveFocus();
     fireEvent.click(x);
-    expect(onClose).toHaveBeenCalledTimes(1); // esce TUTTO il flusso
-    // il tocco sul backdrop chiude
+    expect(onClose).toHaveBeenCalledTimes(1);
     fireEvent.click(backdrop);
     expect(onClose).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(x, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(3);
   });
 
   it("P42 SheetDrawer: passo 'active' → foglio a schermo intero (data-step)", () => {
@@ -185,7 +178,7 @@ describe("P38 — navigazione progressiva del corso", () => {
         <p>Sessione</p>
       </SheetDrawer>,
     );
-    const sheet = screen.getByRole("dialog", { name: "Esercizi" }).children[1] as HTMLElement;
+    const sheet = screen.getByRole("dialog", { name: "Esercizi" });
     expect(sheet.getAttribute("data-step")).toBe("active");
     // la X resta nello stesso punto in alto a destra
     expect(screen.getByRole("button", { name: "Chiudi" }).className).toMatch(/absolute right-3/);

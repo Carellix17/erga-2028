@@ -95,14 +95,14 @@ function TimerPanelContent() {
         {lessonRange && <p className="mt-1 text-base text-muted-foreground">{lessonRange}</p>}
       </div>
 
-      <div className="flex items-center gap-3 rounded-control border border-border bg-surface-container-low px-3 py-3">
+      <div className="flex items-center gap-3 materia-well px-3 py-3">
         <div
           aria-hidden="true"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-white/30 text-foreground"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#93c2b9] text-[#c8eee6]"
         >
-          <span className="text-base font-semibold tabular-nums">{Math.floor((overrun > 0 ? overrun : remaining) / 60)}</span>
+          <span className="materia-display text-lg">{Math.floor((overrun > 0 ? overrun : remaining) / 60)}</span>
         </div>
-        <p className="min-w-0 flex-1 font-display text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+        <p className="materia-display min-w-0 flex-1 text-[1.65rem] text-[#d3ffef]">
           {countdown}
         </p>
       </div>
@@ -111,7 +111,7 @@ function TimerPanelContent() {
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 justify-start"
+          className="materia-control materia-press h-auto min-h-11 justify-start whitespace-normal"
           disabled={isSyncing}
           onClick={toggleRun}
         >
@@ -121,7 +121,7 @@ function TimerPanelContent() {
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 justify-start"
+          className="materia-control materia-press h-auto min-h-11 justify-start whitespace-normal"
           disabled={isSyncing}
           onClick={addFiveMinutes}
         >
@@ -130,7 +130,7 @@ function TimerPanelContent() {
         </Button>
         <Button
           type="button"
-          className="min-h-11 justify-start"
+          className="materia-control materia-press h-auto min-h-11 justify-start whitespace-normal"
           disabled={isSyncing}
           onClick={() => endWithReason(endReason(overrun))}
         >
@@ -140,7 +140,7 @@ function TimerPanelContent() {
         <Button
           type="button"
           variant="ghost"
-          className="min-h-11 justify-start text-muted-foreground"
+          className="materia-control materia-press h-auto min-h-11 justify-start whitespace-normal text-muted-foreground"
           disabled={isSyncing}
           onClick={() => setConfirmOpen(true)}
         >
@@ -176,7 +176,7 @@ function TimerPanelContent() {
       )}
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent className="z-[70]">
+        <AlertDialogContent data-materia="" className="materia-portal z-[70]">
           <AlertDialogHeader>
             <AlertDialogTitle>{t("focusTimer.interruptTitle")}</AlertDialogTitle>
             <AlertDialogDescription>{t("focusTimer.interruptDescription")}</AlertDialogDescription>
@@ -223,7 +223,8 @@ export function TimerPanel({ trigger, open, onOpenChange, mobile }: TimerPanelPr
         <SheetTrigger asChild>{trigger}</SheetTrigger>
         <SheetContent
           side="bottom"
-          className="max-h-[min(82dvh,42rem)] overflow-y-auto rounded-t-dialog px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+          data-materia=""
+          className="materia-portal materia-bottom-sheet max-h-[min(82dvh,42rem)] overflow-y-auto rounded-t-dialog px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
         >
           <SheetHeader className="mb-5 pr-10 text-left">
             <SheetTitle>{t("focusTimer.panelTitle")}</SheetTitle>
@@ -238,7 +239,7 @@ export function TimerPanel({ trigger, open, onOpenChange, mobile }: TimerPanelPr
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-[21rem] p-4">
+      <PopoverContent data-materia="" align="end" sideOffset={8} className="materia-portal max-h-[var(--radix-popover-content-available-height)] w-[21rem] overflow-auto p-4">
         <TimerPanelContent />
       </PopoverContent>
     </Popover>

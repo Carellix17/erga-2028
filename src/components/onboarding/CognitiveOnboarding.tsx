@@ -98,7 +98,7 @@ export function CognitiveOnboarding({ onCompleted, allowClose, onClose }: Props)
   })();
 
   return (
-    <div className="no-halo fixed inset-0 z-[100] bg-background overflow-y-auto">
+    <div data-materia-area="core" className="no-halo fixed inset-0 z-[100] bg-background overflow-y-auto">
       <div className="min-h-full flex items-center justify-center p-4 sm:p-6">
         <div className="w-full max-w-lg">
           {/* Progress + close */}
@@ -119,7 +119,7 @@ export function CognitiveOnboarding({ onCompleted, allowClose, onClose }: Props)
             )}
           </div>
 
-          <div className="squircle-surface bg-card border border-border rounded-2xl shadow-level-1 p-6 sm:p-8 transition-all duration-300 ease-out">
+          <div className="materia-surface materia-onboarding-card p-5 sm:p-8" data-material="core">
 
             {currentSlide === "intro" && (
               <div className="text-center space-y-6 animate-fade-up">

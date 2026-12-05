@@ -1,0 +1,306 @@
+/* Only a rendered authenticated route enables these aliases, including body-level portals. */
+html:has([data-materia-root]) {
+  --canvas: 0 0% 1.96%;
+  --ink: 270 30% 96%;
+  --ink-muted: 270 21% 87%;
+  --steel: 267 13% 73%;
+  --line: 263 14% 42%;
+  --focus: 286 61% 90%;
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: 267 18% 13%;
+  --card-foreground: var(--ink);
+  --popover: 269 17% 15%;
+  --popover-foreground: var(--ink);
+  --muted: 267 18% 14%;
+  --muted-foreground: var(--steel);
+  --secondary: 267 18% 18%;
+  --secondary-foreground: var(--ink);
+  --primary: 325 53% 78%;
+  --primary-foreground: 320 49% 13%;
+  --primary-deep: 326 58% 85%;
+  --accent: 270 20% 24%;
+  --accent-foreground: var(--ink);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--focus);
+  --sheet: 270 16% 12%;
+  --surface-primary: var(--card);
+  --surface-secondary: var(--secondary);
+  --surface-container: 268 16% 12%;
+  --surface-container-low: 268 17% 9%;
+  --surface-container-lowest: 270 20% 7%;
+  --surface-container-high: 268 17% 15%;
+  --surface-container-highest: 268 16% 19%;
+  --radius-card: 22px;
+  --radius-control: 15px;
+  --radius-input: 15px;
+  --radius-dialog: 25px;
+  --radius-button: 9999px;
+}
+
+[data-materia-root] {
+  padding-left: var(--materia-safe-left);
+  padding-right: var(--materia-safe-right);
+}
+
+html:has([data-materia-root]) .materia-nav {
+  padding-left: max(.75rem, var(--materia-safe-left));
+  padding-right: max(.75rem, var(--materia-safe-right));
+}
+
+[data-materia-area="plan"], .materia-planner-sheet {
+  --materia-area-light: #605791;
+  --materia-area-dark: #211d40;
+  --materia-area-ink: #e4dfff;
+}
+
+[data-materia-area="study"] {
+  --materia-area-light: #5e4778;
+  --materia-area-dark: #261b37;
+  --materia-area-ink: #eee1ff;
+}
+
+[data-materia-area="core"] {
+  --materia-area-light: #68506c;
+  --materia-area-dark: #301f31;
+  --materia-area-ink: #f9dfef;
+  --cognitive: 320 42% 77%;
+}
+
+[data-materia-area="practice"] {
+  --materia-area-light: #6f4839;
+  --materia-area-dark: #332219;
+  --materia-area-ink: #ffe8d9;
+}
+
+html:has([data-materia-root]) :where(button, a, input, textarea, select, [role="slider"]):focus-visible {
+  outline: 2px solid var(--materia-focus-ring);
+  outline-offset: 3px;
+}
+
+html:has([data-materia-root]) ::selection {
+  color: #150914;
+  background: #f6bde2;
+}
+
+html:has([data-materia-root]) :where(.squircle-surface.bg-card, .core-surface):not(.materia-surface) {
+  background-image: linear-gradient(148deg, var(--materia-area-dark, #211b2b), hsl(var(--card)) 62%);
+  box-shadow: inset 0 1px 1px #ffffff2e, 0 3px 9px #0006;
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="dialog"], [data-materia-ui="sheet"], [data-materia-ui="floating"]):not(.materia-portal, .materia-focus-fullscreen, .material-sheet) {
+  background-color: #171320;
+  background-image: linear-gradient(150deg, var(--materia-area-dark, #2b2236), transparent 68%);
+  border-color: #a293b286;
+  color: #f6f0fa;
+  box-shadow: inset 0 1px 1px #ffffff30, 0 15px 48px #000c;
+}
+
+html:has([data-materia-root]) [data-materia-ui="overlay"] {
+  background: #05040bd1;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="floating"]) {
+  border-radius: 14px;
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="field"]):not(.materia-well) {
+  border-color: #8d7e9c;
+  background-color: #110e18;
+  box-shadow: inset 0 2px 6px #0007;
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="field"])::placeholder {
+  color: #c8bbd2;
+}
+
+html:has([data-materia-root]) :where([data-materia-button="default"], [data-materia-button="outline"], [data-materia-button="secondary"]) {
+  box-shadow: inset 0 1px 1px #f4e3ff21, inset 0 -2px 3px #0004;
+}
+
+html:has([data-materia-root]) :where([data-materia-button]) {
+  transition-duration: var(--materia-response);
+}
+
+html:has([data-materia-root]) :where([data-materia-button]:active) {
+  transition-duration: var(--materia-press);
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="progress"]) {
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 3px #0009;
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="progress"] > *) {
+  border-radius: inherit;
+  transition: transform var(--materia-shared) var(--materia-ease);
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="skeleton"]) {
+  background-color: #c7a6df26;
+}
+
+html:has([data-materia-root]) :where([data-materia-ui="toast"]:not(.destructive), [data-sonner-toast]) {
+  border-color: #9785a9;
+  background-image: linear-gradient(145deg, #2a2337, #18131f 70%);
+  color: var(--materia-ink);
+  box-shadow: var(--materia-lip), 0 8px 26px #0009;
+}
+
+:is([data-materia-area] .materia-portal, .materia-portal[data-materia-area]) {
+  border-color: var(--materia-area-light);
+  background: linear-gradient(150deg, var(--materia-area-dark), #0f0b14 75%);
+}
+
+:is([data-materia-area="practice"] .materia-portal, .materia-portal[data-materia-area="practice"]) {
+  border-color: #bb8b6c;
+}
+
+.materia-onboarding-card .squircle-surface {
+  background: var(--materia-recess);
+}
+
+[data-materia-area="core"] [data-core-tab][data-state="active"] {
+  color: #f9dfef;
+}
+
+[data-materia-area="core"] [data-core-tab][data-state="active"]::after {
+  background-color: #dea6d0;
+}
+
+.materia-planner-sheet .planner-day-grid-track {
+  background: #100e20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has([data-materia-root]) :where([data-materia-button], [data-materia-ui="progress"] > *) { transition: none; }
+}
+
+html.high-contrast:has([data-materia-root]) {
+  --ink: 0 0% 100%;
+  --steel: 0 0% 93%;
+  --line: 270 9% 85%;
+  --foreground: var(--ink);
+  --muted-foreground: var(--steel);
+  --border: var(--line);
+  --input: var(--line);
+  --materia-focus-ring: #fff;
+}
+
+html.high-contrast:has([data-materia-root]) :where([data-materia-ui="dialog"], [data-materia-ui="sheet"], [data-materia-ui="floating"], .materia-portal, .squircle-surface.bg-card) {
+  background-image: none;
+  border-color: #e3dae9;
+  background-color: #0c0b10;
+}
+
+.erga-settings-panel {
+  background: linear-gradient(150deg, #332336, #1a141e 65%);
+  color: #f7eef7;
+  border: 1px solid #a48ba988;
+  border-radius: 24px;
+  color-scheme: dark;
+  box-shadow: var(--materia-lip);
+}
+
+.erga-list-item {
+  border: 1px solid #ae96b37a;
+  border-radius: 19px;
+  background: #261b2b;
+  color: #f7eef7;
+  transition: background-color var(--materia-response) var(--materia-ease),
+    transform var(--materia-press) var(--materia-ease);
+}
+
+.erga-settings-panel .erga-list-item {
+  background: #19131f;
+  border-color: #9c87a165;
+}
+
+.erga-list-item:hover, .erga-settings-panel .erga-list-item:hover {
+  background: #382842;
+}
+
+.erga-list-item:active {
+  transform: scale(.98);
+}
+
+.erga-list-item:is([aria-checked="true"], [aria-pressed="true"]),
+.erga-settings-panel .erga-list-item:is([aria-checked="true"], [aria-pressed="true"]) {
+  border-color: #e2b9de;
+  color: #fff4fc;
+  background: #49304b;
+}
+
+.erga-settings-panel :is(.text-muted-foreground, .text-steel),
+.erga-list-item :is(.text-muted-foreground, .text-steel) {
+  color: #d3c4d6;
+}
+
+.erga-list-item-icon, .erga-settings-panel svg.lucide, .erga-list-item svg.lucide {
+  color: inherit;
+}
+
+.erga-settings-panel :is(.settings-danger, .text-destructive) {
+  color: #ffbcc3;
+}
+
+.erga-settings-panel .text-success {
+  color: #b7efd1;
+}
+
+.erga-settings-panel .settings-danger {
+  border-color: #f5a1aa;
+}
+
+.erga-settings-panel :is(.settings-ink, [role="radio"][data-state="checked"]) {
+  color: #27112a;
+  border-color: #f0cce9;
+  background: #e5b7df;
+}
+
+.erga-settings-panel .settings-ink:hover {
+  background: #f1c9eb;
+}
+
+.core-surface {
+  background-color: #271a29;
+  color: #f7eef7;
+  border-color: #ad94b088;
+}
+
+.core-radius {
+  border-radius: 24px;
+}
+
+.core-ivory {
+  color: #f8eef9;
+  border-color: #ad94b09e;
+  background: linear-gradient(150deg, #52364e, #2e2034);
+  box-shadow: var(--materia-lip);
+}
+
+.core-ivory:hover {
+  color: #fff4ff;
+  border-color: #e3b9df;
+}
+
+.core-ivory svg {
+  color: inherit;
+}
+
+.high-contrast :is(.erga-settings-panel, .erga-list-item, .core-surface) {
+  border-color: #e7deeb;
+  background: #0c0b10;
+}
+
+.reduce-motion .erga-list-item:active {
+  transform: none;
+}
+
+
+.materia-practice-drawer[data-step="select"] {
+  padding-bottom: 12dvh;
+}
