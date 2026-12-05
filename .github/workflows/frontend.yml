@@ -2,7 +2,7 @@ name: Frontend
 
 on:
   push:
-    branches: [main]
+    branches: [main, design/materia]
   pull_request:
     branches: [main]
   workflow_dispatch:

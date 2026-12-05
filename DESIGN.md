@@ -1,3 +1,7 @@
+# Design Erga
+
+Per le superfici autenticate migrate a MATERIA, vedi [specifica, palette e verifiche](docs/materia/SPEC.md). La guida storica qui sotto descrive i token di partenza e le superfici pubbliche.
+
 ## Overview
 
 xAI is Elon Musk's frontier-AI lab and the website wears that posture with engineered restraint: a near-black canvas `{colors.canvas}` (`#0a0a0a`) edge-to-edge, white outline pills as every interactive element, and a single proprietary geometric sans `Universal Sans` carrying every display headline at weight 400. There is no gradient hero, no atmospheric backdrop, no product screenshot. The brand reads as confidently sparse — a research lab announcing its work rather than a SaaS marketing site.

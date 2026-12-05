@@ -12,6 +12,7 @@ import { SaveStatusProvider } from "@/contexts/SaveStatusContext";
 import { HomeView } from "@/components/home/HomeView";
 import { StudioView } from "@/components/studio/StudioView";
 import { UploadSheet } from "@/components/upload/UploadSheet";
+import { MateriaGallery } from "./MateriaGallery";
 import { LessonReaderPreview } from "./LessonReaderPreview";
 import i18n from "@/i18n";
 import "@/index.css";
@@ -30,6 +31,7 @@ type MaterialRequest = { tab: "loading" | "manage" } | null;
 export function VisualPreview() {
   const requestedView = new URLSearchParams(window.location.search).get("view");
   const isLessonPreview = requestedView === "lesson";
+  const isGallery = requestedView === "materia";
   const [activeTab, setActiveTab] = useState<Tab>(
     requestedView === "piano" ? "piano" : requestedView === "studio" || isLessonPreview ? "studio" : "home",
   );
@@ -70,10 +72,10 @@ export function VisualPreview() {
       <AppLayout
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        hideChrome={isLessonPreview}
+        hideChrome={isLessonPreview || isGallery}
         headerTitle={activeTab === "home" || activeTab === "core" ? null : activeTab === "studio" ? "Studio" : "Piano"}
       >
-        {isLessonPreview ? (
+        {isGallery ? <MateriaGallery /> : isLessonPreview ? (
           <section className="min-h-[50vh] p-6" aria-label="Anteprima lettore lezione" />
         ) : activeTab === "home" ? (
           <HomeView

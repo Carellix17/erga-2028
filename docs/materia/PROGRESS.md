@@ -1,0 +1,24 @@
+# Avanzamento MATERIA
+
+## A — Fondamenta e pilota
+
+- Riferimento iniziale `a7e4a4c9e173ab59086f5c19e1ef36c18e81a35a` (`origin/main`). Verificato con Git. Il ramo di lavoro è `design/materia`.
+- Verificati React, TypeScript, Vite, Tailwind, shadcn/Radix, Framer Motion, Geist, Geist Mono, KaTeX, Vitest e Puppeteer. I principali meccanismi esistenti sono `RoomClarify`, `useDockIndicator`, `MotionPreferences`, `InteractionFeedback`, `AccessibilityContext`, `FocusContext` e `focusClock`.
+- Catturata in Chromium la V6 a 390 px e 1440 px, comprese Home, Piano, Sessione e Materiali. Provato il controllo durata con freccia da tastiera. La baseline Erga usa i componenti reali disponibili nella fixture locale.
+- Implementati materiali, tema scuro nel guscio, dock condiviso con fisica originale, Home, skeleton, pulsante Focus collegato alla configurazione effettiva, galleria interna. Il piano e il percorso riprendono dati e azioni esistenti. Il feedback delle nuove azioni passa dal listener condiviso.
+- File chiave: `src/styles/materia.css`, `src/assets/fonts/`, `src/components/layout/`, `src/components/home/`, `src/visual-preview/MateriaGallery.tsx` e aspettative visive in `src/test/` e `scripts/visual-check.mjs`.
+- L'audit ha rilevato una regressione nella suite di baseline: il test richiedeva una classe outline mentre Studio applicava già lo sfondo avorio via CSS. La verifica aggiornata misura lo sfondo risolto e conserva i controlli funzionali.
+- Prossimo compito: integrare una manopola accessibile nel flusso Focus, mantenendo la selezione di durata personalizzata nel perimetro Pro. Seguono lettore, Piano, aree secondarie e validazione.
+
+## Inventario operativo
+
+| Entrata | Aree e stati da coprire |
+| --- | --- |
+| `/app?tab=home` | Ripresa corso, stato vuoto, generazione, piano del giorno, dati in attesa o in errore, scorciatoia Focus |
+| `/app?tab=piano` | Giorno, settimana, mese, scadenze, aggiunta/modifica, spostamento, conflitti, ripianificazione, cronologia, annulla e routine |
+| `/app?tab=studio` | Riepilogo, selezione percorso, moduli, generazione, caricamento, ritaglio PDF, materiali, lettore, figure, esercizi, test, AI, chat, interrogazione, palestra |
+| `/app?tab=core` | Profilo cognitivo, esagono, radar, routine, progressi, avvio onboarding |
+| `/app/ritmo` | Serie, oggi, grafico, cronologia, stati vuoti/errore, accesso Focus |
+| `/app/profilo` e `/app/impostazioni/*` | Profilo, account, privacy, accessibilità, aspetto, lingua, abbonamento, notifiche |
+| Trasversali | Onboarding, disconnessione, overlay portalled, toast, skeleton, errori, Free/Pro |
+| Superfici pubbliche | Landing, login, registrazione, pagine legali e callback da preservare |

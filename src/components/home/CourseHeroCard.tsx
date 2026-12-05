@@ -1,11 +1,10 @@
+import type { CSSProperties } from "react";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface CourseHeroCardProps {
   /** Titolo del corso attivo. Se manca, la card mostra lo stato vuoto. */
   courseTitle?: string | null;
-  /** ID del percorso (informazione per i consumatori futuri). */
-  contextId?: string | null;
   /** Etichetta soprastante il titolo del corso, es. "Percorso attivo". */
   eyebrowText?: string | null;
   /** Titolo della lezione da riprendere. */
@@ -32,12 +31,12 @@ function clampPercent(value: number | null | undefined) {
     : 0;
 }
 
-/** Sulla card avorio il pulsante è nero, con etichetta bianca e angoli a 24px. */
 const lessonCtaClass =
-  "min-h-12 w-full rounded-[24px] border-[#0a0a0a] bg-[#0a0a0a] text-[#ffffff] hover:border-[#1a1c20] hover:bg-[#1a1c20] hover:text-[#ffffff] focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-[#FFFBF4] sm:w-fit";
+  "materia-control materia-press h-auto min-h-12 w-full whitespace-normal text-balance";
 
 export function CourseHeroCard({
   courseTitle,
+  eyebrowText,
   lessonTitle,
   lessonMetaText,
   progressPercent,
@@ -53,56 +52,54 @@ export function CourseHeroCard({
   const percent = clampPercent(progressPercent);
 
   return (
-    <article className="squircle-surface relative isolate min-w-0 overflow-hidden rounded-[24px] border border-[#212327] bg-[#FFFBF4] text-[#0a0a0a]">
-      {active ? (
-        <div className="relative p-5 sm:p-6">
-          <h2 className="max-w-[22ch] break-words text-3xl font-semibold leading-tight tracking-tight text-[#0a0a0a] sm:text-4xl">
-            {courseTitle}
-          </h2>
-          <p className="mt-2 break-words text-lg leading-snug text-[#0a0a0a] sm:text-xl">{lessonTitle}</p>
-          {lessonMetaText && (
-            <p className="mt-1.5 break-words text-sm text-[#3a3f45]">{lessonMetaText}</p>
-          )}
+    <article className="materia-surface materia-course min-w-0" data-material="action">
+      <div className="flex items-center justify-between gap-3">
+        {eyebrowText && (
+          <span className="materia-course-meta rounded-[10px] px-2.5 py-1 text-xs">{eyebrowText}</span>
+        )}
+        <BookOpen className="ml-auto h-5 w-5 shrink-0 text-white" aria-hidden="true" />
+      </div>
 
-          <div className="mt-5">
-            <div className="mb-3 flex items-center gap-3">
-              <div
-                role="progressbar"
-                aria-label={progressAriaLabel ?? "Avanzamento del percorso"}
-                aria-valuenow={percent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                className="h-1 min-w-0 flex-1 overflow-hidden bg-[#0a0a0a]/25"
-              >
-                <div className="h-full bg-[#0a0a0a]" style={{ width: `${percent}%` }} />
-              </div>
-              <span className="shrink-0 font-mono text-sm tabular-nums text-[#0a0a0a]">{percent}%</span>
+      <div className="py-7 sm:py-9">
+        <h2 className="materia-course-title break-words text-[clamp(1.45rem,3vw,2.25rem)] font-medium leading-[1.13] tracking-[-0.03em]">
+          {active ? courseTitle : emptyTitle ?? "Scegli o carica il tuo primo percorso"}
+        </h2>
+        {(active ? lessonTitle : emptyDescription) && (
+          <p className="materia-course-title mt-2 max-w-[42ch] break-words text-base leading-snug">
+            {active ? lessonTitle : emptyDescription}
+          </p>
+        )}
+      </div>
+
+      <div>
+        {active && (
+          <div className="materia-course-meta mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] px-3 py-2">
+            {lessonMetaText && <p className="break-words text-xs">{lessonMetaText}</p>}
+            <div
+              role="progressbar"
+              aria-label={progressAriaLabel ?? "Avanzamento del percorso"}
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="materia-course-progress h-1 min-w-8 flex-1 overflow-hidden"
+              style={{ "--materia-progress": percent / 100 } as CSSProperties}
+            >
+              <span />
             </div>
-            <Button onClick={onPrimaryCta} className={lessonCtaClass}>
-              {primaryCtaLabel}
-              <ArrowRight aria-hidden="true" />
-            </Button>
+            <span className="materia-display shrink-0 text-lg leading-none">{percent}%</span>
           </div>
-        </div>
-      ) : (
-        <div className="p-5 sm:p-6">
-          <BookOpen className="mb-4 h-7 w-7 text-[#0a0a0a]" aria-hidden="true" />
-          <h2 className="max-w-[24ch] break-words text-2xl font-semibold leading-tight text-[#0a0a0a] sm:text-3xl">
-            {emptyTitle ?? "Scegli o carica il tuo primo percorso"}
-          </h2>
-          {emptyDescription && (
-            <p className="mt-3 max-w-[52ch] break-words text-base leading-relaxed text-[#3a3f45]">
-              {emptyDescription}
-            </p>
-          )}
-          {emptyCtaLabel && (
-            <Button onClick={onEmptyCta} className={`mt-5 ${lessonCtaClass}`}>
-              {emptyCtaLabel}
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-      )}
+        )}
+        {(active ? primaryCtaLabel : emptyCtaLabel) && (
+          <Button
+            onClick={active ? onPrimaryCta : onEmptyCta}
+            className={lessonCtaClass}
+            data-emphasis="primary"
+          >
+            {active ? primaryCtaLabel : emptyCtaLabel}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        )}
+      </div>
     </article>
   );
 }

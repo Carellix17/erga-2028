@@ -28,7 +28,7 @@ describe("design system scuro — app shell", () => {
     expect(css).not.toContain("--radius-button: 16px");
   });
 
-  it("usa AppLayout e la Earthy Stripe condivisa, senza le vecchie texture globali", () => {
+  it("usa AppLayout con il canvas MATERIA e senza texture globali", () => {
     const index = read("src/pages/Index.tsx");
     const layout = read("src/components/layout/AppLayout.tsx");
     const css = read("src/index.css");
@@ -36,9 +36,8 @@ describe("design system scuro — app shell", () => {
     expect(index).toContain("<AppLayout");
     expect(index).not.toContain("dot-halo-scope");
     expect(index).not.toContain("<BottomNav");
-    expect(layout).toContain('className="erga-earthy-stripe"');
-    expect(css).toContain(".erga-earthy-stripe {");
-    expect(css).toContain("height: 4px");
+    expect(layout).toContain("materia-app erga-app-shell");
+    expect(layout).not.toContain("erga-earthy-stripe");
     expect(layout).not.toContain("bg-dot-grid");
     expect(css).not.toContain("P26 — MARGINE AMBIENTE");
     expect(css).not.toContain("@keyframes ambient-margin-drift");
@@ -75,9 +74,10 @@ describe("design system scuro — app shell", () => {
     expect(css).toContain("--primary-foreground: var(--canvas)");
   });
 
-  it("nav mobile: pillola bianca, cerchio Core e velo nero sfocato", () => {
+  it("dock MATERIA: pillola condivisa, Core e indicatore elastico", () => {
     const nav = read("src/components/layout/BottomNav.tsx");
     const css = read("src/index.css");
+    const materia = read("src/styles/materia.css");
 
     expect(nav).not.toContain("from-black");
     expect(nav).not.toContain("bg-gradient-to-t");
@@ -87,13 +87,13 @@ describe("design system scuro — app shell", () => {
     expect(nav).not.toContain("pointer-events-none md:hidden");
     expect(nav).toContain("h-16");
     expect(nav).toContain("grid-cols-3");
-    expect(nav).toContain("rounded-pill bg-primary");
-    expect(nav).toContain("text-primary-foreground");
+    expect(nav).toContain("materia-nav");
     expect(nav).toContain("dock-veil");
     expect(nav).not.toContain("grid-cols-4");
     expect(nav).not.toContain("ResizeObserver");
     expect(css).toContain(".dock-veil");
-    expect(css).toContain("backdrop-filter: blur(14px)");
+    expect(materia).toContain(".materia-nav .dock-track::before");
+    expect(materia).toContain("backdrop-filter: none");
     expect(nav).toContain('{ id: "core" as Tab, i18nKey: "nav.core"');
     expect(nav).toContain("aria-current");
     expect(nav).not.toContain("layoutId=");
@@ -104,12 +104,10 @@ describe("design system scuro — app shell", () => {
     expect(bubbleRule).toContain('.dock-track[data-traveling="true"] .dock-bubble');
   });
 
-  it("mantiene la rail tablet e la sidebar desktop senza cambiare la navigazione", () => {
+  it("usa lo stesso dock su smartphone, tablet e desktop", () => {
     const nav = read("src/components/layout/BottomNav.tsx");
-    expect(nav).toContain("w-[84px]");
-    expect(nav).toContain("md:flex");
-    expect(nav).toContain("lg:w-56");
-    expect(nav).not.toContain("xl:w-64");
+    expect(nav.match(/<nav/g)).toHaveLength(1);
+    expect(nav).not.toContain("md:hidden");
   });
 
   it("definisce l'unica superficie scura dai token di DESIGN.md", () => {

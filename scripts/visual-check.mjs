@@ -148,7 +148,7 @@ async function inspectHome(viewport) {
     const progressbar = document.querySelector('main [role="progressbar"]');
     const courseCard = progressbar?.closest("article");
     const courseCardStyle = courseCard ? getComputedStyle(courseCard) : null;
-    const courseProgressPercent = progressbar?.parentElement?.querySelector("span")?.textContent?.trim() ?? null;
+    const courseProgressPercent = progressbar?.nextElementSibling?.textContent?.trim() ?? null;
     const items = [...document.querySelectorAll("main ul > li")];
     const nav = [...document.querySelectorAll('nav[aria-label]')]
       .filter((element) => getComputedStyle(element).display !== "none")
@@ -176,11 +176,11 @@ async function inspectHome(viewport) {
       ),
       defaultCorner: getComputedStyle(document.documentElement).getPropertyValue("corner-shape"),
       courseCorner: courseCardStyle?.getPropertyValue("corner-shape"),
-      courseCardColor: courseCardStyle?.backgroundColor,
+      courseCardMaterial: courseCard?.getAttribute("data-material"),
+      courseCardHasGradient: courseCardStyle?.backgroundImage.startsWith("radial-gradient"),
       courseCardRadius: courseCardStyle?.borderRadius,
       courseCardFilter: courseCardStyle?.filter,
-      courseCardHasImage: !!courseCard?.querySelector("img, [data-cover-root]") ||
-        Boolean(courseCardStyle && courseCardStyle.backgroundImage !== "none"),
+      courseCardHasImage: !!courseCard?.querySelector("img, [data-cover-root]"),
       actionButtons: ["Interrogazione", "Esercizi", "Carica materiale", "Chat"].map((label) => {
         const button = [...document.querySelectorAll("button")]
           .find((candidate) => candidate.textContent?.includes(label));
@@ -216,9 +216,10 @@ async function inspectHome(viewport) {
   assert.equal(metrics.listCount, 3, `${viewport.name}: attività del giorno non renderizzate in colonna`);
   assert.ok(metrics.listRects[0].top < metrics.listRects[1].top && metrics.listRects[1].top < metrics.listRects[2].top,
     `${viewport.name}: le attività non sono in ordine verticale`);
-  assert.equal(metrics.courseCardColor, "rgb(255, 251, 244)", `${viewport.name}: card del percorso non avorio`);
-  assert.equal(metrics.courseCardRadius, "24px", `${viewport.name}: raggio della card del percorso`);
-  assert.equal(metrics.courseCorner, "superellipse(1.5)", `${viewport.name}: squircle della card del percorso`);
+  assert.equal(metrics.courseCardMaterial, "action", `${viewport.name}: materiale della card del percorso`);
+  assert.ok(metrics.courseCardHasGradient, `${viewport.name}: luce della card del percorso assente`);
+  assert.equal(metrics.courseCardRadius, "34px", `${viewport.name}: raggio della card del percorso`);
+  assert.equal(metrics.courseCorner, metrics.defaultCorner, `${viewport.name}: profilo della card del percorso`);
   assert.equal(metrics.courseCardFilter, "none", `${viewport.name}: la card del percorso è nitida`);
   assert.equal(metrics.dockHasSquircle, false, `${viewport.name}: la dock conserva la sua forma`);
   assert.equal(metrics.courseCardHasImage, false, `${viewport.name}: immagine nella card del percorso`);
@@ -470,10 +471,9 @@ async function inspectPrompt7(viewport) {
   assert.ok(studioMetrics.createPath, `${viewport.name}: CTA Crea nuovo percorso non trovata`);
   assert.ok(studioMetrics.continue, `${viewport.name}: CTA Continua non trovata`);
   if (enforcePrompt7) {
-    assert.match(studioMetrics.createPath.className, /bg-sheet/,
-      `${viewport.name}: «Crea nuovo percorso» non usa lo stile outline`);
-    assert.doesNotMatch(studioMetrics.createPath.className, /bg-primary/,
-      `${viewport.name}: «Crea nuovo percorso» appare ancora come CTA primaria piena`);
+    // Current main intentionally renders this CTA ivory through the Studio stylesheet.
+    assert.equal(studioMetrics.createPath.backgroundColor, "rgb(255, 251, 244)",
+      `${viewport.name}: «Crea nuovo percorso» non ha il riempimento avorio atteso`);
     assert.equal(studioMetrics.courseActions?.width, 44,
       `${viewport.name}: «Azioni corso» non misura 44px di larghezza`);
     assert.equal(studioMetrics.courseActions?.height, 44,

@@ -68,12 +68,11 @@ describe("Superfici pulite della Home", () => {
     }
   });
 
-  it("la card dell'ultima lezione è bianca, con testo nero e lo stesso raggio visibile dei pulsanti Home", () => {
+  it("la card dell’ultima lezione usa il materiale d’azione condiviso", () => {
     const hero = readFileSync(join(HOME_DIR, "CourseHeroCard.tsx"), "utf8");
-    expect(hero).toContain("bg-[#FFFBF4]");
-    expect(hero).toContain("text-[#0a0a0a]");
-    expect(hero).toContain("rounded-[24px]");
-    expect(hero).toContain("border-[#212327]");
+    expect(hero).toContain('data-material="action"');
+    expect(hero).toContain("materia-surface");
+    expect(hero).toContain("materia-course-title");
     expect(hero).not.toContain("CourseCardBackground");
     expect(hero).not.toContain("courseCoverVars");
     expect(hero).not.toContain("text-contrast");
@@ -81,24 +80,20 @@ describe("Superfici pulite della Home", () => {
     expect(hero).not.toContain("paper-grain");
   });
 
-  it("la CTA 'Riprendi/Continua' è un Button pieno nero su testo bianco", () => {
+  it("la CTA Riprendi usa il controllo primario condiviso", () => {
     const hero = readFileSync(join(HOME_DIR, "CourseHeroCard.tsx"), "utf8");
-    expect(hero).toContain("<Button onClick={onPrimaryCta}");
+    expect(hero).toContain("<Button");
     expect(hero).toContain("min-h-12 w-full");
-    expect(hero).toContain("bg-[#0a0a0a]");
-    expect(hero).toContain("text-[#ffffff]");
-    expect(hero).toContain("border-[#0a0a0a]");
+    expect(hero).toContain("materia-control");
+    expect(hero).toContain('data-emphasis="primary"');
     expect(hero).not.toContain("btn-satin");
-    // la vecchia CTA semiopaca color-mix non deve tornare
-    expect(hero).not.toContain("color-mix(in srgb, currentColor 12%");
-    expect(hero).not.toContain("bg-transparent");
   });
 
   it("il titolo del corso usa la gerarchia UI e spezza le parole senza uscire", () => {
     const hero = readFileSync(join(HOME_DIR, "CourseHeroCard.tsx"), "utf8");
-    expect(hero).toContain("text-3xl font-semibold");
+    expect(hero).toContain("materia-course-title");
     expect(hero).toContain("break-words");
-    expect(hero).toContain("max-w-[22ch]");
+    expect(hero).toContain("whitespace-normal");
     // la voce focale Radja non guida il prodotto (resta al Login)
     expect(hero).not.toContain("font-radja");
   });

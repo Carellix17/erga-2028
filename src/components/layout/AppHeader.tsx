@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useSubscription } from "@/hooks/useSubscription";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/landing/BrandMark";
 import { TimerChip } from "@/components/focus/TimerChip";
 
 interface AppHeaderProps {
@@ -57,7 +58,7 @@ export function AppHeader({
       aria-label={t("header.subscriptionPlan", { plan: tierLabel })}
       title={t("header.subscriptionPlan", { plan: tierLabel })}
       className={cn(
-        "flex h-11 shrink-0 items-center rounded-pill border border-foreground/40 bg-transparent px-3 font-mono text-xs font-normal uppercase tracking-[0.08em] text-sand transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "materia-control materia-press flex h-11 shrink-0 items-center rounded-pill border border-foreground/40 bg-transparent px-3 font-mono text-xs font-normal uppercase tracking-[0.08em] text-sand transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         "md:hidden",
         // Sulla Home la barra è un overlay senza eventi: solo i controlli
         // reali tornano cliccabili, non l'intera fascia trasparente.
@@ -78,7 +79,7 @@ export function AppHeader({
         className,
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-lg min-w-0 items-center gap-2 px-4 sm:px-6 md:max-w-2xl lg:max-w-4xl">
+      <div className="mx-auto flex h-16 w-full max-w-lg min-w-0 items-center gap-2 px-4 sm:px-6 md:max-w-[56rem]">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {integratedHome ? (
             <>
@@ -86,7 +87,8 @@ export function AppHeader({
                   È un <p>, non un titolo: l'unico h1 della Home è il saluto.
                   Il tasto del piano gli sta accanto, sullo stesso livello
                   (solo telefono: su desktop la barra resta solo scritta). */}
-              <p className="font-display text-[1.65rem] font-medium leading-none tracking-tight text-foreground">
+              <p className="flex items-center gap-2 font-display text-[1.4rem] font-medium leading-none tracking-tight text-foreground">
+                <BrandMark className="h-6 w-5 shrink-0" />
                 Erga
               </p>
               {planButton}
@@ -131,7 +133,7 @@ export function AppHeader({
               aria-label={t("header.settings")}
               title={t("header.settings")}
               onClick={openSettings}
-              className="h-11 w-11 shrink-0 bg-surface-container-high shadow-none hover:bg-surface-container-highest"
+              className="materia-control materia-press h-11 w-11 shrink-0"
             >
               <Settings className="h-5 w-5" aria-hidden="true" />
             </Button>
