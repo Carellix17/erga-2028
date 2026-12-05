@@ -1,0 +1,196 @@
+[data-studio] {
+  --background: 268 27% 7%;
+  --foreground: 270 32% 96%;
+  --card: 267 26% 13%;
+  --card-foreground: 270 32% 96%;
+  --popover: 268 19% 15%;
+  --popover-foreground: 270 32% 96%;
+  --muted-foreground: 270 18% 80%;
+  --border: 264 19% 36%;
+  --outline-variant: 264 19% 43%;
+  --input: 264 19% 45%;
+  --primary: 265 65% 84%;
+  --primary-foreground: 268 35% 12%;
+  --secondary: 267 23% 19%;
+  --secondary-foreground: 270 26% 92%;
+  --surface-container-high: 267 24% 18%;
+  --surface-container-highest: 267 21% 24%;
+  --sheet: 267 21% 13%;
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-dialog: 24px;
+  --radius-sheet: 28px;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  color-scheme: dark;
+}
+
+[data-studio] .studio-surface {
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border-color: hsl(var(--border));
+}
+
+[data-studio] :is(.studio-action, .studio-action-on-dark) {
+  border-color: #b19dce99;
+  background: linear-gradient(155deg, #41314e, #231b32 78%);
+  color: #f9f2ff;
+  box-shadow: inset 0 1px 2px #ffffff45, inset 0 -2px 6px #020106c9;
+}
+
+[data-studio] :is(.studio-action, .studio-action-on-dark):hover:not(:disabled) {
+  border-color: #e3c9f8;
+}
+
+[data-studio] .studio-current {
+  border-color: #b19dce99;
+  background-color: #211a31;
+  color: #f9f2ff;
+}
+
+[data-studio] :is(.studio-surface, .studio-action, .studio-current) svg {
+  color: inherit;
+}
+
+.materia-reader {
+  --reader-border: #b6a1d461;
+  --reader-paper: #100e16;
+  --reader-control: #1b1525;
+  --reader-text: #eae3f0;
+  --reader-highlight: #e0c3fa;
+  border: 1px solid var(--reader-border);
+  border-radius: var(--materia-radius-panel);
+  background: var(--reader-paper);
+  color: var(--reader-text);
+  overflow: hidden;
+}
+
+.materia-reader-window {
+  inset: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  width: min(100% - 16px, 60rem);
+  margin-inline: auto;
+  animation: materia-reader-appear var(--materia-panel) var(--materia-ease);
+}
+
+.materia-reader .lesson-reader {
+  background: var(--reader-paper);
+  color: var(--reader-text);
+}
+
+.materia-reader-header, .materia-reader .materia-reader-footer {
+  background: linear-gradient(145deg, #332841, var(--reader-control) 74%);
+  box-shadow: inset 0 1px 1px #fff3;
+}
+
+.materia-reader-header {
+  border-block-end: 1px solid var(--reader-border);
+}
+
+.materia-reader .materia-reader-footer {
+  border-block-start: 1px solid var(--reader-border);
+}
+
+.materia-reader-progress > div {
+  background-color: #98909f65;
+  transition: background-color var(--materia-response) var(--materia-ease);
+}
+
+.materia-reader-progress .is-progress-filled {
+  background: var(--reader-highlight);
+}
+
+.materia-reader .lesson-paper {
+  color: var(--reader-text);
+  background: var(--reader-paper);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.materia-reader .lesson-paper .prose:not(.lesson-scene-title) {
+  font-size: clamp(1.05rem, 1.65vw, 1.16rem);
+  line-height: 1.7;
+  --tw-prose-body: var(--reader-text);
+  --tw-prose-headings: #fff7ff;
+  --tw-prose-bold: #fff7ff;
+  --tw-prose-links: var(--reader-highlight);
+  --tw-prose-counters: var(--reader-highlight);
+  --tw-prose-bullets: var(--reader-highlight);
+  --tw-prose-code: #f6e1ff;
+}
+
+.materia-reader .lesson-paper .lesson-scene-title {
+  color: #fff7ff;
+  text-wrap: pretty;
+  font-size: clamp(1.45rem, 3.8vw, 2.45rem);
+  line-height: 1.17;
+  font-weight: 500;
+}
+
+.materia-reader .lesson-paper .lesson-scene-title :where(p, strong) {
+  color: inherit;
+  line-height: inherit;
+}
+
+.materia-reader .lesson-paper :where(pre, .katex-display, table) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.materia-reader .lesson-paper :where(pre, .katex-display) {
+  border: 1px solid var(--reader-border);
+  border-radius: 12px;
+  background: #1b1725;
+  color: var(--reader-text);
+}
+
+.materia-reader .lesson-paper[data-reading-mode="logica"] :where(strong, .katex) {
+  color: var(--reader-highlight);
+}
+
+.materia-reader-phase {
+  color: var(--reader-highlight);
+  font-size: .85rem;
+  font-weight: 550;
+}
+
+.materia-reader-callout, .materia-reader-exercise {
+  background: #1c1729;
+}
+
+.materia-reader-exercise {
+  border-color: #eac0a466;
+}
+
+.materia-reader-step {
+  --reader-slide-x: 9px;
+  animation: materia-reader-step-in var(--materia-route) var(--materia-ease);
+}
+
+.materia-reader-step[data-direction="back"] {
+  --reader-slide-x: -9px;
+}
+
+@keyframes materia-reader-appear {
+  from { transform: translateY(8px); opacity: .8; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes materia-reader-step-in {
+  from { transform: translateX(var(--reader-slide-x)); opacity: .7; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .materia-reader-window, .materia-reader-step { animation: none; }
+  .materia-reader-progress > div { transition: none; }
+}
+
+.reduce-motion :is(.materia-reader-window, .materia-reader-step) { animation: none; }
+
+.high-contrast .materia-reader {
+  --reader-paper: #09090d;
+  --reader-border: #e4d8f1;
+  --reader-text: #fff;
+}

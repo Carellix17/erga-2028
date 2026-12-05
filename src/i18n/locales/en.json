@@ -699,6 +699,7 @@
     }
   },
   "lesson": {
+    "stepProgress": "Lesson progress",
     "close": "Close lesson",
     "back": "Go back",
     "lessonOf": "Lesson {{number}} of {{total}}",

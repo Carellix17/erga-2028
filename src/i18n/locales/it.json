@@ -699,6 +699,7 @@
     }
   },
   "lesson": {
+    "stepProgress": "Avanzamento della minilezione",
     "close": "Chiudi lezione",
     "back": "Torna indietro",
     "lessonOf": "Lezione {{number}} di {{total}}",

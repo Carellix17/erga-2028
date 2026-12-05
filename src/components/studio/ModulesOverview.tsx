@@ -337,7 +337,7 @@ export function ModulesOverview({ modules, onOpenModule }: ModulesOverviewProps)
                 {(isCur || isGen) && (
                   <span className={cn("mt-3 block h-1.5 overflow-hidden rounded-sm", isCur ? "bg-white/25" : "bg-[#0a0a0a]/15")}>
                     <span
-                      className={cn("block h-full rounded-sm transition-[width] duration-200", isCur ? "bg-[#FFFBF4]" : "bg-[#0a0a0a]")}
+                      className={cn("block h-full rounded-sm transition-[width] duration-200", isCur ? "bg-primary" : "bg-primary/80")}
                       style={{ width: `${isGen ? (m.genPercent ?? 0) : pct}%` }}
                     />
                   </span>

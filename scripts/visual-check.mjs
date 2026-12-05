@@ -453,6 +453,7 @@ async function inspectPrompt7(viewport) {
         width: Math.round(rect.width),
         height: Math.round(rect.height),
         backgroundColor: style.backgroundColor,
+        backgroundImage: style.backgroundImage,
         className: typeof element.className === "string" ? element.className : "",
       };
     };
@@ -471,9 +472,8 @@ async function inspectPrompt7(viewport) {
   assert.ok(studioMetrics.createPath, `${viewport.name}: CTA Crea nuovo percorso non trovata`);
   assert.ok(studioMetrics.continue, `${viewport.name}: CTA Continua non trovata`);
   if (enforcePrompt7) {
-    // Current main intentionally renders this CTA ivory through the Studio stylesheet.
-    assert.equal(studioMetrics.createPath.backgroundColor, "rgb(255, 251, 244)",
-      `${viewport.name}: «Crea nuovo percorso» non ha il riempimento avorio atteso`);
+    assert.match(studioMetrics.createPath.backgroundImage, /^linear-gradient/,
+      `${viewport.name}: il controllo Studio non ha la superficie MATERIA`);
     assert.equal(studioMetrics.courseActions?.width, 44,
       `${viewport.name}: «Azioni corso» non misura 44px di larghezza`);
     assert.equal(studioMetrics.courseActions?.height, 44,

@@ -16,6 +16,12 @@
 - Display e trasporto aggiornati in fullscreen, nel pannello, nel chip e nella pagina statistiche. Il tempo e la persistenza restano in `FocusContext` e `focusClock`. Aggiunte verifiche della disponibilità e dei limiti del selettore.
 - File chiave: `src/components/focus/`, `src/styles/materia-focus.css`, `src/pages/FocusStats.tsx`, `src/i18n/locales/` e `src/test/materiaFocus.test.tsx`.
 
+## B — Studio e lettore
+
+- Studio, generazione, test finale e modali ereditano il materiale viola. Sostituiti i valori avorio precedenti nello scope Studio.
+- Lettore con chassis a contrasto, area piana di lettura, progressi annunciabili e azioni nel footer. Le fasi cambiano senza attendere la transizione. Rimangono attivi formule, figure, esercizi, modalità di lettura, ripresa, assistente e gestione dei limiti.
+- File chiave: `src/components/studio/`, `src/styles/materia-study.css`, `src/index.css`, `scripts/visual-check.mjs`.
+
 ## Inventario operativo
 
 | Entrata | Aree e stati da coprire |
