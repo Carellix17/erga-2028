@@ -66,9 +66,9 @@
 }
 
 .materia-reader-window {
-  inset: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
-    max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  width: min(100% - 16px, 60rem);
+  inset: max(4px, var(--materia-safe-top)) max(8px, var(--materia-safe-right))
+    max(4px, env(safe-area-inset-bottom, 0px)) max(8px, var(--materia-safe-left));
+  max-width: 60rem;
   margin-inline: auto;
   animation: materia-reader-appear var(--materia-panel) var(--materia-ease);
 }

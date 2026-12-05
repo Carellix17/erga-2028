@@ -648,6 +648,17 @@ async function inspectMateria() {
   await page.screenshot({ path: path.join(outputDir, "lesson-summary.png") });
   report.materia.push({ view: "reader", math: true, figureZoom: true, exercise: true, summary: true });
 
+  await page.setViewport({ width: 844, height: 390, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  await page.addStyleTag({
+    content: '.materia-reader[data-materia] { --materia-safe-left: 52px; --materia-safe-right: 36px; }',
+  });
+  const readerBounds = await page.$eval(".materia-reader-window", (reader) => {
+    const rect = reader.getBoundingClientRect();
+    return { left: rect.left, right: rect.right };
+  });
+  assert.ok(readerBounds.left >= 52 && readerBounds.right <= 808, "Il lettore non rispetta le aree sicure laterali");
+  await page.setViewport({ width: phone.width, height: phone.height, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+
   await openFixture(page, "piano");
   await page.screenshot({ path: path.join(outputDir, "materia-piano-mese.png") });
   await page.focus('button[aria-current="date"]');

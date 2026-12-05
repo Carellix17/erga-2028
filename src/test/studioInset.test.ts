@@ -47,8 +47,8 @@ describe("inset di Studio — stesso margine della Home", () => {
 
     const styles = read("src/styles/materia-study.css");
     expect(lesson).toContain('embedded ? "relative min-h-[32rem] lg:h-[calc(100dvh-8rem)]" : "materia-reader-window fixed z-50"');
-    expect(styles).toContain("width: min(100% - 16px, 60rem)");
-    expect(styles).toContain("env(safe-area-inset-right)");
+    expect(styles).toContain("max-width: 60rem");
+    expect(styles).toContain("max(8px, var(--materia-safe-right))");
     const openingGate = classTokens(lesson, "aria-busy={!failed}");
     expect(openingGate).toEqual(expect.arrayContaining(["fixed", "materia-reader-window", "px-4", "sm:px-6"]));
     expect(test).toContain('className="fixed inset-0 z-50 bg-[#0a0a0a] px-4 focus:outline-none sm:px-6"');

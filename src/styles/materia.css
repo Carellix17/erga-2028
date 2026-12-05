@@ -9,6 +9,9 @@
 
 /* Also usable as an explicit boundary on a detached, authenticated portal. */
 [data-materia], html:has([data-materia-root]) {
+  --materia-safe-top: env(safe-area-inset-top, 0px);
+  --materia-safe-right: env(safe-area-inset-right, 0px);
+  --materia-safe-left: env(safe-area-inset-left, 0px);
   --materia-canvas: #050505;
   --materia-ink: #f6f1fa;
   --materia-copy: #e6deed;
@@ -186,6 +189,7 @@
 }
 
 .materia-app.erga-app-shell {
+  padding-top: var(--materia-safe-top);
   background: var(--materia-canvas);
   font-family: var(--materia-font);
 }

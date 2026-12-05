@@ -39,6 +39,16 @@ html:has([data-materia-root]) {
   --radius-button: 9999px;
 }
 
+[data-materia-root] {
+  padding-left: var(--materia-safe-left);
+  padding-right: var(--materia-safe-right);
+}
+
+html:has([data-materia-root]) .materia-nav {
+  padding-left: max(.75rem, var(--materia-safe-left));
+  padding-right: max(.75rem, var(--materia-safe-right));
+}
+
 [data-materia-area="plan"], .materia-planner-sheet {
   --materia-area-light: #605791;
   --materia-area-dark: #211d40;
