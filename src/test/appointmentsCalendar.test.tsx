@@ -114,9 +114,10 @@ describe("calendar and daily schedule", () => {
     const add = screen.getByRole("button", { name: "Aggiungi evento" });
     expect(add.compareDocumentPosition(calendar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
-  it("does not offer the change history from the planner", () => {
+  it("opens the existing change history from the month toolbar", () => {
     mount();
-    expect(screen.queryByRole("button", { name: "Altre azioni del piano" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cronologia modifiche" }));
+    expect(props.onOpenHistory).toHaveBeenCalledOnce();
   });
 
   it("opens today's full schedule, with other events and a separate untimed section", () => {

@@ -2,7 +2,7 @@ import "@/styles/materia-plan.css";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, ChevronLeft, ChevronRight, Columns3, Grid, Loader2, PencilLine, Plus, Trash2, Check } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Columns3, Grid, History, Loader2, PencilLine, Plus, Trash2, Check } from "lucide-react";
 import {
   addDays, addMonths, endOfWeek, format, isSameMonth,
   isToday, isValid, parseISO, startOfMonth, startOfWeek,
@@ -68,7 +68,7 @@ function dayCounts(entries: readonly PlannerEntry[]) {
 
 export function AppointmentsCalendar({
   evaluations, events, subjects, courses, exitingIds, onAddEvent, showGeneratePlan,
-  onPreparePlan, isPreparingPlan, onEditEvaluation, onEditStudyEvent,
+  onPreparePlan, isPreparingPlan, onOpenHistory, onEditEvaluation, onEditStudyEvent,
   onDeleteEvaluation, onDeleteStudyEvent, onMoveSlot, isMoving = false,
   onMoveSheetOpenChange, onMoveInteractionChange, onToggleComplete,
 }: AppointmentsCalendarProps) {
@@ -337,6 +337,15 @@ export function AppointmentsCalendar({
         <Button type="button" variant="outline" className="materia-control materia-press h-auto min-h-11 whitespace-normal" onClick={onPreparePlan} disabled={!showGeneratePlan || isPreparingPlan} data-haptic="medium" aria-describedby="planner-generate-hint">
           {isPreparingPlan ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CalendarClock aria-hidden="true" />}
           {t(isPreparingPlan ? "piano.preparingPlan" : "piano.preparePlan")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="materia-control materia-press h-auto min-h-11 whitespace-normal"
+          onClick={onOpenHistory}
+        >
+          <History aria-hidden="true" />
+          {t("piano.planHistory.title")}
         </Button>
       </div>
       <p id="planner-generate-hint" className="mt-3 materia-muted max-w-prose text-sm leading-relaxed">{t(showGeneratePlan ? "piano.generateHint" : "piano.generateUnavailable")}</p>
