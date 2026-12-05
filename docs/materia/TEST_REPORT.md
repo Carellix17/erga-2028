@@ -24,24 +24,24 @@ I PNG sono salvati in `/workspace/shared/downloads/materia`. Le immagini V6 most
 | Dock | Allungamento, interruzione e inversione. Movimento ridotto verificato. Il campione Chromium misura la cadenza durante la sequenza, distinta dalle prestazioni su un dispositivo fisico |
 | Accessibilità | Nessuna violazione automatica WCAG A/AA nella fixture mobile per Home, Studio, Piano, Focus Free/Pro, lettore e galleria al nuovo controllo axe-core. I gradienti e alcuni controlli sovrapposti richiedono verifica manuale. Home senza overflow a 320 px con testo al 200% e contrasto elevato. Passaggio a 844×390 verificato |
 | Superfici pubbliche | Landing, login e registrazione identici pixel per pixel nelle build confrontate a 390×844 e 1440×900. Stessi controlli e nessun errore JavaScript nei sei confronti |
-| Dati e servizi | Le verifiche browser usano fixture. Il test di avvio della build autenticata usa API simulate su loopback. La suite Chromium non ha rilevato richieste esterne |
+| Dati e servizi | Le verifiche browser usano fixture. L’avvio della build autenticata è verificato con API simulate su loopback per Home, Studio, Piano, Core, profilo, ritmo, impostazioni e accessibilità. La suite Chromium non ha rilevato richieste esterne |
 
 ## Prestazioni
 
-Gli asset sono misurati dalle due build create con gli stessi strumenti. I tempi sono mediane esplorative di tre aperture Chromium con sessioni nuove e API locali simulate. Il carico concorrente della macchina limita la ripetibilità.
+Gli asset sono misurati dalle due build create con gli stessi strumenti. I tempi sono mediane di cinque aperture Chromium alternate per build, con sessioni nuove e API locali simulate.
 
 | Misura | Baseline | MATERIA |
 | --- | ---: | ---: |
-| JS iniziale, gzip (Vite) | 276,28 kB | 278,73 kB circa |
-| CSS iniziale, gzip (Vite) | 58,8 kB circa | 62,0 kB circa |
-| JS di Index, gzip (Vite) | 456,02 kB | 456,14 kB circa |
-| CSS di Index, gzip (Vite) | 8,6 kB circa | 10,5 kB circa |
+| JS iniziale, gzip (Vite) | 276,3 kB | 278,6 kB |
+| CSS iniziale, gzip (Vite) | 58,9 kB | 62,0 kB |
+| JS di Index, gzip (Vite) | 456,0 kB | 456,2 kB |
+| CSS di Index, gzip (Vite) | 8,7 kB | 10,6 kB |
 | Precache PWA | 4.911,40 KiB | 4.932,06 KiB |
-| Prima visualizzazione della landing, FCP | 2,23 s | 2,17 s |
-| Prima visualizzazione dell'app, FCP | 2,04 s | 2,30 s |
-| App con contenuto Home pronto | 3,19 s | 3,73 s |
+| Prima visualizzazione della landing, FCP | 1,43 s | 1,43 s |
+| Prima visualizzazione dell'app, FCP | 1,58 s | 1,62 s |
+| App con contenuto Home pronto | 2,18 s | 2,19 s |
 
-L'aumento nella misura di avvio dell'app richiede conferma a carico controllato. In un campione di navigazione con registrazione e inversioni rapide del dock, l'intervallo mediano fra frame è stato circa 16,7 ms. Dieci intervalli su 48 hanno superato 25 ms. La misura attesta la cadenza osservata nella fixture, senza certificare 60 FPS costanti.
+Un primo campione sotto carico concorrente ha avuto maggiore variabilità, con 3,19 s e 3,73 s al contenuto Home. Nella registrazione Chromium con inversioni rapide del dock, l'intervallo mediano fra frame è stato 16,7 ms. Undici intervalli su 47 hanno superato 25 ms. La misura attesta la cadenza osservata nella fixture, senza certificare 60 FPS costanti.
 
 ## Revisione umana
 

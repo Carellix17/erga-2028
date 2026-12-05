@@ -7,11 +7,7 @@ import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { openCustomerPortal } from "@/lib/paddle";
 import { toast } from "sonner";
 
-/**
- * SettingsPlanCard — carta informativa del piano nelle Impostazioni.
- *
- * Card avorio, come Home. Le azioni e il flusso di pagamento restano invariati.
- */
+/** Shows the current plan and its account actions. */
 export function SettingsPlanCard() {
   const { t } = useTranslation();
   const { tier } = useSubscription();
@@ -32,13 +28,13 @@ export function SettingsPlanCard() {
   return (
     <section aria-label={t("settings.plan.eyebrow")}>
       <article className="squircle-surface erga-settings-panel w-full rounded-[24px] p-6 text-left">
-          <p className="text-sm leading-none text-[#3a3f45]">
+          <p className="text-sm leading-none text-muted-foreground">
             {t("settings.plan.eyebrow")}
           </p>
-          <h2 className="mt-2 break-words font-display text-[1.75rem] leading-[1.12] tracking-[-0.02em] text-[#0a0a0a] sm:text-3xl">
+          <h2 className="mt-2 break-words font-display text-[1.75rem] leading-[1.12] tracking-[-0.02em] text-foreground sm:text-3xl">
             {planName}
           </h2>
-          <p className="mt-2 text-base leading-snug text-[#3a3f45]">
+          <p className="mt-2 text-base leading-snug text-muted-foreground">
             {t(noteKey)}
           </p>
 

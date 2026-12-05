@@ -40,6 +40,7 @@
 - Localmente passano TypeScript, build, 141 file Vitest con 1.104 test, Chromium da 320 a 1920 px, e le prove specifiche per ghiera, lettore e dock. È attivo un controllo CI sul ramo.
 - Corrette due barriere rilevate da axe-core: la riga dei nomi dei giorni appartiene alla griglia del calendario e lo skeleton della galleria ha il ruolo stato. Verificata anche la combinazione 320 px, contrasto elevato e testo al 200%.
 - Ripristinato l'accesso al dialogo Cronologia modifiche dal calendario. Il callback e l'annullamento erano già implementati. La barra del mese ora rende raggiungibile il dialogo.
+- La revisione della build autenticata ha individuato testo scuro ereditato nella scheda abbonamento e nelle impostazioni. Ora i componenti usano i token semantici del tema.
 - Il confronto delle due build locali ha confermato landing, login e registrazione equivalenti nei due viewport acquisiti. Cifre e dettagli in [TEST_REPORT.md](TEST_REPORT.md).
 - Modifiche trasversali in `src/styles/materia-app.css`, `src/components/auth/ProtectedRoute.tsx`, `src/components/ui/`, `src/components/{core,profile,settings,onboarding,upload,chat}/`, `src/components/studio/StudioPractice.tsx`, `src/components/shared/RoomClarify.tsx` e `.github/workflows/frontend.yml`. I test e fixture sono in `src/test/`, `scripts/visual-check.mjs`, `scripts/interface-checks.mjs` e `src/visual-preview/`.
 - Prossimo compito umano: rivedere il confronto Home/dock/materiali e svolgere le prove fisiche del report. Merge e pubblicazione richiedono approvazione esplicita.
