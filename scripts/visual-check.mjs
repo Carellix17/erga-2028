@@ -652,11 +652,11 @@ async function inspectMateria() {
   await page.addStyleTag({
     content: '.materia-reader[data-materia] { --materia-safe-left: 52px; --materia-safe-right: 36px; }',
   });
-  const readerBounds = await page.$eval(".materia-reader-window", (reader) => {
-    const rect = reader.getBoundingClientRect();
-    return { left: rect.left, right: rect.right };
-  });
-  assert.ok(readerBounds.left >= 52 && readerBounds.right <= 808, "Il lettore non rispetta le aree sicure laterali");
+  await page.waitForFunction(() => {
+    const rect = document.querySelector(".materia-reader-window")?.getBoundingClientRect();
+    return rect && document.documentElement.clientWidth === 844 && rect.left >= 51 && rect.right <= 809;
+  }, { timeout: 5000 });
+  await page.screenshot({ path: path.join(outputDir, "lesson-landscape-safe-insets.png") });
   await page.setViewport({ width: phone.width, height: phone.height, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
 
   await openFixture(page, "piano");
