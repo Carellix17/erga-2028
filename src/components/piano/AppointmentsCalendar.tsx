@@ -267,15 +267,15 @@ export function AppointmentsCalendar({
       </header>
 
       <section className="materia-surface materia-month min-w-0" data-material="plan" aria-label={t("piano.calendar")}>
-        <div className="planner-month-weekdays mb-2 grid grid-cols-7 gap-1" role="row">
-          {weekDays.map((date) => (
-            <span key={format(date, "EEE", { locale })} role="columnheader" className="py-1 text-center font-mono text-[11px] uppercase tracking-[0.08em] materia-muted">
-              <span className="sm:hidden">{format(date, "EEEEE", { locale })}</span>
-              <span className="hidden sm:inline">{format(date, "EEE", { locale })}</span>
-            </span>
-          ))}
-        </div>
         <div className="grid grid-cols-7 gap-1" role="grid" aria-label={t("piano.monthGridLabel")} ref={monthGridRef}>
+          <div className="planner-month-weekdays col-span-7 gap-1" role="row">
+            {weekDays.map((date) => (
+              <span key={format(date, "EEE", { locale })} role="columnheader" className="materia-muted py-1 text-center font-mono text-[11px] uppercase tracking-[0.08em]">
+                <span className="sm:hidden">{format(date, "EEEEE", { locale })}</span>
+                <span className="hidden sm:inline">{format(date, "EEE", { locale })}</span>
+              </span>
+            ))}
+          </div>
           {monthWeeks.map((week, weekIndex) => (
             <div key={`week-${weekIndex}`} className="contents" role="row">
               {week.map((date) => {

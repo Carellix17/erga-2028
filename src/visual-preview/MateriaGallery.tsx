@@ -31,7 +31,7 @@ export function MateriaGallery() {
           <Input className="materia-well" defaultValue="Minilezione" />
         </label>
         <span className="materia-display text-3xl">25:00</span>
-        <Skeleton className="h-8 w-24" aria-label="Caricamento" />
+        <Skeleton className="h-8 w-24" role="status" aria-busy="true" aria-label="Caricamento" />
         <Dialog>
           <DialogTrigger asChild><Button className="materia-control materia-press">Apri pannello</Button></DialogTrigger>
           <DialogContent data-materia="" className="materia-portal">
