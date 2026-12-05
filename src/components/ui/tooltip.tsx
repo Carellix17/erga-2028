@@ -16,7 +16,7 @@ const TooltipContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
 >(({ className, sideOffset = 4, ...props }, ref) => (
   <TooltipPrimitive.Portal>
-    <TooltipPrimitive.Content
+    <TooltipPrimitive.Content data-materia-ui="floating"
       ref={ref}
       sideOffset={sideOffset}
       className={cn(

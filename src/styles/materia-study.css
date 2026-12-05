@@ -194,3 +194,21 @@
   --reader-border: #e4d8f1;
   --reader-text: #fff;
 }
+
+
+.materia-reader .materia-math-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #9c88b6 #1b1725;
+}
+
+.materia-reader .materia-math-scroll:focus-visible {
+  outline: 2px solid var(--materia-focus-ring);
+  outline-offset: 3px;
+}
+
+.materia-reader .materia-math-scroll > .katex {
+  width: max-content;
+  min-width: 100%;
+  font-size: clamp(.95rem, 3.8vw, 1.16rem);
+}

@@ -115,7 +115,7 @@ describe("P50 lettore a schermo intero", () => {
     renderReader();
     const dialog = screen.getByRole("dialog", { name: /Lezione 1 di 4: La fotosintesi/ });
     const contentColumn = dialog.querySelector(".lesson-paper > div");
-    const bottomColumn = dialog.querySelector(".safe-area-bottom > div");
+    const bottomColumn = dialog.querySelector(".materia-reader-footer > div");
     const continueButton = screen.getByRole("button", { name: /Continua/ });
 
     expect(contentColumn?.className).toContain("max-w-[720px]");

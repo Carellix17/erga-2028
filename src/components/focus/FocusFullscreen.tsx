@@ -22,7 +22,7 @@ export function FocusFullscreen() {
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) minimize(); }}>
-      <DialogContent data-materia="" className="materia-focus-fullscreen">
+      <DialogContent hideClose data-materia="" className="materia-focus-fullscreen">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <DialogTitle className="text-xl">{task?.label || t("focusTimer.panelTitle")}</DialogTitle>

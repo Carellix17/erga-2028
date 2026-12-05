@@ -2,6 +2,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { SplashScreen } from "@/components/shared/SplashScreen";
 import "@/styles/materia.css";
+import "@/styles/materia-app.css";
 import { useSplashGate } from "@/hooks/useSplashGate";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {

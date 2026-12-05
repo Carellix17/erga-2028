@@ -699,6 +699,7 @@
     }
   },
   "lesson": {
+    "formulaScroll": "Formula matematica. Scorri orizzontalmente se necessario.",
     "stepProgress": "Avanzamento della minilezione",
     "close": "Chiudi lezione",
     "back": "Torna indietro",
@@ -829,7 +830,7 @@
     "setupTitle": "Cosa vuoi studiare?",
     "setupDescription": "Scegli un compito di oggi o una materia per iniziare una sessione di Focus.",
     "activity": "Attività",
-    "selectActivity": "Seleziona un compito o una materia",
+    "selectActivity": "Scegli un’attività",
     "subjects": "Materie",
     "otherActivity": "Altro",
     "freeStudy": "Studio libero",

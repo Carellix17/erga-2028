@@ -21,7 +21,8 @@ describe("inset di Studio — stesso margine della Home", () => {
     const index = read("src/pages/Index.tsx");
     const layout = read("src/components/layout/AppLayout.tsx");
 
-    expect(layout).toContain("px-4 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] sm:px-6");
+    expect(layout).toContain("px-4 sm:px-6");
+    expect(layout).toContain("pb-[calc(6rem+env(safe-area-inset-bottom,0px))]");
     expect(index).toContain('activeTab === "studio" ? "bg-[#0a0a0a]" : undefined');
     expect(index).not.toContain("-mx-4");
     expect(index).not.toContain("sm:-mx-6");
@@ -35,7 +36,7 @@ describe("inset di Studio — stesso margine della Home", () => {
     expect(index).not.toContain("Materiali e lettura");
   });
 
-  it("lettore, verifica e fogli a tutto schermo tengono 16/24 px di canvas ai lati", () => {
+  it("lettore, verifica e fogli a tutto schermo mantengono un margine laterale", () => {
     const lesson = read("src/components/studio/FullscreenLesson.tsx");
     const test = read("src/components/studio/FinalTest.tsx");
     const practice = read("src/components/studio/StudioPractice.tsx");
@@ -44,22 +45,17 @@ describe("inset di Studio — stesso margine della Home", () => {
     const selector = read("src/components/studio/CourseSelector.tsx");
     const upload = read("src/components/upload/UploadSheet.tsx");
 
-    expect(lesson).toContain(
-      'embedded ? "relative min-h-[32rem] lg:h-[calc(100dvh-8rem)]" : "fixed inset-y-0 left-4 right-4 z-50 h-dvh animate-lesson-sheet-in sm:left-6 sm:right-6"',
-    );
-    expect(lesson).toContain(
-      'className="lesson-reader studio-surface flex h-full min-h-0 min-w-0 flex-col bg-[#FFFBF4] text-[#0a0a0a]"',
-    );
-    // Gate di apertura: schermo intero, con 16 px di canvas ai lati (24 px da sm).
+    const styles = read("src/styles/materia-study.css");
+    expect(lesson).toContain('embedded ? "relative min-h-[32rem] lg:h-[calc(100dvh-8rem)]" : "materia-reader-window fixed z-50"');
+    expect(styles).toContain("width: min(100% - 16px, 60rem)");
+    expect(styles).toContain("env(safe-area-inset-right)");
     const openingGate = classTokens(lesson, "aria-busy={!failed}");
-    expect(openingGate).toEqual(expect.arrayContaining(["fixed", "inset-0", "px-4", "sm:px-6"]));
+    expect(openingGate).toEqual(expect.arrayContaining(["fixed", "materia-reader-window", "px-4", "sm:px-6"]));
     expect(test).toContain('className="fixed inset-0 z-50 bg-[#0a0a0a] px-4 focus:outline-none sm:px-6"');
-    expect(test).toContain("bg-[#FFFBF4]");
-
-    expect(practice).toContain("absolute inset-0 bg-scrim/40 backdrop-blur-sm");
-    expect(practice).toContain(
-      "absolute inset-x-4 bottom-0 flex h-[100dvh] flex-col rounded-t-dialog border border-border bg-popover text-foreground shadow-level-4 sm:inset-x-6",
-    );
+    expect(test).toContain("bg-card text-card-foreground");
+    expect(practice).toContain("fixed inset-0 z-50 bg-scrim/75");
+    expect(practice).toContain("materia-practice-drawer materia-portal materia-bottom-sheet fixed inset-x-2");
+    expect(practice).toContain("sm:inset-x-6");
     expect(generation).toContain("bg-scrim/40 px-4 animate-fade-in sm:px-6");
     expect(picker).toContain('className="flex min-h-0 w-full flex-1 flex-col px-4 py-6 sm:px-6"');
     expect(selector).toContain("bg-scrim/60 px-4 py-4 sm:px-6");

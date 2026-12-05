@@ -1,5 +1,7 @@
 import { AudioLines, ChevronLeft, FlaskConical, MessageCircle, PencilLine, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -170,67 +172,73 @@ export interface SheetDrawerProps {
   title: string;
   /** "select" = foglio a ~88% del viewport; "active" = schermo intero. */
   step: "select" | "active";
+  area?: "study" | "practice";
   onClose: () => void;
   children: React.ReactNode;
 }
 
-/**
- * P43 — Bottom sheet per Esercizi e Interrogazione: SCIVOLA davvero dal bordo
- * inferiore (300ms ease-out) sopra il velo SEMITRASPARENTE e leggermente
- * sfocato — lo STESSO del doc di caricamento materiali (bg-scrim/40 +
- * blur-sm, decisione del proprietario 7 ottobre 2026): lo Studio sottostante
- * resta intravedibile, mai nero pieno né vetro pesante. Due scatti: il
- * foglio è alto 100dvh e in "select" resta traslato del 12% (vede ~88%), in
- * "active" scivola a schermo intero. La X in alto a destra (44px) resta fissa
- * al suo posto e chiude TUTTO il flusso. Solo transform/opacity → 60fps.
- */
-export function SheetDrawer({ title, step, onClose, children }: SheetDrawerProps) {
+/** Keeps the current practice tool mounted while the sheet expands. */
+export function SheetDrawer({ title, step, onClose, children, area = "practice" }: SheetDrawerProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const opener = useRef(document.activeElement as HTMLElement | null);
+  const reducedMotion = usePrefersReducedMotion();
+  const transition = { duration: reducedMotion ? 0 : .31, ease: [0.18, 0.72, 0.24, 1] as const };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50">
-      <motion.div
-        className="absolute inset-0 bg-scrim/40 backdrop-blur-sm"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <motion.div
-        data-step={step}
-        data-squircle-edge="bottom"
-        className="squircle-surface absolute inset-x-4 bottom-0 flex h-[100dvh] flex-col rounded-t-dialog border border-border bg-popover text-foreground shadow-level-4 sm:inset-x-6"
-        initial={{ y: "100%" }}
-        animate={{ y: step === "active" ? "0%" : "12%" }}
-        exit={{ y: "100%" }}
-        transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
-      >
-        {/* Fascia fissa: maniglia + X sempre nello stesso punto in alto a destra */}
-        <div className="relative flex h-14 shrink-0 items-center justify-center">
-          <div className="h-1.5 w-12 rounded-sm bg-muted-foreground/35" aria-hidden="true" />
-          <button
-            ref={closeRef}
-            type="button"
+    <Dialog.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay asChild>
+          <motion.div
+            className="fixed inset-0 z-50 bg-scrim/75"
+            data-materia-backdrop=""
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={transition}
             onClick={onClose}
-            aria-label="Chiudi"
-            className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-all duration-200 hover:bg-surface-container-high hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-hidden="true"
+          />
+        </Dialog.Overlay>
+        <Dialog.Content
+          asChild
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            closeRef.current?.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (opener.current?.isConnected) opener.current.focus();
+          }}
+          onPointerDownOutside={(event) => event.preventDefault()}
+        >
+          <motion.div
+            data-step={step}
+            data-materia-area={area}
+            className="materia-practice-drawer materia-portal materia-bottom-sheet fixed inset-x-2 bottom-0 z-50 flex h-[100dvh] flex-col border text-foreground sm:inset-x-6"
+            initial={reducedMotion ? false : { y: "100%" }}
+            animate={{ y: step === "active" ? "0%" : "12%" }}
+            exit={{ y: "100%" }}
+            transition={transition}
           >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
-      </motion.div>
-    </div>
+            <Dialog.Title className="sr-only">{title}</Dialog.Title>
+            <div className="relative flex h-14 shrink-0 items-center justify-center">
+              <div className="h-1.5 w-12 rounded-sm bg-muted-foreground/35" aria-hidden="true" />
+              <Dialog.Close asChild>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  aria-label="Chiudi"
+                  className="materia-control materia-press absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </Dialog.Close>
+            </div>
+            <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+          </motion.div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

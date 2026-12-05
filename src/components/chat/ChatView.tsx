@@ -523,7 +523,7 @@ export function ChatView({ hasFiles, onUploadClick, contextId, seedMessage, onSe
   };
 
   return (
-    <div className="flex h-full relative">
+    <div data-materia-area="study" className="flex h-full relative">
       {/* History sidebar - mobile overlay / desktop panel */}
       {showHistory && (
         <>

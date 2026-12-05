@@ -699,6 +699,7 @@
     }
   },
   "lesson": {
+    "formulaScroll": "Math formula. Scroll horizontally if needed.",
     "stepProgress": "Lesson progress",
     "close": "Close lesson",
     "back": "Go back",
@@ -829,7 +830,7 @@
     "setupTitle": "What do you want to study?",
     "setupDescription": "Choose one of today’s tasks or a subject to start a Focus session.",
     "activity": "Activity",
-    "selectActivity": "Select a task or subject",
+    "selectActivity": "Choose an activity",
     "subjects": "Subjects",
     "otherActivity": "Other",
     "freeStudy": "Free study",

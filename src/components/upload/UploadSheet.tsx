@@ -852,9 +852,10 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
 
   return (
     <>
-    {embedded ? <section aria-label="Materiali di studio" className="squircle-surface material-panel material-sheet flex min-h-[600px] min-w-0 flex-col gap-4 p-4">{panel}</section> : <Sheet open={open} onOpenChange={isUploading ? () => {} : onOpenChange}>
+    {embedded ? <section data-materia-area="study" aria-label="Materiali di studio" className="squircle-surface material-panel material-sheet flex min-h-[600px] min-w-0 flex-col gap-4 p-4">{panel}</section> : <Sheet open={open} onOpenChange={isUploading ? () => {} : onOpenChange}>
       <SheetContent
         side="bottom"
+        data-materia-area="study"
         data-squircle-edge="none"
         closeLabel="Chiudi"
         className="material-sheet inset-x-4 mx-auto flex max-h-[85dvh] max-w-2xl flex-col gap-4 overflow-hidden p-4 pb-[max(1rem,env(safe-area-inset-bottom))] font-sans sm:inset-x-6 sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]"

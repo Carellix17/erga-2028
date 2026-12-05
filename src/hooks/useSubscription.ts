@@ -20,9 +20,9 @@ interface SubscriptionState {
  * - "pro": ha un abbonamento attivo
  * - "free": nessun abbonamento attivo
  */
-export function useSubscription(): SubscriptionState {
+export function useSubscription(enabled = true): SubscriptionState {
   const { session } = useAuth();
-  const userId = session?.user?.id;
+  const userId = enabled ? session?.user?.id : undefined;
 
   const [state, setState] = useState<SubscriptionState>({
     tier: "free",
@@ -39,6 +39,7 @@ export function useSubscription(): SubscriptionState {
     }
 
     let cancelled = false;
+    setState((previous) => ({ ...previous, loading: true }));
 
     async function load() {
       const [profileRes, subRes] = await Promise.all([

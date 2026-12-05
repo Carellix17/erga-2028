@@ -70,7 +70,7 @@ describe("grana locale e alias piatti — design system v4", () => {
 
   it("la Home non applica grana generale: gli alias carta restano piatti", () => {
     const layout = read("src/components/layout/AppLayout.tsx");
-    expect(layout).toContain('isHome && "table-grain"');
+    expect(layout).not.toContain("table-grain");
     expect(css).toMatch(/\.paper-grain, \.table-grain \{ background-image: none; \}/);
 
     for (const file of [
@@ -98,7 +98,7 @@ describe("grana locale e alias piatti — design system v4", () => {
     expect(hero).not.toContain("cover-grain");
     expect(hero).not.toContain("CourseCardBackground");
     expect(hero).not.toContain("courseCoverVars");
-    expect(hero).toContain("bg-[#FFFBF4]");
+    expect(hero).toContain('data-material="action"');
     expect(css).toMatch(/\.paper-grain, \.table-grain \{ background-image: none; \}/);
     expect(background).toContain("cover-grain");
     expect(background).not.toContain("paper-grain");

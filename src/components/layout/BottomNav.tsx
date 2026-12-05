@@ -88,6 +88,7 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
                 <button
                   key={id}
                   type="button"
+                  data-nav-tab={id}
                   onClick={() => activeTab !== id && onTabChange(id)}
                   aria-current={isActive ? "page" : undefined}
                   data-haptic={isActive ? "off" : "medium"}
@@ -100,6 +101,7 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
           </div>
           <button
             type="button"
+            data-nav-tab={coreTab.id}
             onClick={() => activeTab !== coreTab.id && onTabChange(coreTab.id)}
             aria-current={activeTab === coreTab.id ? "page" : undefined}
             data-haptic={activeTab === coreTab.id ? "off" : "medium"}

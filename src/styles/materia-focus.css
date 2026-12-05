@@ -134,10 +134,6 @@
   animation-timing-function: var(--materia-ease);
 }
 
-.materia-focus-fullscreen > button:last-child {
-  display: none;
-}
-
 .materia-focus-fullscreen > header {
   width: min(100%, 55rem);
   margin-inline: auto;

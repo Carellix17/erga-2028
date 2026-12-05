@@ -3,10 +3,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { setAppScrollTop } from "@/lib/appScroll";
 import { cn } from "@/lib/utils";
 
-const VEIL_OPACITY = 0.62;
-const VEIL_BLUR_PX = 8;
-const DURATION_MS = 320;
-const EASING = "cubic-bezier(0.2, 0, 0, 1)";
+const ENTRY_OPACITY = 0.82;
 
 function usePrefersReducedTransparency() {
   const [reduced, setReduced] = useState(
@@ -22,24 +19,7 @@ function usePrefersReducedTransparency() {
   return reduced;
 }
 
-function blurPx(filter: string): number | null {
-  const match = /blur\(([0-9.]+)px\)/.exec(filter);
-  if (!match) return null;
-  const value = Number.parseFloat(match[1]);
-  return Number.isFinite(value) ? value : null;
-}
-
-function clearVeil(el: HTMLElement) {
-  el.style.removeProperty("opacity");
-  el.style.removeProperty("filter");
-}
-
-/**
- * Il contenuto sotto la barra parte velato e diventa nitido.
- * Il nodo resta montato: un cambio a metà prosegue dalla sfocatura attuale.
- * A fine corsa il filter viene tolto, altrimenti le finestre fixed restano
- * agganciate a questo riquadro (regola del palco).
- */
+/** Fade the live content without changing containing blocks or component state. */
 export function RoomClarify({
   screenKey,
   disabled = false,
@@ -55,6 +35,7 @@ export function RoomClarify({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const lastKey = useRef<string | null>(null);
+  const activeAnimation = useRef<Animation | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const reducedTransparency = usePrefersReducedTransparency();
   const skip = disabled || reducedMotion || reducedTransparency;
@@ -68,39 +49,27 @@ export function RoomClarify({
     }
     if (!el) return;
 
-    const animations = typeof el.getAnimations === "function" ? el.getAnimations({ subtree: false }) : [];
-    const wasRunning = animations.some((animation) => animation.playState === "running");
-    let fromOpacity = VEIL_OPACITY;
-    let fromBlur = VEIL_BLUR_PX;
-    if (wasRunning) {
-      const computed = getComputedStyle(el);
-      const opacity = Number.parseFloat(computed.opacity);
-      const blur = blurPx(computed.filter);
-      if (Number.isFinite(opacity)) fromOpacity = opacity;
-      if (blur != null) fromBlur = blur;
-    }
-    for (const animation of animations) animation.cancel();
+    const previous = activeAnimation.current;
+    const wasRunning = previous?.playState === "running";
+    const computed = getComputedStyle(el);
+    const sampledOpacity = Number.parseFloat(computed.opacity);
+    const from = wasRunning && Number.isFinite(sampledOpacity) ? sampledOpacity : ENTRY_OPACITY;
+    const duration = Number.parseFloat(computed.getPropertyValue("--materia-route")) || 240;
+    const easing = computed.getPropertyValue("--materia-ease").trim() || "cubic-bezier(.18, .72, .24, 1)";
+    previous?.cancel();
+    activeAnimation.current = null;
 
-    if (skip || (!keyChanged && !wasRunning) || typeof el.animate !== "function") {
-      clearVeil(el);
-      return;
-    }
+    if (skip || (!keyChanged && !wasRunning) || typeof el.animate !== "function") return;
 
-    // Nessuno stile inline lasciato acceso: blur(0) terrebbe comunque
-    // le finestre fixed dentro questo riquadro. fill "both" copre il primo
-    // fotogramma; a fine corsa cancel toglie anche quello.
-    const animation = el.animate(
-      [
-        { opacity: fromOpacity, filter: `blur(${fromBlur}px)` },
-        { opacity: 1, filter: "blur(0px)" },
-      ],
-      { duration: DURATION_MS, easing: EASING, fill: "both" },
-    );
+    const animation = el.animate([{ opacity: from }, { opacity: 1 }], { duration, easing, fill: "both" });
+    activeAnimation.current = animation;
     animation.onfinish = () => {
       animation.cancel();
-      clearVeil(el);
+      if (activeAnimation.current === animation) activeAnimation.current = null;
     };
   }, [screenKey, skip]);
+
+  useEffect(() => () => activeAnimation.current?.cancel(), []);
 
   return (
     <div ref={ref} className={cn(className)} data-studio={studio ? "" : undefined}>

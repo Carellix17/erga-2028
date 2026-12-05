@@ -34,7 +34,7 @@ interface Props {
 
 export function FocusSetupDialog({ open, onOpenChange, onStart }: Props) {
   const { t } = useTranslation();
-  const { isPro, loading } = useSubscription();
+  const { isPro, loading } = useSubscription(open);
   const canCustomize = !loading && hasFeature("custom_pomodoro", isPro);
   const [duration, setDuration] = useState<number | null>(null);
   const eventsQuery = useStudyEventsQuery(open);

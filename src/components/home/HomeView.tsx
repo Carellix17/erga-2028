@@ -96,7 +96,7 @@ export function HomeView({
           <span className="min-w-0 text-left">
             <span className="block font-medium">{t("home.focusTimer.title")}</span>
             <span className="materia-muted block text-sm">
-              {focus.isActive ? t("focusTimer.panelDescription") : t("home.quick.focusDescription")}
+              {t(focus.isActive ? "focusTimer.panelTitle" : "focusTimer.startSession")}
             </span>
           </span>
           {activeFocusTime && <span className="materia-display text-lg">{activeFocusTime}</span>}

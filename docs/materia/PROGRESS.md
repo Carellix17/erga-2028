@@ -27,6 +27,13 @@
 - Calendario indaco, celle con cifre Doto, separazione visiva fra data selezionata e oggi, colori materia conservati. Elenco mensile con righe incassate e riposizionamento animato. Aggiornati i fogli del giorno e di aggiunta/modifica. Rotte, tastiera, modifiche, ripianificazione, cronologia e motore restano quelli esistenti.
 - File chiave: `src/components/piano/{AppointmentsCalendar,AddEventSheet,PianoView}.tsx`, `src/styles/materia-plan.css`, `src/test/appointmentsCalendar.test.tsx`.
 
+## B — Superfici autenticate secondarie
+
+- I token shadcn/Radix si riassociano al tema solo con `data-materia-root` nel DOM, incluse le superfici nei portal. Il marker arriva dopo la verifica di autenticazione. Galleria e mock restano nell'entry separata.
+- Aggiornati Core, profilo, rituali di onboarding, impostazioni, abbonamenti, notifiche, materiali, upload, chat, pratica e palestra. Gli strumenti Studio restano montati durante il passaggio da selezione a sessione. I fogli usano trappola focus e restituzione tramite Radix.
+- Le formule lunghe espongono uno scorrimento orizzontale da tastiera. Il passaggio di stanza usa la stessa struttura e lo stesso ripristino dello scroll, con dissolvenza su opacità. I colori semantici e quelli delle materie restano distinti.
+- Prossimo compito: completare verifica browser, confronto dei bundle e delle superfici pubbliche, poi CI e PR unica.
+
 ## Inventario operativo
 
 | Entrata | Aree e stati da coprire |
