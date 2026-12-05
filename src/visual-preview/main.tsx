@@ -12,11 +12,13 @@ import { SaveStatusProvider } from "@/contexts/SaveStatusContext";
 import { HomeView } from "@/components/home/HomeView";
 import { StudioView } from "@/components/studio/StudioView";
 import { UploadSheet } from "@/components/upload/UploadSheet";
+import { FocusSetupDialog } from "@/components/focus/FocusSetupDialog";
 import { MateriaGallery } from "./MateriaGallery";
 import { LessonReaderPreview } from "./LessonReaderPreview";
 import i18n from "@/i18n";
 import "@/index.css";
 import "@/App.css";
+import "@/styles/materia-app.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,6 +34,9 @@ export function VisualPreview() {
   const requestedView = new URLSearchParams(window.location.search).get("view");
   const isLessonPreview = requestedView === "lesson";
   const isGallery = requestedView === "materia";
+  const isFocusPreview = requestedView === "focus-pro" || requestedView === "focus-free";
+  const [focusOpen, setFocusOpen] = useState(isFocusPreview);
+  const [startedMinutes, setStartedMinutes] = useState<number>();
   const [activeTab, setActiveTab] = useState<Tab>(
     requestedView === "piano" ? "piano" : requestedView === "studio" || isLessonPreview ? "studio" : "home",
   );
@@ -67,15 +72,29 @@ export function VisualPreview() {
 
   return (
     <MemoryRouter initialEntries={["/app"]}>
+      <div data-materia-root="">
       <InteractionFeedback />
       <p className="sr-only">Anteprima isolata · Dati dimostrativi · Nessun accesso al tuo account</p>
       <AppLayout
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        hideChrome={isLessonPreview || isGallery}
+        hideChrome={isLessonPreview || isGallery || isFocusPreview}
         headerTitle={activeTab === "home" || activeTab === "core" ? null : activeTab === "studio" ? "Studio" : "Piano"}
       >
-        {isGallery ? <MateriaGallery /> : isLessonPreview ? (
+        {isGallery ? <MateriaGallery /> : isFocusPreview ? (
+          <section className="space-y-4 py-8">
+            <button type="button" className="materia-control px-4 py-2" onClick={() => setFocusOpen(true)}>Apri timer Focus</button>
+            {startedMinutes != null && <output aria-label="Durata avviata">{startedMinutes}</output>}
+            <FocusSetupDialog
+              open={focusOpen}
+              onOpenChange={setFocusOpen}
+              onStart={(_task, minutes) => {
+                setStartedMinutes(minutes ?? 25);
+                setFocusOpen(false);
+              }}
+            />
+          </section>
+        ) : isLessonPreview ? (
           <section className="min-h-[50vh] p-6" aria-label="Anteprima lettore lezione" />
         ) : activeTab === "home" ? (
           <HomeView
@@ -140,6 +159,7 @@ export function VisualPreview() {
         />,
         uploaderHost,
       )}
+      </div>
     </MemoryRouter>
   );
 }

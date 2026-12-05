@@ -29,3 +29,12 @@ jobs:
         run: bun run test
       - name: Production build
         run: bun run build
+      - name: Isolated Chromium verification
+        run: bun run visual:check
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-visual-evidence
+          path: artifacts/visual-browser
+          if-no-files-found: ignore

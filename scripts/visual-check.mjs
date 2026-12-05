@@ -18,14 +18,17 @@ const viewports = [
   { name: "compact-smartphone", width: 360, height: 844, isMobile: true },
   { name: "375px", width: 375, height: 812, isMobile: true },
   { name: "smartphone", width: 390, height: 844, isMobile: true },
+  { name: "430px", width: 430, height: 932, isMobile: true },
   { name: "768px", width: 768, height: 1024, isMobile: false },
   { name: "tablet", width: 820, height: 1180, isMobile: false },
   { name: "1024px", width: 1024, height: 768, isMobile: false },
   { name: "desktop", width: 1440, height: 900, isMobile: false },
+  { name: "wide", width: 1920, height: 1080, isMobile: false },
 ];
 const studioViewports = viewports.filter((viewport) => viewport.width >= 375);
 const prompt7Viewports = viewports.filter((viewport) => viewport.width === 390 || viewport.width === 1440);
 const interfaceMode = process.env.VISUAL_PROFILE === "interface-refinement";
+const materiaOnly = process.argv.includes("--materia");
 const studioMaterialsOnly = process.argv.includes("--studio-materials");
 const enforcePrompt7 = process.env.VISUAL_EXPECT_PROMPT7 !== "false";
 
@@ -36,9 +39,21 @@ const report = {
   generatedAt: new Date().toISOString(),
   viewports: [],
   prompt7Captures: [],
+  materia: [],
   blockedExternalRequests: [],
   pageErrors: [],
 };
+
+function contrastRatio(foreground, background) {
+  function luminance(cssColor) {
+    const rgb = cssColor.match(/\d+(?:\.\d+)?/g).slice(0, 3).map((component) => Number(component) / 255);
+    const linear = rgb.map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+  }
+  const a = luminance(foreground);
+  const b = luminance(background);
+  return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+}
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -72,7 +87,7 @@ async function waitForVite(url) {
   throw new Error(`Timeout avviando la fixture Vite.\n${viteOutput}`);
 }
 
-async function newIsolatedPage(viewport) {
+async function newIsolatedPage(viewport, { reducedMotion = true } = {}) {
   const page = await browser.newPage();
   await page.setViewport({
     width: viewport.width,
@@ -81,7 +96,7 @@ async function newIsolatedPage(viewport) {
     isMobile: viewport.isMobile,
     hasTouch: viewport.isMobile,
   });
-  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: reducedMotion ? "reduce" : "no-preference" }]);
   await page.setRequestInterception(true);
   page.on("request", (request) => {
     const requestUrl = request.url();
@@ -331,6 +346,7 @@ async function inspectStudio(viewport) {
           width: button.getBoundingClientRect().width,
           height: button.getBoundingClientRect().height,
           color: computed.color,
+          disabled: button.disabled,
           iconColors: [...button.querySelectorAll("svg")].map((icon) => getComputedStyle(icon).color),
           background: computed.backgroundColor,
           radius: computed.borderRadius,
@@ -358,7 +374,7 @@ async function inspectStudio(viewport) {
         top: rect.top,
         bottom: rect.bottom,
         height: rect.height,
-        background: style.backgroundColor,
+        background: style.backgroundImage,
         radius: style.borderRadius,
         filter: style.filter,
         corner: style.getPropertyValue("corner-shape"),
@@ -374,14 +390,15 @@ async function inspectStudio(viewport) {
       `${viewport.name}: bottom sheet tagliato (${JSON.stringify(sheet)})`);
     assert.ok(sheet.height <= viewport.height * 0.86,
       `${viewport.name}: bottom sheet supera il limite previsto (${JSON.stringify(sheet)})`);
-    assert.equal(sheet.background, "rgb(10, 10, 10)");
+    assert.match(sheet.background, /^linear-gradient/, "La superficie del foglio materiali deve avere il gradiente Studio");
     assert.equal(sheet.radius, "24px");
     assert.equal(sheet.corner, "superellipse(1.5)");
     assert.equal(sheet.filter, "none");
     assert.match(sheet.font, /Geist/);
     for (const button of sheet.buttons) {
-      assert.equal(button.background, "rgb(255, 255, 255)", button.label);
-      assert.equal(button.color, "rgb(10, 10, 10)", button.label);
+      if (!button.disabled) {
+        assert.ok(contrastRatio(button.color, button.background) >= 4.5, `${button.label}: contrasto insufficiente`);
+      }
       assert.ok(button.iconColors.every((color) => color === button.color), button.label);
       assert.equal(button.radius, "24px", button.label);
       assert.equal(button.filter, "none", button.label);
@@ -531,7 +548,7 @@ async function inspectPrompt7(viewport) {
       assistantAriaLabel: assistantButton?.getAttribute("aria-label") ?? null,
       assistant: bounds(assistantButton),
       contentColumn: bounds(reader?.querySelector(".lesson-paper > div")),
-      bottomColumn: bounds(reader?.querySelector(".safe-area-bottom > div")),
+      bottomColumn: bounds(reader?.querySelector(".materia-reader-footer > div")),
       continue: bounds(continueButton),
     };
   });
@@ -565,6 +582,133 @@ async function inspectPrompt7(viewport) {
     ...lessonMetrics,
     ...lessonWidths,
   });
+}
+
+async function inspectMateria() {
+  const phone = viewports.find((viewport) => viewport.name === "smartphone");
+  const page = await newIsolatedPage(phone);
+  const duration = 'input[type="range"][aria-label="Durata della sessione"]';
+  await openFixture(page, "focus-free");
+  await page.waitForSelector('[role="dialog"]', { visible: true });
+  assert.equal(await page.$(duration), null, "Free mostra la durata personalizzabile");
+  await page.screenshot({ path: path.join(outputDir, "focus-free.png") });
+
+  await openFixture(page, "focus-pro");
+  await page.waitForSelector(duration);
+  await page.focus(duration);
+  const value = () => page.$eval(duration, (input) => input.valueAsNumber);
+  await page.keyboard.press("Home");
+  assert.equal(await value(), 5);
+  await page.keyboard.press("End");
+  assert.equal(await value(), 90);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await value(), 89);
+  await page.keyboard.press("Home");
+  const arc = await page.$(".materia-dial-input");
+  await arc.scrollIntoView();
+  const box = await arc.boundingBox();
+  assert.ok(box);
+  const centerX = box.x + box.width / 2;
+  const centerY = box.y + box.height / 2;
+  const pointer = await page.touchscreen.touchStart(centerX, centerY - box.height * .4);
+  await pointer.move(centerX + box.width * .4, centerY);
+  await pointer.end();
+  const touchMinutes = await value();
+  assert.ok(touchMinutes >= 31 && touchMinutes <= 35, `Durata dopo rotazione a 90°: ${touchMinutes}`);
+  await page.screenshot({ path: path.join(outputDir, "focus-pro.png") });
+  await page.click('[role="combobox"]');
+  await page.locator("aria/Studio libero").click();
+  await page.locator("aria/Avvia sessione").click();
+  await page.waitForFunction((minutes) => document.querySelector("output")?.textContent === String(minutes), {}, touchMinutes);
+  report.materia.push({ view: "focus", keyboard: [5, 90, 89], touchMinutes, forwardedMinutes: touchMinutes, freeProtected: true });
+
+  await openFixture(page, "lesson");
+  await page.locator("aria/Continua").click();
+  await page.waitForSelector(".katex-display");
+  await page.waitForFunction(() => {
+    const figure = document.querySelector('img[alt^="Grafico posizione-tempo"]');
+    return figure?.complete && figure.naturalWidth > 0;
+  });
+  assert.ok(await page.$(".katex-mathml math"), "Formula KaTeX assente per le tecnologie assistive");
+  await assertNoHorizontalOverflow(page, "Materia lettore con formula e figura");
+  await page.screenshot({ path: path.join(outputDir, "lesson-formula-figure.png") });
+  await page.locator('button[aria-label^="Grafico posizione-tempo"]').click();
+  await page.waitForSelector('[role="dialog"][data-materia-ui="dialog"]', { visible: true });
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[role="dialog"][data-materia-ui="dialog"]', { hidden: true });
+  assert.ok(await page.$(".lesson-reader"), "Lo zoom della figura ha chiuso anche il lettore");
+  await page.locator("aria/Continua").click();
+  await page.locator("aria/Continua").click();
+  await page.locator("aria/Vero").click();
+  await page.locator("aria/Continua").click();
+  await page.waitForSelector('.materia-reader-step[data-phase="summary"]');
+  await page.screenshot({ path: path.join(outputDir, "lesson-summary.png") });
+  report.materia.push({ view: "reader", math: true, figureZoom: true, exercise: true, summary: true });
+
+  await openFixture(page, "piano");
+  await page.screenshot({ path: path.join(outputDir, "materia-piano-mese.png") });
+  await page.focus('button[aria-current="date"]');
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('.materia-planner-sheet[role="dialog"]', { visible: true });
+  await page.screenshot({ path: path.join(outputDir, "materia-piano-giorno.png") });
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('.materia-planner-sheet[role="dialog"]', { hidden: true });
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('button[aria-current="date"]')), "Focus non ripristinato dopo la chiusura del giorno");
+
+  await openFixture(page, "materia");
+  await page.screenshot({ path: path.join(outputDir, "materia-gallery.png"), fullPage: true });
+  await page.close();
+
+  const motionPage = await newIsolatedPage(phone, { reducedMotion: false });
+  await openFixture(motionPage, "home");
+  const recorder = process.env.VISUAL_RECORD === "1"
+    ? await motionPage.screencast({ path: path.join(outputDir, "materia-dock.webm"), fps: 60 })
+    : null;
+  let frames;
+  try {
+    await motionPage.evaluate(() => {
+      const samples = [];
+      window.materiaFrameSamples = samples;
+      const start = performance.now();
+      let previous = start;
+      function frame(now) {
+        samples.push(now - previous);
+        previous = now;
+        if (now - start < 950) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+    await motionPage.locator('[data-nav-tab="piano"]').click();
+    await motionPage.waitForSelector('.dock-track[data-traveling="true"]');
+    await delay(65);
+    const moving = await motionPage.$eval(".dock-bubble", (bubble) => ({
+      width: bubble.getBoundingClientRect().width, stable: bubble.style.getPropertyValue("--dock-width")
+    }));
+    assert.ok(moving.stable, "La bolla in movimento non imposta la sua larghezza");
+    await motionPage.locator('[data-nav-tab="studio"]').click();
+    await delay(80);
+    await motionPage.locator('[data-nav-tab="home"]').click();
+    await motionPage.waitForSelector('.dock-track[data-slot="home"]:not([data-traveling])');
+    await delay(480);
+    frames = await motionPage.evaluate(() => window.materiaFrameSamples);
+    await motionPage.evaluate(() => document.documentElement.classList.add("reduce-motion"));
+    await delay(75);
+    await motionPage.locator('[data-nav-tab="piano"]').click();
+    assert.equal(await motionPage.$('.dock-track[data-traveling="true"]'), null, "Il dock ignora la preferenza di movimento ridotto");
+  } finally {
+    await recorder?.stop();
+  }
+  report.materia.push({
+    view: "dock",
+    interrupts: true,
+    reducedMotion: true,
+    frames: {
+      count: frames.length,
+      medianMs: [...frames].sort((a, b) => a - b)[Math.floor(frames.length / 2)],
+      over25ms: frames.filter((frame) => frame > 25).length,
+    },
+  });
+  await motionPage.close();
 }
 
 async function stopVite() {
@@ -630,6 +774,8 @@ try {
     const { inspectInterface } = await import("./interface-checks.mjs");
     const fontStyles = process.env.VISUAL_FONTS_CSS ? await readFile(process.env.VISUAL_FONTS_CSS, "utf8") : null;
     await inspectInterface({ browser, baseUrl, outputDir, report, fontStyles });
+  } else if (materiaOnly) {
+    await inspectMateria();
   } else {
     if (!studioMaterialsOnly) {
       for (const viewport of viewports) report.viewports.push(await inspectHome(viewport));
@@ -637,6 +783,7 @@ try {
     for (const viewport of studioViewports) report.viewports.push(await inspectStudio(viewport));
     if (!studioMaterialsOnly) {
       for (const viewport of prompt7Viewports) await inspectPrompt7(viewport);
+      await inspectMateria();
     }
   }
 
