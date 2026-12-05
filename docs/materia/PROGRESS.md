@@ -34,6 +34,16 @@
 - Le formule lunghe espongono uno scorrimento orizzontale da tastiera. Il passaggio di stanza usa la stessa struttura e lo stesso ripristino dello scroll, con dissolvenza su opacità. I colori semantici e quelli delle materie restano distinti.
 - Prossimo compito: completare verifica browser, confronto dei bundle e delle superfici pubbliche, poi CI e PR unica.
 
+## C — Verifica e revisione
+
+- Alla base `main` non risultavano commit concorrenti al momento della verifica del 5 dicembre. Il ramo contiene checkpoint separati per pilota, Focus, Studio, Piano, componenti trasversali e QA.
+- Localmente passano TypeScript, build, 141 file Vitest con 1.104 test, Chromium da 320 a 1920 px, e le prove specifiche per ghiera, lettore e dock. È attivo un controllo CI sul ramo.
+- Corrette due barriere rilevate da axe-core: la riga dei nomi dei giorni appartiene alla griglia del calendario e lo skeleton della galleria ha il ruolo stato. Verificata anche la combinazione 320 px, contrasto elevato e testo al 200%.
+- Ripristinato l'accesso al dialogo Cronologia modifiche dal calendario. Il callback e l'annullamento erano già implementati. La barra del mese ora rende raggiungibile il dialogo.
+- Il confronto delle due build locali ha confermato landing, login e registrazione equivalenti nei due viewport acquisiti. Cifre e dettagli in [TEST_REPORT.md](TEST_REPORT.md).
+- Modifiche trasversali in `src/styles/materia-app.css`, `src/components/auth/ProtectedRoute.tsx`, `src/components/ui/`, `src/components/{core,profile,settings,onboarding,upload,chat}/`, `src/components/studio/StudioPractice.tsx`, `src/components/shared/RoomClarify.tsx` e `.github/workflows/frontend.yml`. I test e fixture sono in `src/test/`, `scripts/visual-check.mjs`, `scripts/interface-checks.mjs` e `src/visual-preview/`.
+- Prossimo compito umano: rivedere il confronto Home/dock/materiali e svolgere le prove fisiche del report. Merge e pubblicazione richiedono approvazione esplicita.
+
 ## Inventario operativo
 
 | Entrata | Aree e stati da coprire |
