@@ -22,12 +22,17 @@
 - Lettore con chassis a contrasto, area piana di lettura, progressi annunciabili e azioni nel footer. Le fasi cambiano senza attendere la transizione. Rimangono attivi formule, figure, esercizi, modalità di lettura, ripresa, assistente e gestione dei limiti.
 - File chiave: `src/components/studio/`, `src/styles/materia-study.css`, `src/index.css`, `scripts/visual-check.mjs`.
 
+## B — Piano
+
+- Calendario indaco, celle con cifre Doto, separazione visiva fra data selezionata e oggi, colori materia conservati. Elenco mensile con righe incassate e riposizionamento animato. Aggiornati i fogli del giorno e di aggiunta/modifica. Rotte, tastiera, modifiche, ripianificazione, cronologia e motore restano quelli esistenti.
+- File chiave: `src/components/piano/{AppointmentsCalendar,AddEventSheet,PianoView}.tsx`, `src/styles/materia-plan.css`, `src/test/appointmentsCalendar.test.tsx`.
+
 ## Inventario operativo
 
 | Entrata | Aree e stati da coprire |
 | --- | --- |
 | `/app?tab=home` | Ripresa corso, stato vuoto, generazione, piano del giorno, dati in attesa o in errore, scorciatoia Focus |
-| `/app?tab=piano` | Giorno, settimana, mese, scadenze, aggiunta/modifica, spostamento, conflitti, ripianificazione, cronologia, annulla e routine |
+| `/app?tab=piano` | Giorno, mese, scadenze, aggiunta/modifica, spostamento, conflitti, ripianificazione, cronologia, annulla e routine |
 | `/app?tab=studio` | Riepilogo, selezione percorso, moduli, generazione, caricamento, ritaglio PDF, materiali, lettore, figure, esercizi, test, AI, chat, interrogazione, palestra |
 | `/app?tab=core` | Profilo cognitivo, esagono, radar, routine, progressi, avvio onboarding |
 | `/app/ritmo` | Serie, oggi, grafico, cronologia, stati vuoti/errore, accesso Focus |
