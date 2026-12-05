@@ -1,0 +1,170 @@
+.materia-dial {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: 100%;
+  color: #b7d8d1;
+  user-select: none;
+}
+
+.materia-dial-scale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  overflow: visible;
+}
+
+.materia-dial-arc {
+  fill: none;
+  stroke: #b6f2d9;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--materia-response) linear;
+}
+
+.materia-dial-rotor {
+  position: absolute;
+  inset: 8%;
+  transform: rotate(var(--dial-rotation));
+  border: 1px solid #b1d9d13d;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 42% 26%, #25342f, #080e0f 65%, #030707);
+  box-shadow: inset 0 0 13px #000b, 0 4px 10px #000c;
+  transition: transform var(--materia-response) var(--materia-ease);
+}
+
+.materia-dial-rotor > span {
+  position: absolute;
+  top: 5%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 9%;
+  border-radius: 2px;
+  background: #d7ffe9;
+  box-shadow: 0 0 6px #a5eac5;
+}
+
+.materia-dial-display {
+  position: absolute;
+  inset: 25%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border: 1px solid #edfffa;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f8fbf8, #c0ccc4);
+  color: #17241f;
+  box-shadow: inset 0 2px 3px #fff, inset 0 -3px 6px #1f3a322e, 0 0 0 5px #111c1a, 0 0 0 6px #adc4b938, 0 5px 16px #000c;
+  line-height: 1;
+  white-space: normal;
+  text-align: center;
+}
+
+.materia-dial-display .materia-display {
+  font-size: clamp(1.6rem, 11vw, 2.45rem);
+}
+
+.materia-dial-unit {
+  margin-top: .25rem;
+  font: 500 .65rem/1.1 "Geist Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.materia-dial-input {
+  width: min(100%, 12rem);
+  margin: 0 auto .5rem;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.materia-dial-input:active {
+  cursor: grabbing;
+}
+
+.materia-dial-input:active .materia-dial-display {
+  transform: scale(.975);
+}
+
+.materia-dial-input:has(input:focus-visible) {
+  outline: 2px solid var(--materia-focus-ring);
+  outline-offset: 3px;
+}
+
+.materia-duration-panel {
+  border-radius: var(--materia-radius-well);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .materia-dial-arc, .materia-dial-rotor { transition: none; }
+  .materia-dial-input:active .materia-dial-display { transform: none; }
+}
+
+.reduce-motion .materia-dial-input:active .materia-dial-display { transform: none; }
+
+@media (forced-colors: active) {
+  .materia-dial-arc { stroke: Highlight; }
+  .materia-dial-rotor > span { border: 1px solid Highlight; }
+}
+
+.materia-focus-fullscreen[role="dialog"] {
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: 100dvh;
+  transform: none;
+  display: grid;
+  align-content: start;
+  gap: clamp(12px, 3.5vh, 30px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  background: var(--materia-canvas);
+  color: var(--materia-ink);
+  animation-name: materia-focus-enter;
+  animation-duration: var(--materia-route);
+  animation-timing-function: var(--materia-ease);
+}
+
+.materia-focus-fullscreen > button:last-child {
+  display: none;
+}
+
+.materia-focus-fullscreen > header {
+  width: min(100%, 55rem);
+  margin-inline: auto;
+}
+
+.materia-focus-fullscreen .materia-dial[data-variant="countdown"] .materia-display {
+  font-size: clamp(1.45rem, 8vw, 2.8rem);
+}
+
+.materia-focus-fullscreen .materia-dial-unit {
+  font-size: clamp(.52rem, 2.5vw, .65rem);
+  max-width: 13ch;
+}
+
+@keyframes materia-focus-enter {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+
+.materia-focus-chip [data-testid="timer-ring"] {
+  color: #b6f2d9;
+}
+
+.materia-focus-stats {
+  background: var(--materia-canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .materia-focus-fullscreen[role="dialog"] { animation: none; }
+}

@@ -8,7 +8,7 @@
 }
 
 /* Also usable as an explicit boundary on a detached, authenticated portal. */
-[data-materia] {
+[data-materia], html:has([data-materia-root]) {
   --materia-canvas: #050505;
   --materia-ink: #f6f1fa;
   --materia-copy: #e6deed;
@@ -412,4 +412,8 @@
   background: var(--materia-metal);
   color: var(--materia-ink);
   box-shadow: var(--materia-lip), 0 16px 48px #000b;
+}
+
+.materia-bottom-sheet {
+  border-radius: var(--materia-radius-panel) var(--materia-radius-panel) 0 0;
 }

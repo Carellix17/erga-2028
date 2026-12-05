@@ -10,6 +10,12 @@
 - L'audit ha rilevato una regressione nella suite di baseline: il test richiedeva una classe outline mentre Studio applicava già lo sfondo avorio via CSS. La verifica aggiornata misura lo sfondo risolto e conserva i controlli funzionali.
 - Prossimo compito: integrare una manopola accessibile nel flusso Focus, mantenendo la selezione di durata personalizzata nel perimetro Pro. Seguono lettore, Piano, aree secondarie e validazione.
 
+## B — Focus
+
+- Ghiera a 270° con 61 tacche, indicatore rotante, trascinamento con pointer capture, valore accessibile e passi di un minuto. Pro usa il controllo già presente `hasFeature("custom_pomodoro", isPro)`. Lo start usa l'argomento opzionale già disponibile in FocusContext.
+- Display e trasporto aggiornati in fullscreen, nel pannello, nel chip e nella pagina statistiche. Il tempo e la persistenza restano in `FocusContext` e `focusClock`. Aggiunte verifiche della disponibilità e dei limiti del selettore.
+- File chiave: `src/components/focus/`, `src/styles/materia-focus.css`, `src/pages/FocusStats.tsx`, `src/i18n/locales/` e `src/test/materiaFocus.test.tsx`.
+
 ## Inventario operativo
 
 | Entrata | Aree e stati da coprire |

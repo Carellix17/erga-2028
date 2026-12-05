@@ -104,7 +104,7 @@ export function TimerChip() {
       title={fullLabel}
       disabled={isSyncing}
       className={cn(
-        "inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-pill border border-white/25 bg-card px-2.5 text-foreground shadow-level-1 transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60",
+        "materia-focus-chip materia-control materia-press inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-pill border border-white/25 bg-card px-2.5 text-foreground shadow-level-1 transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60",
         desktop && "max-w-[240px] justify-start gap-2.5 px-3",
         narrow && "w-[5.5rem] px-2",
         mobilePause && "h-11 w-[4.25rem] justify-start gap-1 px-1",
@@ -117,7 +117,7 @@ export function TimerChip() {
             ? <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
             : <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
           <span className="min-w-0 flex-1 truncate text-xs font-semibold">{taskName}</span>
-          <span data-testid="timer-countdown" className="shrink-0 font-mono text-xs font-semibold tabular-nums">
+          <span data-testid="timer-countdown" className="shrink-0 materia-display text-sm font-semibold tabular-nums">
             {timeLabel}
           </span>
           <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function TimerChip() {
           <TimerRing remaining={remaining} overrun={overrun} duration={phaseDurationSeconds} />
           <span
             data-testid="timer-countdown"
-            className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums"
+            className="min-w-0 truncate materia-display text-sm font-semibold tabular-nums"
           >
             {overrun > 0 ? `+${formatMMSS(overrun)}` : formatMMSS(remaining)}
           </span>
@@ -156,7 +156,7 @@ export function TimerChip() {
           title={isRunning ? t("focusTimer.pause") : t("focusTimer.resume")}
           disabled={isSyncing}
           onClick={toggleRun}
-          className="mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-foreground hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
           {isRunning
             ? <Pause className="h-4 w-4" aria-hidden="true" />

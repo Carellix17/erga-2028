@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { Timer } from "lucide-react";
-import { format, isSameDay } from "date-fns";
+import { useTranslation } from "react-i18next";
+import { useSubscription } from "@/hooks/useSubscription";
+import { hasFeature } from "@/lib/features";
+import { FocusDurationDial } from "./FocusDial";
+import { isSameDay } from "date-fns";
 import {
   Dialog,
   DialogContent,
@@ -25,10 +29,14 @@ import type { FocusTask } from "@/contexts/FocusContext";
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onStart: (task: FocusTask) => void;
+  onStart: (task: FocusTask, customDurationMinutes?: number) => void;
 }
 
 export function FocusSetupDialog({ open, onOpenChange, onStart }: Props) {
+  const { t } = useTranslation();
+  const { isPro, loading } = useSubscription();
+  const canCustomize = !loading && hasFeature("custom_pomodoro", isPro);
+  const [duration, setDuration] = useState<number | null>(null);
   const eventsQuery = useStudyEventsQuery(open);
   const subjectsQuery = useUserSubjects();
   const [selection, setSelection] = useState<string>("");
@@ -44,6 +52,7 @@ export function FocusSetupDialog({ open, onOpenChange, onStart }: Props) {
 
   const handleStart = () => {
     if (!selection) return;
+    const customDuration = canCustomize ? duration ?? undefined : undefined;
     if (selection.startsWith("event:")) {
       const id = selection.slice("event:".length);
       const ev = todayEvents.find((e) => e.id === id);
@@ -55,42 +64,43 @@ export function FocusSetupDialog({ open, onOpenChange, onStart }: Props) {
           subjectId: match?.id,
           eventId: ev.id,
           sourceType: "planned",
-        });
+        }, customDuration);
       }
     } else if (selection.startsWith("subject:")) {
       const id = selection.slice("subject:".length);
       const s = subjects.find((x) => x.id === id);
-      if (s) onStart({ label: s.name, subject: s.name, subjectId: s.id, sourceType: "adhoc" });
+      if (s) onStart({ label: s.name, subject: s.name, subjectId: s.id, sourceType: "adhoc" }, customDuration);
     } else if (selection === "free") {
-      onStart({ label: "Studio libero", sourceType: "adhoc" });
+      onStart({ label: t("focusTimer.freeStudy"), sourceType: "adhoc" }, customDuration);
     }
     setSelection("");
+    setDuration(null);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl max-w-md">
+      <DialogContent data-materia="" className="materia-portal max-h-[92dvh] max-w-md gap-4 overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display">
             <Timer className="w-5 h-5 text-brand-deep" />
-            Cosa vuoi studiare?
+            {t("focusTimer.setupTitle")}
           </DialogTitle>
           <DialogDescription>
-            Scegli un compito di oggi o una materia libera per iniziare una sessione di focus.
+            {t("focusTimer.setupDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 py-2">
-          <Label className="text-sm font-medium">Attività</Label>
+          <Label htmlFor="focus-task" className="text-sm font-medium">{t("focusTimer.activity")}</Label>
           <Select value={selection} onValueChange={setSelection}>
-            <SelectTrigger className="rounded-2xl h-12">
-              <SelectValue placeholder="Seleziona un compito o una materia" />
+            <SelectTrigger id="focus-task" className="materia-well h-12">
+              <SelectValue placeholder={t("focusTimer.selectActivity")} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent data-materia="" className="materia-portal">
               {todayEvents.length > 0 && (
                 <>
                   <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    Oggi
+                    {t("focusStats.today.title")}
                   </div>
                   {todayEvents.map((ev) => (
                     <SelectItem key={ev.id} value={`event:${ev.id}`}>
@@ -102,7 +112,7 @@ export function FocusSetupDialog({ open, onOpenChange, onStart }: Props) {
               {subjects.length > 0 && (
                 <>
                   <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-1">
-                    Materie
+                    {t("focusTimer.subjects")}
                   </div>
                   {subjects.map((s) => (
                     <SelectItem key={s.id} value={`subject:${s.id}`}>
@@ -112,25 +122,27 @@ export function FocusSetupDialog({ open, onOpenChange, onStart }: Props) {
                 </>
               )}
               <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-1">
-                Altro
+                {t("focusTimer.otherActivity")}
               </div>
-              <SelectItem value="free">Studio libero</SelectItem>
+              <SelectItem value="free">{t("focusTimer.freeStudy")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
+        {canCustomize ? (
+          <FocusDurationDial value={duration ?? 25} onChange={setDuration} />
+        ) : !loading && (
+          <p className="materia-well materia-muted px-3 py-2 text-sm">{t("focusTimer.customPomodoroPro")}</p>
+        )}
         <DialogFooter className="gap-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)} className="rounded-2xl">
-            Annulla
+          <Button variant="ghost" onClick={() => onOpenChange(false)} className="materia-control materia-press">
+            {t("common.cancel")}
           </Button>
-          <Button onClick={handleStart} disabled={!selection} className="rounded-2xl">
-            Avvia sessione
+          <Button onClick={handleStart} disabled={!selection} className="materia-control materia-press" data-emphasis="primary">
+            {t("focusTimer.startSession")}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-
-// silence
-void format;

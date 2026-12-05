@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { SplashScreen } from "@/components/shared/SplashScreen";
+import "@/styles/materia.css";
 import { useSplashGate } from "@/hooks/useSplashGate";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -36,5 +37,5 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   // Se è arrivato qui, è loggato (o con Google o con User/Pass). Fallo passare!
-  return <>{children}</>;
+  return <div data-materia-root="">{children}</div>;
 }
