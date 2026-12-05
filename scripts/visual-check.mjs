@@ -78,7 +78,10 @@ async function waitForVite(url) {
     }
     try {
       const response = await fetch(url);
-      if (response.ok && /\bLocal:\s+http/.test(viteOutput) && viteProcess.exitCode === null) return;
+      if (response.ok && viteProcess.exitCode === null) {
+        const document = await response.text();
+        if (document.includes("/src/visual-preview/main.tsx")) return;
+      }
     } catch {
       // Il server non è ancora in ascolto.
     }
