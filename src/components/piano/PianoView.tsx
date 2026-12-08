@@ -451,7 +451,7 @@ export function PianoView({ hasFiles }: PianoViewProps) {
         notify({ title: t("piano.planHistory.conflict"), variant: "destructive" });
         await invalidatePlannerQueries();
       } else if (error instanceof UndoTargetUnavailableError) {
-        notify({ title: t("piano.planHistory.unavailable"), variant: "destructive" });
+        reportEventError("delete", error, "Undo target unavailable:");
       } else {
         console.error("Error undoing plan changes:", error);
         notify({ title: t("piano.errorSave"), variant: "destructive" });
