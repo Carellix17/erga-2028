@@ -11,7 +11,7 @@ export function SettingsHeader({ title, subtitle }: SettingsHeaderProps) {
 
 export function SettingsPage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-background">
+    <div data-materia-area="core" className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-background">
       <div className="w-full flex-1">{children}</div>
     </div>
   );

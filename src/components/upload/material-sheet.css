@@ -1,28 +1,28 @@
 .material-sheet:is([role="dialog"], [role="alertdialog"], section) {
   --material-radius: 24px;
   --muted-foreground: var(--ink-muted);
-  background: hsl(var(--canvas));
+  background: linear-gradient(150deg, #292135, #120e1c 72%);
   color: hsl(var(--ink));
-  border: 1px solid #212327;
+  border: 1px solid #a692c783;
   border-radius: var(--material-radius);
-  box-shadow: none;
+  box-shadow: inset 0 1px 2px #ffffff38, inset 0 -2px 6px #020106c9;
 }
 
 .material-sheet :is(button, .material-file-button) {
-  --muted-foreground: var(--canvas-mid);
-  --material-action-fill: hsl(var(--ink));
+  --muted-foreground: 268 19% 84%;
+  --material-action-fill: #2d233b;
   min-height: 44px;
-  border: 1px solid transparent;
+  border: 1px solid #b39bc267;
   border-radius: var(--material-radius);
   background-color: var(--material-action-fill);
-  color: hsl(var(--on-ink));
+  color: #f7effc;
   font-weight: 400;
-  box-shadow: none;
+  box-shadow: inset 0 1px 2px #ffffff29, inset 0 -2px 6px #020106c9;
   transition: background-color var(--motion-micro) ease-out;
 }
 
 .material-sheet :is(button, .material-file-button):is(:hover, :active, :disabled, :has(input:disabled)) {
-  --material-action-fill: hsl(var(--ink-muted));
+  --material-action-fill: #433352;
 }
 
 .material-sheet :is(button, .material-file-button) svg.lucide {
@@ -30,13 +30,13 @@
 }
 
 .material-sheet :is(button:disabled, .material-file-button:has(input:disabled)) {
-  color: hsl(var(--canvas-mid));
+  color: #c8b7d3;
   opacity: 1;
 }
 
 .material-sheet [role="tab"][aria-selected="true"] {
-  background-color: var(--material-action-fill);
-  color: hsl(var(--on-ink));
+  background-color: #57416b;
+  color: #fff6ff;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -56,8 +56,8 @@
 }
 
 .material-sheet .material-file-button[data-dragging="true"] {
-  background-color: hsl(var(--ink-muted));
-  border-color: hsl(var(--on-ink));
+  background-color: #503c63;
+  border-color: #f7effc;
   outline: 2px dashed hsl(var(--ink));
   outline-offset: 2px;
 }

@@ -74,7 +74,7 @@ export function CoreView({ onOpenCognitive }: CoreViewProps = {}) {
   }, [activeTab, listRef, measure]);
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 px-4 pb-32 pt-6 md:max-w-2xl lg:max-w-4xl">
+    <div data-materia-area="core" className="mx-auto max-w-lg space-y-6 px-4 pb-32 pt-6 md:max-w-2xl lg:max-w-4xl">
       <header className="space-y-2">
         <h1 className="title-large font-display font-semibold text-white">Core</h1>
         <p className="body-medium max-w-[65ch] text-[#dadbdf]">

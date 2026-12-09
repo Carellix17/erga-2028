@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  */
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
+    <div data-materia-ui="skeleton"
       className={cn(
         "animate-pulse bg-foreground/[0.12]",
         "rounded-card",

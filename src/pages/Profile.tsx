@@ -17,7 +17,7 @@ export default function Profile() {
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   return (
-    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-background">
+    <div data-materia-area="core" className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-background">
       <SeoHead
         title="Profilo — Erga"
         description="Gestisci il tuo profilo Erga, le preferenze di studio e il profilo cognitivo."

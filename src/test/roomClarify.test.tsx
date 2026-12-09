@@ -62,13 +62,13 @@ describe("RoomClarify", () => {
     document.documentElement.classList.remove("reduce-motion");
   });
 
-  it("parte velato e toglie il filter quando l'animazione finisce", () => {
+  it("conclude la dissolvenza senza lasciare stili inline", () => {
     const motion = installAnimate();
     const view = render(<RoomClarify screenKey="home"><p>Home</p></RoomClarify>);
     const frame = view.container.firstElementChild as HTMLElement;
 
     expect(motion.calls).toHaveLength(1);
-    expect(motion.calls[0][0]).toMatchObject({ opacity: 0.62, filter: "blur(8px)" });
+    expect(motion.calls[0][0]).toEqual({ opacity: 0.82 });
 
     const running = frame.getAnimations()[0] as unknown as FakeAnimation;
     running.onfinish?.();
@@ -79,17 +79,16 @@ describe("RoomClarify", () => {
     motion.restore();
   });
 
-  it("se il cambio arriva a metà, riparte dalla sfocatura attuale e non dal velo pieno", () => {
+  it("se il cambio arriva a metà, riparte dall’opacità corrente", () => {
     const motion = installAnimate();
     const view = render(<Harness />);
     const frame = view.container.querySelector("p")?.parentElement as HTMLElement;
     frame.style.opacity = "0.8";
-    frame.style.filter = "blur(3px)";
 
     fireEvent.click(view.getByRole("button", { name: "Studio" }));
 
     expect(motion.calls).toHaveLength(2);
-    expect(motion.calls[1][0]).toMatchObject({ opacity: 0.8, filter: "blur(3px)" });
+    expect(motion.calls[1][0]).toEqual({ opacity: 0.8 });
     motion.restore();
   });
 

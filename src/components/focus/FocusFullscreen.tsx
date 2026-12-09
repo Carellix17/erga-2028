@@ -1,163 +1,73 @@
 import { Pause, Play, RotateCcw, Minus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useFocus, formatMMSS } from "@/contexts/FocusContext";
-import { cn } from "@/lib/utils";
+import { FocusDialFace } from "./FocusDial";
 
-const PHASE_LABEL: Record<string, string> = {
-  focus: "Focus",
-  short: "Pausa breve",
-  long: "Pausa lunga",
-};
+const phaseKey = { focus: "phaseFocus", short: "phaseShort", long: "phaseLong" } as const;
 
 export function FocusFullscreen() {
   const { t } = useTranslation();
   const {
-    remaining,
-    overrun,
-    phaseDurationSeconds,
-    phase,
-    cycle,
-    isRunning,
-    task,
-    awaitingChoice,
-    toggleRun,
-    restart,
-    end,
-    minimize,
-    nextPhase,
-    extend,
+    remaining, overrun, phaseDurationSeconds, phase, cycle, isRunning, isSyncing, task,
+    awaitingChoice, toggleRun, restart, end, minimize, nextPhase, extend, announcement,
   } = useFocus();
-
-  const total = Math.max(1, phaseDurationSeconds);
-  const progress = overrun > 0 ? 1 : Math.max(0, Math.min(1, 1 - remaining / total));
-  const timerLabel = overrun > 0
-    ? t("focusTimer.overrun", { time: formatMMSS(overrun) })
-    : formatMMSS(remaining);
-  const size = 260;
-  const stroke = 10;
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const dash = c * progress;
+  const progress = overrun > 0 ? 1 : 1 - remaining / Math.max(1, phaseDurationSeconds);
+  const phaseLabel = t(`focusTimer.${phaseKey[phase]}`);
+  const cycleLabel = t("focusTimer.cycleLabel", {
+    current: Math.min(cycle + (phase === "focus" ? 1 : 0), 4),
+    total: 4,
+  });
 
   return (
-    <div className="no-halo fixed inset-0 z-[100] bg-background flex flex-col animate-fade-in">
-      <div className="flex items-center justify-between px-5 py-4">
-        <div>
-          <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-            {PHASE_LABEL[phase]} · Ciclo {Math.min(cycle + (phase === "focus" ? 1 : 0), 4)}/4
-          </p>
-          {task && <p className="text-lg font-display font-semibold mt-0.5">{task.label}</p>}
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={minimize}
-          aria-label="Riduci timer"
-          className="rounded-full"
-        >
-          <Minus className="w-5 h-5" />
-        </Button>
-      </div>
-
-      <div className="flex-1 flex flex-col items-center justify-center gap-10 px-6">
-        <div className="relative" style={{ width: size, height: size }}>
-          <svg width={size} height={size} className="-rotate-90">
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              stroke="hsl(var(--surface-container-high))"
-              strokeWidth={stroke}
-              fill="none"
-            />
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              stroke="hsl(var(--primary))"
-              strokeWidth={stroke}
-              strokeLinecap="round"
-              strokeDasharray={`${dash} ${c}`}
-              fill="none"
-              className="transition-[stroke-dasharray] duration-500"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span
-              className={cn(
-                "whitespace-nowrap font-display font-semibold tabular-nums tracking-tight text-foreground",
-                overrun > 0 ? "text-3xl" : "text-6xl",
-              )}
-            >
-              {timerLabel}
-            </span>
-            <span className="text-xs uppercase tracking-wider text-muted-foreground mt-2">
-              {PHASE_LABEL[phase]}
-            </span>
+    <Dialog open onOpenChange={(open) => { if (!open) minimize(); }}>
+      <DialogContent hideClose data-materia="" className="materia-focus-fullscreen">
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <DialogTitle className="text-xl">{task?.label || t("focusTimer.panelTitle")}</DialogTitle>
+            <DialogDescription className="materia-muted mt-1 text-sm">{phaseLabel} · {cycleLabel}</DialogDescription>
           </div>
-        </div>
+          <Button size="icon" className="materia-control materia-press" onClick={minimize} aria-label={t("focusTimer.minimize")}>
+            <Minus className="h-5 w-5" aria-hidden="true" />
+          </Button>
+        </header>
 
-        {awaitingChoice ? (
-          <div className="flex flex-col items-center gap-3 w-full max-w-xs">
-            <p className="text-center text-sm text-muted-foreground">
-              {phase === "focus" ? "Fase di focus completata." : "Pausa terminata."}
-            </p>
-            <div className="flex gap-2 w-full">
-              <Button className="flex-1 rounded-2xl" onClick={nextPhase}>
-                {phase === "focus" ? "Inizia pausa" : "Torna al focus"}
+        <div className="materia-surface materia-focus-instrument mx-auto grid w-full max-w-[34rem] justify-items-center gap-4 p-4 sm:p-6" data-material="focus">
+          <div className="w-full max-w-[21rem]">
+            <FocusDialFace progress={progress}>
+              <span className="materia-display">{formatMMSS(overrun || remaining)}</span>
+              <span className="materia-dial-unit">{overrun > 0 ? t("focusTimer.overrunTitle") : phaseLabel}</span>
+            </FocusDialFace>
+          </div>
+          <span className="sr-only" aria-live="polite">{announcement}</span>
+
+          {awaitingChoice ? (
+            <div className="flex w-full flex-col items-center gap-3">
+              <p role="status" className="materia-muted text-center">{t(phase === "focus" ? "focusTimer.focusComplete" : "focusTimer.breakComplete")}</p>
+              <div className="grid w-full max-w-xs grid-cols-2 gap-2">
+                <Button className="materia-control materia-press h-auto min-h-11 whitespace-normal" data-emphasis="primary" onClick={nextPhase} disabled={isSyncing}>
+                  {t(phase === "focus" ? "focusTimer.startBreak" : "focusTimer.nextFocus")}
+                </Button>
+                <Button className="materia-control materia-press" onClick={extend} disabled={isSyncing}>+25 min</Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center gap-3">
+              <Button size="icon-lg" onClick={restart} aria-label={t("focusTimer.restart")} className="materia-control materia-press" disabled={isSyncing}>
+                <RotateCcw className="h-5 w-5" aria-hidden="true" />
               </Button>
-              <Button variant="outline" className="flex-1 rounded-2xl" onClick={extend}>
-                +25 min
+              <Button size="icon-lg" onClick={toggleRun} aria-label={t(isRunning ? "focusTimer.pause" : "focusTimer.resume")} className="materia-control materia-press h-16 w-16" data-emphasis="primary" disabled={isSyncing}>
+                {isRunning ? <Pause className="h-6 w-6" aria-hidden="true" /> : <Play className="h-6 w-6" aria-hidden="true" />}
               </Button>
             </div>
-            <Button
-              variant="ghost"
-              onClick={end}
-              className="text-muted-foreground"
-            >
-              Concludi sessione
-            </Button>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-6 w-full max-w-xs">
-            <div className="flex items-center justify-center gap-4">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={restart}
-                aria-label="Riavvia"
-                className="w-12 h-12 rounded-full"
-              >
-                <RotateCcw className="w-5 h-5" />
-              </Button>
-              <Button
-                onClick={toggleRun}
-                aria-label={isRunning ? "Pausa" : "Riprendi"}
-                className="w-16 h-16 rounded-full shadow-level-2"
-              >
-                {isRunning ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={minimize}
-                aria-label="Riduci"
-                className="w-12 h-12 rounded-full"
-              >
-                <Minus className="w-5 h-5" />
-              </Button>
-            </div>
-            <Button
-              variant="ghost"
-              onClick={end}
-              className="text-muted-foreground text-sm"
-            >
-              Concludi sessione
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+          )}
+
+          <Button variant="ghost" onClick={end} className="materia-control materia-press" disabled={isSyncing}>
+            {t("focusTimer.endSession")}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

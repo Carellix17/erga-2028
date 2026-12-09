@@ -9,11 +9,19 @@ const lesson = {
   explanation: JSON.stringify([
     {
       part_title: "Come si misura la velocità",
-      content: "La velocità media è il rapporto tra lo spazio percorso e il tempo impiegato. Per esempio, percorrere 120 metri in 10 secondi significa avanzare in media di 12 metri ogni secondo.",
+      content: String.raw`La velocità media è il rapporto tra lo spazio percorso e il tempo impiegato.
+
+$$
+v_{\mathrm{media}} = \frac{s_2 - s_1}{t_2 - t_1} = \frac{120\,\mathrm{m}}{10\,\mathrm{s}} = 12\,\mathrm{m}/\mathrm{s}
+$$
+
+[FIG:0]
+
+A parità di intervallo, la curva con la pendenza più alta rappresenta una velocità maggiore.`,
     },
   ]),
   example: "Un ciclista percorre 30 km in un'ora: la sua velocità media è 30 km/h.",
-  exercises: [],
+  exercises: [{ type: "true_false" as const, statement: "La pendenza della retta in un grafico spazio-tempo rappresenta la velocità.", correct: true }],
 };
 
 /** Isolated, deterministic fixture for the lesson reader's responsive layout. */

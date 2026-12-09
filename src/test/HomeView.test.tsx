@@ -89,17 +89,17 @@ describe("HomeView modulare (V3)", () => {
     mockDashboard();
   });
 
-  it("mostra il percorso e, sotto, solo il piano del giorno", () => {
+  it("mostra il percorso, il timer e il piano del giorno", () => {
     const { container } = render(<HomeView {...callbacks} />);
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading.textContent).toContain("Vale");
     expect(screen.getAllByText("Fisica").length).toBeGreaterThan(0);
     const courseHeading = screen.getByRole("heading", { name: "Fisica" });
-    expect(courseHeading.className).toContain("text-3xl");
+    expect(courseHeading).toHaveClass("materia-course-title");
     expect(screen.getByText("Il moto rettilineo")).toBeInTheDocument();
     expect(screen.getByText("Lezione 3 di 10")).toBeInTheDocument();
     const courseCard = courseHeading.closest("article");
-    expect(courseCard).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]", "rounded-[24px]");
+    expect(courseCard).toHaveAttribute("data-material", "action");
     expect(container.querySelector("[data-cover-root]")).toBeNull();
     const progress = screen.getByRole("progressbar", { name: /avanzamento del percorso: 20%/i });
     expect(progress).toHaveAttribute("aria-valuenow", "20");
@@ -116,9 +116,9 @@ describe("HomeView modulare (V3)", () => {
     expect(container.querySelector(".cognitive-grid")).toBeNull();
 
     const dayCard = timeline.closest("section");
-    expect(dayCard).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]", "rounded-[24px]");
+    expect(dayCard).toHaveAttribute("data-material", "plan");
     const openPlan = screen.getByRole("button", { name: "Vedi Piano" });
-    expect(openPlan).toHaveClass("rounded-[24px]", "bg-[#0a0a0a]", "text-[#FFFBF4]");
+    expect(openPlan).toHaveClass("materia-control");
   });
 
   it("il saluto e il nome stanno su due righe: due span a blocco nello stesso h1", () => {
@@ -183,27 +183,24 @@ describe("HomeView modulare (V3)", () => {
     expect(callbacks.onOpenStudio).toHaveBeenCalledTimes(1);
   });
 
-  it("senza attività la card del giorno è avorio e il pulsante nero apre il Piano", () => {
+  it("senza attività la card indaco porta al Piano", () => {
     mockDashboard({ ...dashboardData, todayTasks: [] });
     render(<HomeView {...callbacks} />);
     const title = screen.getByRole("heading", { name: "Nessuna attività prevista" });
     const card = title.closest("section");
-    expect(card).toHaveClass("bg-[#FFFBF4]", "text-[#0a0a0a]", "rounded-[24px]");
-    expect(title).toHaveClass("text-[#0a0a0a]");
-    expect(screen.getByText("Puoi lasciare libero il pomeriggio oppure organizzare una sessione.")).toHaveClass("text-[#3a3a3a]");
+    expect(card).toHaveAttribute("data-material", "plan");
+    expect(screen.getByText("Puoi lasciare libero il pomeriggio oppure organizzare una sessione.")).toHaveClass("materia-muted");
     const organize = screen.getByRole("button", { name: "Organizza la settimana" });
-    expect(organize).toHaveClass("rounded-[24px]", "bg-[#0a0a0a]", "text-[#FFFBF4]");
+    expect(organize).toHaveClass("materia-control");
     fireEvent.click(organize);
     expect(callbacks.onOpenPlan).toHaveBeenCalledTimes(1);
   });
 
-  it("i pulsanti della Home hanno angoli da 24px e l'etichetta intera", () => {
+  it("i pulsanti della Home usano il controllo comune e un’etichetta intera", () => {
     render(<HomeView {...callbacks} />);
     for (const label of ["Riprendi lezione", "Vedi Piano"]) {
       const button = screen.getByRole("button", { name: label });
-      expect(button.className).toContain("rounded-[24px]");
-      expect(button.className).not.toContain("rounded-full");
-      expect(button.className).not.toContain("rounded-[999");
+      expect(button).toHaveClass("materia-control", "materia-press");
       expect(button.textContent).toContain(label);
     }
     expect(screen.getByText("20%")).toBeInTheDocument();
@@ -253,6 +250,12 @@ describe("HomeView modulare (V3)", () => {
     expect(courseTitle.className).not.toContain("truncate");
     const lessonTitle = screen.getByText(/Titolo lunghissimo/);
     expect(lessonTitle.className).toContain("break-words");
+  });
+
+  it("apre il timer reale dal controllo Focus della Home", () => {
+    render(<HomeView {...callbacks} />);
+    fireEvent.click(screen.getByRole("button", { name: /Timer di Focus/ }));
+    expect(openSetup).toHaveBeenCalledOnce();
   });
 
   it("il compito del piano del giorno avvia una sessione Focus quando consentito", () => {

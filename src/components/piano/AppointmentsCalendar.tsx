@@ -1,7 +1,8 @@
+import "@/styles/materia-plan.css";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, ChevronLeft, ChevronRight, Columns3, Grid, Loader2, PencilLine, Plus, Trash2, Check } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Columns3, Grid, History, Loader2, PencilLine, Plus, Trash2, Check } from "lucide-react";
 import {
   addDays, addMonths, endOfWeek, format, isSameMonth,
   isToday, isValid, parseISO, startOfMonth, startOfWeek,
@@ -67,7 +68,7 @@ function dayCounts(entries: readonly PlannerEntry[]) {
 
 export function AppointmentsCalendar({
   evaluations, events, subjects, courses, exitingIds, onAddEvent, showGeneratePlan,
-  onPreparePlan, isPreparingPlan, onEditEvaluation, onEditStudyEvent,
+  onPreparePlan, isPreparingPlan, onOpenHistory, onEditEvaluation, onEditStudyEvent,
   onDeleteEvaluation, onDeleteStudyEvent, onMoveSlot, isMoving = false,
   onMoveSheetOpenChange, onMoveInteractionChange, onToggleComplete,
 }: AppointmentsCalendarProps) {
@@ -232,9 +233,9 @@ export function AppointmentsCalendar({
     onMoveSheetOpenChange?.(false);
   };
   return (
-    <div ref={screenRef} className={cn("planner-workspace min-w-0 scroll-mt-20 py-5", keyboardMotion && "planner-no-motion")} onClickCapture={(event) => setKeyboardMotion(event.detail === 0)}>
+    <div ref={screenRef} className={cn("planner-workspace materia-planner min-w-0 scroll-mt-20 py-5", keyboardMotion && "planner-no-motion")} onClickCapture={(event) => setKeyboardMotion(event.detail === 0)}>
       <header className="mb-4 flex items-center gap-2">
-        <h2 id="planner-calendar-heading" className="min-w-0 flex-1 truncate text-2xl font-normal tracking-tight text-white sm:text-3xl">
+        <h2 id="planner-calendar-heading" className="min-w-0 flex-1 break-words text-xl font-normal tracking-tight text-white sm:text-3xl">
           {capitalizeFirstLetter(format(monthStart, "MMMM yyyy", { locale }))}
         </h2>
         <button
@@ -243,11 +244,11 @@ export function AppointmentsCalendar({
           aria-controls="planner-month-events"
           aria-label={t(listOpen ? "piano.hideCommitments" : "piano.showCommitments")}
           onClick={() => setListOpen((open) => !open)}
-          className="relative flex h-11 w-[4.75rem] shrink-0 items-center justify-between rounded-full border border-[#212327] bg-[#191919] px-2.5 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF4]"
+          className="materia-control materia-press relative flex h-11 w-[4.75rem] shrink-0 items-center justify-between px-2.5"
         >
           <span
             aria-hidden="true"
-            className="absolute left-1 top-1 h-9 w-9 rounded-full bg-[#FFFBF4] transition-transform duration-300 motion-reduce:transition-none"
+            className="materia-planner-switch-track absolute left-1 top-1 h-9 w-9 rounded-full motion-reduce:transition-none"
             style={{ transform: listOpen ? "translateX(1.6rem)" : "translateX(0)" }}
           />
           <Grid aria-hidden="true" className={cn("relative z-[1] h-4 w-4", listOpen ? "text-[#dadbdf]" : "text-[#0a0a0a]")} />
@@ -258,22 +259,23 @@ export function AppointmentsCalendar({
           aria-label={t("piano.addEventFull")}
           data-haptic="medium"
           onClick={() => onAddEvent(selectedKey)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[24px] bg-[#FFFBF4] text-[#0a0a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF4] active:scale-[0.98]"
+          data-emphasis="primary"
+          className="materia-control materia-press flex h-11 w-11 shrink-0 items-center justify-center"
         >
           <Plus aria-hidden="true" />
         </button>
       </header>
 
-      <section className="min-w-0" aria-label={t("piano.calendar")}>
-        <div className="planner-month-weekdays mb-2 grid grid-cols-7 gap-2" role="row">
-          {weekDays.map((date) => (
-            <span key={format(date, "EEE", { locale })} role="columnheader" className="py-1 text-center font-mono text-[11px] uppercase tracking-[0.08em] text-[#D8CFBC]">
-              <span className="sm:hidden">{format(date, "EEEEE", { locale })}</span>
-              <span className="hidden sm:inline">{format(date, "EEE", { locale })}</span>
-            </span>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-2" role="grid" aria-label={t("piano.monthGridLabel")} ref={monthGridRef}>
+      <section className="materia-surface materia-month min-w-0" data-material="plan" aria-label={t("piano.calendar")}>
+        <div className="grid grid-cols-7 gap-1" role="grid" aria-label={t("piano.monthGridLabel")} ref={monthGridRef}>
+          <div className="planner-month-weekdays col-span-7 gap-1" role="row">
+            {weekDays.map((date) => (
+              <span key={format(date, "EEE", { locale })} role="columnheader" className="materia-muted py-1 text-center font-mono text-[11px] uppercase tracking-[0.08em]">
+                <span className="sm:hidden">{format(date, "EEEEE", { locale })}</span>
+                <span className="hidden sm:inline">{format(date, "EEE", { locale })}</span>
+              </span>
+            ))}
+          </div>
           {monthWeeks.map((week, weekIndex) => (
             <div key={`week-${weekIndex}`} className="contents" role="row">
               {week.map((date) => {
@@ -283,7 +285,7 @@ export function AppointmentsCalendar({
                 const inMonth = isSameMonth(date, monthStart);
                 const today = isToday(date);
                 const selected = key === selectedKey;
-                const paint = dayPaint(dayEntries, today, inMonth, selected);
+                const paint = dayPaint(dayEntries, selected);
                 const accessibleDay = format(date, "EEEE d MMMM yyyy", { locale });
                 return (
                   <div key={key} role="gridcell" aria-selected={selected} className="min-w-0">
@@ -298,10 +300,11 @@ export function AppointmentsCalendar({
                       onKeyDown={(event) => handleMonthKeyDown(event, date)}
                       onClick={() => openDay(key)}
                       data-haptic="medium"
-                      className="relative flex h-16 w-full items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF4] active:scale-[0.98]"
+                      className="materia-planner-day materia-press relative flex w-full items-center justify-center"
+                      data-in-month={inMonth}
                       style={paint.style}
                     >
-                      <span className={cn("text-sm tabular-nums", today && "underline decoration-2 underline-offset-4")}>{format(date, "d")}</span>
+                      <span className={cn("materia-display text-[clamp(.95rem,4vw,1.35rem)]", today && "underline decoration-2 underline-offset-4")}>{format(date, "d")}</span>
                       {paint.hexes.length > 1 && (
                         <span className="absolute bottom-1.5 left-1.5 flex gap-0.5" aria-hidden="true">
                           {paint.hexes.slice(0, 3).map((hex) => (
@@ -310,7 +313,7 @@ export function AppointmentsCalendar({
                         </span>
                       )}
                       {dayEntries.length > 0 && (
-                        <span className="absolute bottom-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0a0a0a] px-1 font-mono text-[10px] font-medium tabular-nums text-[#D8CFBC]" aria-hidden="true">
+                        <span className="materia-planner-count absolute bottom-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[10px] font-medium leading-none" aria-hidden="true">
                           {dayEntries.length}
                         </span>
                       )}
@@ -324,19 +327,28 @@ export function AppointmentsCalendar({
       </section>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button type="button" variant="ghost" size="icon" className="h-11 w-11" aria-label={t("piano.previousMonth")} onClick={() => changeMonth(-1)}>
+        <Button type="button" variant="ghost" size="icon" className="materia-control materia-press h-11 w-11" aria-label={t("piano.previousMonth")} onClick={() => changeMonth(-1)}>
           <ChevronLeft aria-hidden="true" />
         </Button>
-        <Button type="button" variant="outline" className="h-11 rounded-full" onClick={() => replaceCalendarState("month", todayKey)}>{t("piano.today")}</Button>
-        <Button type="button" variant="ghost" size="icon" className="h-11 w-11" aria-label={t("piano.nextMonth")} onClick={() => changeMonth(1)}>
+        <Button type="button" variant="outline" className="materia-control materia-press h-auto min-h-11 whitespace-normal" onClick={() => replaceCalendarState("month", todayKey)}>{t("piano.today")}</Button>
+        <Button type="button" variant="ghost" size="icon" className="materia-control materia-press h-11 w-11" aria-label={t("piano.nextMonth")} onClick={() => changeMonth(1)}>
           <ChevronRight aria-hidden="true" />
         </Button>
-        <Button type="button" variant="outline" className="h-11 rounded-full" onClick={onPreparePlan} disabled={!showGeneratePlan || isPreparingPlan} data-haptic="medium" aria-describedby="planner-generate-hint">
+        <Button type="button" variant="outline" className="materia-control materia-press h-auto min-h-11 whitespace-normal" onClick={onPreparePlan} disabled={!showGeneratePlan || isPreparingPlan} data-haptic="medium" aria-describedby="planner-generate-hint">
           {isPreparingPlan ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CalendarClock aria-hidden="true" />}
           {t(isPreparingPlan ? "piano.preparingPlan" : "piano.preparePlan")}
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="materia-control materia-press h-auto min-h-11 whitespace-normal"
+          onClick={onOpenHistory}
+        >
+          <History aria-hidden="true" />
+          {t("piano.planHistory.title")}
+        </Button>
       </div>
-      <p id="planner-generate-hint" className="mt-3 max-w-prose text-sm leading-relaxed text-[#dadbdf]">{t(showGeneratePlan ? "piano.generateHint" : "piano.generateUnavailable")}</p>
+      <p id="planner-generate-hint" className="mt-3 materia-muted max-w-prose text-sm leading-relaxed">{t(showGeneratePlan ? "piano.generateHint" : "piano.generateUnavailable")}</p>
 
       <AnimatePresence initial={false}>
         {listOpen && (
@@ -351,24 +363,24 @@ export function AppointmentsCalendar({
             className="mt-6"
           >
             {monthGroups.length === 0 ? (
-              <p className="text-base text-[#dadbdf]">{t("piano.monthEmpty")}</p>
+              <p className="materia-muted text-base">{t("piano.monthEmpty")}</p>
             ) : (
               <div className="space-y-5">
                 {monthGroups.map((group) => (
                   <section key={group.key}>
-                    <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.08em] text-[#D8CFBC]">
+                    <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.08em] materia-muted">
                       <time dateTime={group.key}>{capitalizeFirstLetter(format(group.date, "EEEE d MMMM", { locale }))}</time>
                     </h3>
                     <ul className="space-y-2">
                       {group.entries.map((entry) => {
-                        const actionClass = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#212327] text-[#0a0a0a] hover:bg-[#0a0a0a]/6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a] active:scale-[0.98] motion-reduce:transform-none";
+                        const actionClass = "materia-control materia-press flex h-11 w-11 shrink-0 items-center justify-center";
                         return (
-                          <li key={`${entry.original.kind}-${entry.id}`}>
-                            <article className="squircle-surface flex items-center gap-3 rounded-[24px] border border-[#212327] bg-[#FFFBF4] p-6 text-[#0a0a0a] shadow-none selection:bg-[#0a0a0a] selection:text-[#FFFBF4] [color-scheme:light]">
-                              <div className="min-w-0 flex-1">
-                                <p className="break-words font-mono text-xs uppercase leading-4 tracking-[1.2px] text-[#565449]">{entry.subject ?? t("piano.evaluation")}</p>
-                                <p className={cn("mt-1 break-words text-base font-normal leading-6 text-[#0a0a0a]", entry.completed && "line-through")}>{entry.title}</p>
-                                {entry.time && <p className="mt-1 text-sm leading-5 text-[#363a3f]">{entry.endTime ? `${entry.time.slice(0, 5)}-${entry.endTime.slice(0, 5)}` : entry.time.slice(0, 5)}</p>}
+                          <motion.li layout={reducedMotion ? false : "position"} key={`${entry.original.kind}-${entry.id}`}>
+                            <article className="materia-well materia-month-agenda grid gap-x-3 gap-y-2 p-3 sm:p-4">
+                              <div className="materia-agenda-copy min-w-0">
+                                <p className="break-words font-mono text-xs uppercase leading-4 tracking-[1.2px] materia-muted">{entry.subject ?? t("piano.evaluation")}</p>
+                                <p className={cn("mt-1 break-words text-base font-medium leading-6", entry.completed && "line-through")}>{entry.title}</p>
+                                {entry.time && <p className="mt-1 text-sm leading-5 materia-muted">{entry.endTime ? `${entry.time.slice(0, 5)}-${entry.endTime.slice(0, 5)}` : entry.time.slice(0, 5)}</p>}
                               </div>
                               <button
                                 type="button"
@@ -396,7 +408,7 @@ export function AppointmentsCalendar({
                                 <Trash2 aria-hidden="true" className="h-4 w-4" />
                               </button>
                             </article>
-                          </li>
+                          </motion.li>
                         );
                       })}
                     </ul>
@@ -414,8 +426,8 @@ export function AppointmentsCalendar({
       >
         <SheetContent
           side="bottom"
-          className="max-h-[92vh] overflow-y-auto border-[#212327] bg-[#191919] pb-safe"
-          style={{ borderTopLeftRadius: 24, borderTopRightRadius: 24 }}
+          data-materia=""
+          className="materia-portal materia-bottom-sheet materia-planner-sheet max-h-[92dvh] overflow-y-auto pb-safe"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             headingRef.current?.focus();
@@ -465,16 +477,15 @@ export function AppointmentsCalendar({
   );
 }
 
-function dayPaint(entries: readonly PlannerEntry[], today: boolean, inMonth: boolean, selected: boolean) {
+function dayPaint(entries: readonly PlannerEntry[], selected: boolean) {
   const hexes = [...new Set(entries.map((entry) => subjectHex(entry.subject, entry.customColor)))];
   const tint = hexes.length === 1 ? subjectTint(entries[0]?.subject, true, entries[0]?.customColor) : null;
   return {
     hexes,
     style: {
-      backgroundColor: tint?.backgroundColor ?? (today ? "#565449" : inMonth ? "#191919" : "#0a0a0a"),
-      border: selected ? "1px solid #FFFBF4" : (tint?.border ?? "1px solid #212327"),
-      borderRadius: 24,
-      color: inMonth || today ? "#ffffff" : "#7d8187",
+      backgroundColor: tint?.backgroundColor,
+      border: selected ? undefined : tint?.border,
+      color: tint?.color,
     },
   };
 }

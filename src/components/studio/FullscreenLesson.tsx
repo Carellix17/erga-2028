@@ -1,3 +1,4 @@
+import "@/styles/materia-study.css";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { useActiveTime } from "@/hooks/useActiveTime";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -18,29 +19,16 @@ import { useLessonFigures, prefetchLessonFigures, type LessonFigure } from "@/ho
 import { LessonFigureGallery } from "./LessonFigureGallery";
 import { useFocus } from "@/contexts/FocusContext";
 import { TimerChip } from "@/components/focus/TimerChip";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useHaptics } from "@/hooks/useHaptics";
 import { prepareLessonExercises } from "@/lib/lessonExercises";
 import { readLessonResume, saveLessonResume, clearLessonResume } from "@/lib/lessonResume";
 import { parseExplanationParts, type ExplanationPart } from "@/lib/lessonParts";
 
-/**
- * FullscreenLesson — lettore della lezione (pilota V2-01, DESIGN.md 2.1 §13).
- * Carta nitida per la lettura (mai vetro), titolo di scena in Lora,
- * spiegazione Inter 18px allineata a sinistra, accento materia su
- * esempio e callout, azione primaria inchiostro a pillola.
- * La LOGICA (step, quiz, figure, prefetch, assistente, ripresa) è intatta:
- * nessun contratto v2, nessuna nuova chiamata backend.
- */
-
-// P24 × MONOCROMO — i box d'evidenziazione usano l'ACCENTO MATERIA
-// (--subject-accent): tinta chiara di sfondo + bordo al 30%.
-// Gli emoji del contenuto restano il marcatore semantico.
 function CalloutBlockquote({ children }: { children?: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "squircle-surface my-3 rounded-card border border-border bg-card px-4 py-3 leading-relaxed text-foreground [&>p]:m-0 [&_strong]:font-normal"
+        "materia-well materia-reader-callout my-4 px-4 py-3 leading-relaxed text-foreground [&>p]:m-0 [&_strong]:font-normal"
       )}
     >
       {children}
@@ -101,7 +89,7 @@ function ReaderSurface({ embedded, onClose, children }: { embedded?: boolean; on
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#0a0a0a]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#050409ed]" />
         <DialogPrimitive.Content asChild aria-describedby={undefined}
           onCloseAutoFocus={(event) => { event.preventDefault(); if (restoreFocus.current?.isConnected) restoreFocus.current.focus(); }}>
           {children}
@@ -187,15 +175,9 @@ export function FullscreenLesson({
   const [showResumeNotice, setShowResumeNotice] = useState(initialStep > 0);
   const [exerciseResults, setExerciseResults] = useState<Record<number, boolean>>({});
   const [currentExerciseAnswered, setCurrentExerciseAnswered] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const completedRef = useRef(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const stepTimerRef = useRef<number | null>(null);
-
-  // ♿ P50 — «Riduci movimento» vale anche per le pause del lettore: chi lo
-  // attiva non deve aspettare un'animazione che non vede.
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const stepDelayMs = prefersReducedMotion ? 0 : 120;
   const [stepDirection, setStepDirection] = useState<"forward" | "back">("forward");
 
   const step = steps[currentStep];
@@ -223,29 +205,18 @@ export function FullscreenLesson({
   const gotoStep = useCallback((next: number) => {
     const target = Math.min(steps.length - 1, Math.max(0, next));
     setStepDirection(target < currentStep ? "back" : "forward");
-    if (stepTimerRef.current !== null) window.clearTimeout(stepTimerRef.current);
-    if (stepDelayMs === 0) {
-      setCurrentStep(target);
-      setCurrentExerciseAnswered(false);
-      setIsAnimating(false);
-      return;
-    }
-    setIsAnimating(true);
-    stepTimerRef.current = window.setTimeout(() => {
-      setCurrentStep(target);
-      setCurrentExerciseAnswered(false);
-      setIsAnimating(false);
-      stepTimerRef.current = null;
-    }, stepDelayMs);
-  }, [stepDelayMs, steps.length, currentStep]);
+    setCurrentStep(target);
+    setCurrentExerciseAnswered(false);
+  }, [steps.length, currentStep]);
 
   const handleContinue = useCallback(() => {
-    if (isAnimating) return;
+    if (completedRef.current) return;
     if (currentStep < steps.length - 1) {
       triggerLight();
       setShowResumeNotice(false);
       gotoStep(currentStep + 1);
     } else {
+      completedRef.current = true;
       triggerSuccess();
       // Percorso finito: il segnalibro non serve più.
       clearLessonResume(lesson.id);
@@ -256,20 +227,19 @@ export function FullscreenLesson({
         activeSeconds: getActiveSeconds(),
       });
     }
-  }, [currentStep, steps.length, onComplete, isAnimating, gotoStep, lesson.id, exerciseResults, exercises.length, triggerLight, triggerSuccess, getActiveSeconds]);
+  }, [currentStep, steps.length, onComplete, gotoStep, lesson.id, exerciseResults, exercises.length, triggerLight, triggerSuccess, getActiveSeconds]);
 
   const handleBack = useCallback(() => {
-    if (isAnimating || currentStep === 0) return;
+    if (currentStep === 0) return;
     triggerLight();
     setShowResumeNotice(false);
     gotoStep(currentStep - 1);
-  }, [currentStep, isAnimating, gotoStep, triggerLight]);
+  }, [currentStep, gotoStep, triggerLight]);
 
   const handleRestart = useCallback(() => {
     triggerLight();
-    if (stepTimerRef.current !== null) window.clearTimeout(stepTimerRef.current);
-    stepTimerRef.current = null;
-    setIsAnimating(false);
+    completedRef.current = false;
+    setStepDirection("back");
     clearLessonResume(lesson.id);
     setShowResumeNotice(false);
     setExerciseResults({});
@@ -282,11 +252,6 @@ export function FullscreenLesson({
   useEffect(() => {
     if (currentStep > 0) saveLessonResume(lesson.id, currentStep);
   }, [lesson.id, currentStep]);
-
-  // 🧹 Il timer della transizione non deve sopravvivere alla chiusura.
-  useEffect(() => () => {
-    if (stepTimerRef.current !== null) window.clearTimeout(stepTimerRef.current);
-  }, []);
 
   // 📜 Ogni slide nuova parte dall'alto (prima ereditava lo scroll precedente).
   useEffect(() => {
@@ -345,20 +310,22 @@ export function FullscreenLesson({
       aria-label={`${t("lesson.lessonOf", { number: lessonNumber, total: totalLessons })}: ${lesson.title}`}
       tabIndex={-1}
       data-studio=""
-      className={cn("no-halo flex min-w-0 flex-col focus:outline-none", embedded ? "relative min-h-[32rem] lg:h-[calc(100dvh-8rem)]" : "fixed inset-y-0 left-4 right-4 z-50 h-dvh animate-lesson-sheet-in sm:left-6 sm:right-6")}
+      data-materia=""
+      className={cn("materia-reader no-halo flex min-w-0 flex-col focus:outline-none", embedded ? "relative min-h-[32rem] lg:h-[calc(100dvh-8rem)]" : "materia-reader-window fixed z-50")}
     >
-      <div className="lesson-reader studio-surface flex h-full min-h-0 min-w-0 flex-col bg-[#FFFBF4] text-[#0a0a0a]">
+      <div className="lesson-reader flex h-full min-h-0 min-w-0 flex-col">
       {!embedded && <DialogPrimitive.Title className="sr-only">{t("lesson.lessonOf", { number: lessonNumber, total: totalLessons })}: {lesson.title}</DialogPrimitive.Title>}
       {/* Top bar */}
-      <div className="flex-shrink-0 px-4 pt-4 pb-2 safe-area-top">
+      <div className="materia-reader-header flex-shrink-0 px-3 py-2 sm:px-4">
         <div className="flex items-center gap-2 mb-2">
           {currentStep > 0 ? (
             <Button
               variant="ghost"
               size="icon-sm"
               onClick={handleBack}
-              className="studio-action rounded-full -ml-1"
+              className="materia-control materia-press"
               aria-label={t("lesson.back")}
+              data-haptic="off"
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
@@ -367,8 +334,9 @@ export function FullscreenLesson({
               variant="ghost"
               size="icon-sm"
               onClick={() => { triggerLight(); onClose(); }}
-              className="studio-action rounded-full -ml-1"
+              className="materia-control materia-press"
               aria-label={t("lesson.close")}
+              data-haptic="off"
             >
               <X className="w-5 h-5" />
             </Button>
@@ -378,21 +346,29 @@ export function FullscreenLesson({
               variant="ghost"
               size="icon-sm"
               onClick={() => { triggerLight(); onClose(); }}
-              className="studio-action rounded-full"
+              className="materia-control materia-press"
               aria-label={t("lesson.close")}
+              data-haptic="off"
             >
               <X className="w-4 h-4" />
             </Button>
           )}
 
           {/* Barra a segmenti: sottile, firma sul tratto fatto */}
-          <div className="flex-1 flex gap-1 h-1.5">
+          <div
+            className="materia-reader-progress flex h-1.5 min-w-0 flex-1 gap-1"
+            role="progressbar"
+            aria-label={t("lesson.stepProgress")}
+            aria-valuemin={1}
+            aria-valuemax={segments}
+            aria-valuenow={currentStep + 1}
+          >
             {Array.from({ length: segments }).map((_, i) => (
               <div
                 key={i}
                 className={cn(
-                  "flex-1 rounded-sm transition-colors duration-150",
-                  i <= currentStep ? "bg-primary" : "bg-surface-container-highest"
+                  "flex-1 rounded-sm",
+                  i <= currentStep && "is-progress-filled"
                 )}
               />
             ))}
@@ -402,7 +378,7 @@ export function FullscreenLesson({
           {focusActive ? (
             <TimerChip />
           ) : (
-            <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground">
+            <span className="materia-display text-base text-muted-foreground">
               {currentStep + 1}/{steps.length}
             </span>
           )}
@@ -413,12 +389,12 @@ export function FullscreenLesson({
       </div>
 
       {/* Content area */}
-      <div className="lesson-paper min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-4 sm:py-8 flex flex-col" data-reading-mode={readingMode} ref={contentRef}>
+      <div className="lesson-paper flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-6 sm:px-8 sm:py-9" data-reading-mode={readingMode} ref={contentRef}>
         <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col justify-start">
           {showResumeNotice && (
             <div
               role="status"
-              className="mb-4 flex items-center gap-2 rounded-control border border-border bg-card px-4 py-3"
+              className="materia-well mb-4 flex flex-wrap items-center gap-2 px-4 py-3"
             >
               <RotateCcw className="w-4 h-4 text-muted-foreground shrink-0" strokeWidth={1.75} />
               <p className="body-small text-muted-foreground flex-1">
@@ -427,13 +403,14 @@ export function FullscreenLesson({
               <button
                 type="button"
                 onClick={handleRestart}
-                className="label-medium text-foreground underline underline-offset-2 shrink-0"
+                data-haptic="off"
+                className="materia-press min-h-11 shrink-0 text-sm text-foreground underline underline-offset-2"
               >
                 {t("lesson.restart")}
               </button>
             </div>
           )}
-          <div key={currentStep} data-direction={stepDirection} data-leaving={isAnimating} className="lesson-step lesson-step-enter">
+          <div key={currentStep} data-direction={stepDirection} data-phase={step.type} className="materia-reader-step">
             {step.type === "concept" && <ConceptStep concept={lesson.concept} />}
             {step.type === "explanation_part" && step.explanationPartIndex !== undefined && (
               <ExplanationPartStep
@@ -467,8 +444,8 @@ export function FullscreenLesson({
       </div>
 
       {/* Bottom action */}
-      <div className="lesson-footer flex-shrink-0 border-t border-border bg-sheet px-4 pt-3 pb-4 safe-area-bottom">
-        <div className="mx-auto flex w-full max-w-[720px] flex-col gap-3">
+      <div className="lesson-footer materia-reader-footer flex-shrink-0 px-4 py-2 sm:py-3">
+        <div className="mx-auto flex w-full max-w-[720px] flex-col gap-2">
           {/* L'assistente mantiene la stessa apertura e lo stesso bootstrap AI;
               il footer condivide ora la colonna del contenuto. */}
           <SlideAIAssistant
@@ -478,8 +455,10 @@ export function FullscreenLesson({
           />
           <Button
             onClick={handleContinue}
-            disabled={!canContinue || isAnimating}
-            className="studio-action h-auto min-h-12 w-full whitespace-normal px-3 py-3 text-sm tracking-normal"
+            disabled={!canContinue}
+            data-haptic="off"
+            data-emphasis="primary"
+            className="materia-control materia-press h-auto min-h-12 w-full whitespace-normal px-3 py-3 text-sm tracking-normal"
             size="lg"
           >
             {currentStep === steps.length - 1
@@ -505,7 +484,7 @@ function ConceptStep({ concept }: { concept: string }) {
     // V2-01 (DESIGN.md 2.1 §5): il concetto è il TITOLO DI SCENA della
     // lezione — Lora 500, allineato a sinistra, misura da titolo.
     <div className="space-y-6 text-left">
-      <div className="inline-flex items-center gap-2 rounded-pill bg-secondary px-3 py-2 text-xs font-semibold text-muted-foreground">
+      <div className="materia-reader-phase">
         {t("lesson.keyConcept")}
       </div>
       <div className="lesson-scene-title font-editorial text-[1.625rem] font-medium leading-[1.3] tracking-[-0.01em] text-foreground sm:text-3xl prose prose-sm max-w-none p-0 prose-p:font-medium prose-p:leading-[1.3] prose-p:my-0 prose-table:rounded-card prose-table:overflow-hidden prose-th:bg-secondary prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 prose-td:border-t prose-td:border-outline-variant/60">
@@ -541,7 +520,7 @@ function ExplanationPartStep({ part, partNumber, totalParts, figures, figuresLoa
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-2">
+      <div className="flex items-start gap-3">
         <div className={cn(
           "w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0",
           isExample ? "bg-accent" : "bg-secondary"
@@ -551,7 +530,7 @@ function ExplanationPartStep({ part, partNumber, totalParts, figures, figuresLoa
             : <BookOpen className="w-4 h-4 text-foreground" strokeWidth={1.75} />}
         </div>
         <div className="flex-1">
-          <span className="lesson-scene-title block text-2xl text-foreground">{part.part_title}</span>
+          <h2 className="lesson-scene-title break-words text-foreground">{part.part_title}</h2>
           <div className="flex items-center gap-1 mt-2">
             {Array.from({ length: totalParts }).map((_, i) => (
               <div key={i} className={cn("h-1 rounded-sm flex-1 transition-all duration-300",
@@ -560,14 +539,7 @@ function ExplanationPartStep({ part, partNumber, totalParts, figures, figuresLoa
           </div>
         </div>
       </div>
-      {/* V2-01: la spiegazione vive su CARTA NITIDA (mai vetro): bordo
-          filetto pieno, ombra foglio; l'esempio porta l'accento materia. */}
-      <div className={cn(
-        "space-y-4 py-6",
-        isExample
-          ? "squircle-surface rounded-card border border-border bg-card"
-          : "bg-transparent"
-      )}>
+      <div className={cn("space-y-4", isExample && "materia-well p-4")}>
         {segments.map((seg, i) => {
           if (seg.type === "text") {
             return seg.value.trim() ? (
@@ -600,11 +572,11 @@ function ExampleStep({ example }: { example: string }) {
         <div className="w-9 h-9 rounded-full bg-accent flex items-center justify-center">
           <Lightbulb className="w-4 h-4 text-accent-foreground" strokeWidth={1.75} />
         </div>
-        <span className="label-large text-foreground">{t("lesson.practicalExample")}</span>
+        <span className="materia-reader-phase">{t("lesson.practicalExample")}</span>
       </div>
       {/* V2-01: l'esempio porta l'ACCENTO MATERIA (tinta leggera del colore
           del corso, bordo al 30%): stesso trattamento dei callout della lettura. */}
-      <div className="squircle-surface space-y-4 rounded-card border border-border bg-card p-6 sm:p-6">
+      <div className="materia-well materia-reader-callout space-y-4 p-4 sm:p-6">
         <div className="font-reading text-[1.125rem] font-normal text-foreground/90 leading-[1.65] prose prose-sm max-w-none prose-p:font-normal prose-p:leading-[1.65] prose-strong:font-semibold prose-table:rounded-card prose-table:overflow-hidden prose-th:bg-secondary/70 prose-th:px-3 prose-th:py-2 prose-td:px-3 prose-td:py-2 prose-td:border-t prose-td:border-outline-variant/60">
           <LessonMarkdown>{example}</LessonMarkdown>
         </div>
@@ -644,7 +616,7 @@ function ExerciseStep({
           ))}
         </div>
       </div>
-      <div className="squircle-surface rounded-card border border-border bg-card p-6 shadow-tactile">
+      <div className="materia-well materia-reader-exercise p-4 sm:p-6">
         <ExerciseRenderer exercise={exercise} onComplete={onComplete} isCompleted={isCompleted} />
       </div>
     </div>
@@ -662,7 +634,7 @@ function SummaryStep({ correctCount, totalExercises, isLastLesson, orphanFigures
       </div>
 
       <div>
-        <p className="mb-2 font-display text-2xl font-medium leading-tight text-foreground">
+        <p className="lesson-scene-title mb-2 text-foreground">
           {t("lesson.lessonCompleted")}
         </p>
         <p className="text-sm text-muted-foreground">
@@ -849,9 +821,7 @@ function SlideAIAssistant({
         <button
           type="button"
           className={cn(
-            "inline-flex h-11 w-fit items-center justify-center gap-2 rounded-button px-3",
-            "bg-card text-sm font-medium text-foreground border border-outline-variant/60",
-            "hover:bg-surface-container-high transition-colors"
+            "materia-control materia-press inline-flex h-11 w-fit items-center justify-center gap-2 px-3 text-sm font-medium"
           )}
           aria-label={t("lesson.explainBetterSlide")}
           title={t("lesson.explainBetter")}
@@ -863,7 +833,8 @@ function SlideAIAssistant({
       {/* 🎨 P9a — sfondo avorio e angoli ora li mette il foglio stesso */}
       <SheetContent
         side="bottom"
-        className="inset-x-4 pb-safe max-h-[92dvh] h-[85dvh] p-0 flex flex-col gap-0 sm:inset-x-6"
+        data-materia=""
+        className="materia-portal materia-bottom-sheet inset-x-4 pb-safe max-h-[92dvh] h-[85dvh] p-0 flex flex-col gap-0 sm:inset-x-6"
         style={{ bottom: keyboard.inset, ...(keyboard.inset > 0 && keyboard.viewportHeight ? { maxHeight: keyboard.viewportHeight } : {}) }}
       >
         {/* Header */}
@@ -1002,7 +973,7 @@ export function FullscreenLessonGate({
   if (!full) {
     return (
       <ReaderSurface embedded={props.embedded} onClose={props.onClose}>
-      <div role={props.embedded ? "region" : "dialog"} aria-label={meta.title} aria-modal={props.embedded ? undefined : true} aria-busy={!failed} data-studio="" className="no-halo fixed inset-0 z-50 flex overflow-y-auto bg-background px-4 text-foreground sm:px-6">
+      <div role={props.embedded ? "region" : "dialog"} aria-label={meta.title} aria-modal={props.embedded ? undefined : true} aria-busy={!failed} data-studio="" data-materia="" className="materia-reader materia-reader-window no-halo fixed z-50 flex overflow-y-auto px-4 text-foreground sm:px-6">
         <div className="flex min-h-0 w-full flex-col items-center justify-center gap-4 py-8">
         {!failed && <div className="w-16 h-16 rounded-full bg-card flex items-center justify-center">
           <Loader2 className="w-7 h-7 text-foreground animate-spin" />

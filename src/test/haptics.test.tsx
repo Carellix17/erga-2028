@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { InteractionFeedback } from "@/components/shared/InteractionFeedback";
 import { HomeView } from "@/components/home/HomeView";
 import SettingsIndex from "@/pages/settings/SettingsIndex";
 import { useHomeDashboard, type HomeDashboardData } from "@/hooks/useHomeDashboard";
@@ -129,16 +130,16 @@ describe("haptics", () => {
   });
 
   it("applica feedback light alla CTA upload della Home vuota senza duplicare il pulsante", () => {
-    render(<HomeView {...callbacks} />);
+    render(<><InteractionFeedback /><HomeView {...callbacks} /></>);
 
     expect(screen.queryByRole("button", { name: "Carica materiale" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi materiale" }));
-    expect(vibrateMock).toHaveBeenCalledWith(20);
+    expect(vibrateMock).toHaveBeenCalledExactlyOnceWith(20);
     expect(callbacks.onUpload).toHaveBeenCalled();
   });
 
   it("applica feedback light alle CTA del piano del giorno", () => {
-    render(<HomeView {...callbacks} />);
+    render(<><InteractionFeedback /><HomeView {...callbacks} /></>);
 
     // Stato vuoto: la CTA "Organizza la settimana" porta al Piano con feedback light
     fireEvent.click(screen.getByText(/organizza la settimana/i));

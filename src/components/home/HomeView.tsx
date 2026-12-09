@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { ArrowUpRight, RefreshCw, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { HomeDashboardSkeleton } from "./HomeDashboardSkeleton";
-import { useFocus } from "@/contexts/FocusContext";
+import { formatMMSS, useFocus } from "@/contexts/FocusContext";
 import { useHomeDashboard, type HomeTask } from "@/hooks/useHomeDashboard";
 import { useWelcomeMessage } from "@/hooks/useWelcomeMessage";
-import { useHaptics } from "@/hooks/useHaptics";
 import { HomeHeader } from "./HomeHeader";
 import { CourseHeroCard } from "./CourseHeroCard";
 import { DailyTimeline } from "./DailyTimeline";
@@ -32,7 +30,6 @@ export function HomeView({
   const { t } = useTranslation();
   const dashboard = useHomeDashboard();
   const focus = useFocus();
-  const { triggerLight } = useHaptics();
   const [showAllTasks, setShowAllTasks] = useState(false);
 
   const data = dashboard.data;
@@ -47,14 +44,14 @@ export function HomeView({
   if (dashboard.isError || !data) {
     return (
       <div className="pb-10 pt-24 md:pt-28">
-        <Card className="mx-auto max-w-xl rounded-[24px] border border-border bg-card p-6 text-center">
+        <section className="materia-surface mx-auto max-w-xl p-6 text-center" role="alert">
           <RefreshCw className="mx-auto h-8 w-8 text-destructive" aria-hidden="true" />
           <h1 className="mt-4 text-xl font-semibold">{t("home.error.title")}</h1>
           <p className="mt-2 text-base text-muted-foreground">{t("home.error.description")}</p>
-          <Button className="mt-5 min-h-12 rounded-[24px]" onClick={() => dashboard.refetch()}>
+          <Button className="materia-control materia-press mt-5 min-h-12" onClick={() => dashboard.refetch()}>
             {t("home.error.retry")}
           </Button>
-        </Card>
+        </section>
       </div>
     );
   }
@@ -62,24 +59,18 @@ export function HomeView({
   const tasks = showAllTasks ? data.todayTasks : data.todayTasks.slice(0, VISIBLE_TASKS);
   const hiddenTasks = Math.max(0, data.todayTasks.length - VISIBLE_TASKS);
   const resume = data.resumeLesson;
+  const activeFocusTime = focus.isActive
+    ? focus.overrun > 0
+      ? t("focusTimer.overrun", { time: formatMMSS(focus.overrun) })
+      : formatMMSS(focus.remaining)
+    : null;
 
   // La card in testa riflette soltanto il percorso reale e la sua lezione.
   const heroIsGenerating = !resume && data.isGenerating;
   const heroHasNoLessons = !resume && !data.isGenerating && data.hasContexts;
 
-  const handleOpenPlan = () => {
-    triggerLight();
-    onOpenPlan();
-  };
-
-  const handleToggleTasks = () => {
-    triggerLight();
-    setShowAllTasks((value) => !value);
-  };
-
   const startTaskFocus = (task: HomeTask) => {
     if (!task.canStartFocus) return;
-    triggerLight();
     focus.startSession({
       label: task.title,
       subject: task.subject,
@@ -89,18 +80,33 @@ export function HomeView({
   };
 
   return (
-    <div className="min-w-0 pb-4">
-      <div className="home-hero-band pt-24 pb-12 md:pt-28 md:pb-16">
+    <div className="materia-home min-w-0 pb-4">
+      <div className="materia-home-heading">
         <HomeHeader
           greeting={welcome.greeting}
           userName={welcome.name || t("home.resume.studentFallback")}
         />
+        <button
+          type="button"
+          className="materia-surface materia-press materia-focus-shortcut"
+          data-material="focus"
+          onClick={focus.isActive ? focus.openFullscreen : focus.openSetup}
+        >
+          <Timer className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 text-left">
+            <span className="block font-medium">{t("home.focusTimer.title")}</span>
+            <span className="materia-muted block text-sm">
+              {t(focus.isActive ? "focusTimer.panelTitle" : "focusTimer.startSession")}
+            </span>
+          </span>
+          {activeFocusTime && <span className="materia-display text-lg">{activeFocusTime}</span>}
+          <ArrowUpRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" />
+        </button>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="materia-home-grid min-w-0">
         <CourseHeroCard
           courseTitle={resume?.courseTitle ?? null}
-          contextId={resume?.contextId ?? null}
           eyebrowText={t("home.course.eyebrow")}
           lessonTitle={resume?.lessonTitle ?? null}
           lessonMetaText={
@@ -123,14 +129,7 @@ export function HomeView({
                 : t("home.resume.start")
               : null
           }
-          onPrimaryCta={
-            resume
-              ? () => {
-                  triggerLight();
-                  onResumeLesson(resume.contextId, resume.lessonIndex);
-                }
-              : undefined
-          }
+          onPrimaryCta={resume ? () => onResumeLesson(resume.contextId, resume.lessonIndex) : undefined}
           emptyTitle={
             heroIsGenerating
               ? t("home.resume.generatingTitle")
@@ -148,23 +147,17 @@ export function HomeView({
           emptyCtaLabel={
             heroIsGenerating || heroHasNoLessons ? t("home.resume.openStudio") : t("home.resume.upload")
           }
-          onEmptyCta={
-            heroIsGenerating || heroHasNoLessons
-              ? () => {
-                  triggerLight();
-                  onOpenStudio();
-                }
-              : () => {
-                  triggerLight();
-                  onUpload();
-                }
-          }
+          onEmptyCta={heroIsGenerating || heroHasNoLessons ? onOpenStudio : onUpload}
         />
 
         {/* Sotto il percorso resta solo il piano del giorno. */}
         <DailyTimeline
           title={t("home.today.title")}
-          seeAllLabel={t("home.today.openPlan")}
+          seeAllLabel={showAllTasks
+            ? t("home.today.showLess")
+            : hiddenTasks > 0
+              ? t("home.today.showAll", { count: hiddenTasks })
+              : t("home.today.openPlan")}
           emptyTitle={t("home.today.emptyTitle")}
           emptyDescription={t("home.today.emptyDescription")}
           emptyCtaLabel={t("home.today.organize")}
@@ -174,13 +167,15 @@ export function HomeView({
             time: task.time,
             subject: task.subject,
             isCompleted: task.isCompleted,
+            canStartFocus: task.canStartFocus,
+            focusLabel: t("home.today.startFocus", { title: task.title }),
             kind: task.kind,
           }))}
           onTaskClick={(id) => {
             const task = data.todayTasks.find((item) => item.id === id);
             if (task) startTaskFocus(task);
           }}
-          onSeeAll={hiddenTasks > 0 || showAllTasks ? handleToggleTasks : handleOpenPlan}
+          onSeeAll={hiddenTasks > 0 || showAllTasks ? () => setShowAllTasks((value) => !value) : onOpenPlan}
         />
       </div>
     </div>

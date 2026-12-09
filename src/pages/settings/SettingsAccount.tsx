@@ -143,7 +143,7 @@ export default function SettingsAccount() {
                       value={school}
                       onChange={(e) => { setSchool(e.target.value); setDirty(true); }}
                       aria-label="Scuola"
-                      className="h-12 w-full rounded-[24px] border border-[#212327] bg-transparent px-3 text-base text-[#0a0a0a] outline-none"
+                      className="h-12 w-full rounded-[24px] border border-[#212327] bg-transparent px-3 text-base text-foreground outline-none"
                     >
                       {SCHOOLS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                     </select>

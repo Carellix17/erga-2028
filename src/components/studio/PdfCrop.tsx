@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ZoomIn, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -78,12 +78,13 @@ export function PdfCrop({ url, bbox, description, className }: PdfCropProps) {
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl p-0 bg-background border-0 overflow-hidden">
+        <DialogContent hideClose aria-describedby={undefined} className="max-w-4xl p-0 bg-background border-0 overflow-hidden">
+          <DialogTitle className="sr-only">{description || "Figura dal materiale"}</DialogTitle>
           <div className="relative">
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-background flex items-center justify-center shadow-level-2 hover:bg-surface-container-high transition-colors"
+              className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-background flex items-center justify-center shadow-level-2 hover:bg-surface-container-high transition-colors"
               aria-label="Chiudi"
             >
               <X className="w-5 h-5" />
