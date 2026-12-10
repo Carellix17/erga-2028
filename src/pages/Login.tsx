@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -28,6 +28,7 @@ import { Separator } from "@/components/ui/separator";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { SeoHead } from "@/components/SeoHead";
+import { SmoothCaret } from "@/components/ui/smooth-caret";
 
 // 🌿 P41 — Sign in a DUE COLONNE: form a sinistra, hero dello studio a destra
 // (nascosta sotto md). Logica auth intatta (Supabase reale + broker Lovable):
@@ -63,6 +64,10 @@ export default function Login() {
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotSending, setForgotSending] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
+
+  const forgotEmailRef = useRef<HTMLInputElement>(null);
+  const loginEmailRef = useRef<HTMLInputElement>(null);
+  const loginPasswordRef = useRef<HTMLInputElement>(null);
 
   const { isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
@@ -253,13 +258,16 @@ export default function Login() {
                       <GlassField icon={Mail}>
                         <input
                           id="forgot-email"
+                          ref={forgotEmailRef}
                           type="email"
                           autoComplete="email"
                           placeholder={t("login.emailPlaceholder")}
                           value={forgotEmail}
                           onChange={(e) => setForgotEmail(e.target.value)}
                           className={glassInputClass}
+                          style={{ caretColor: "transparent" }}
                         />
+                        <SmoothCaret inputRef={forgotEmailRef} value={forgotEmail} />
                       </GlassField>
                     </div>
                     <Button
@@ -299,13 +307,16 @@ export default function Login() {
                     <GlassField icon={Mail}>
                       <input
                         id="login-email"
+                        ref={loginEmailRef}
                         type="email"
                         autoComplete="email"
                         placeholder={t("login.emailPlaceholder")}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className={glassInputClass}
+                        style={{ caretColor: "transparent" }}
                       />
+                      <SmoothCaret inputRef={loginEmailRef} value={email} />
                     </GlassField>
                   </div>
 
@@ -316,13 +327,16 @@ export default function Login() {
                     <GlassField icon={Lock}>
                       <input
                         id="login-password"
+                        ref={loginPasswordRef}
                         type={showPassword ? "text" : "password"}
                         autoComplete="current-password"
                         placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className={`${glassInputClass} pr-12`}
+                        style={{ caretColor: "transparent" }}
                       />
+                      <SmoothCaret inputRef={loginPasswordRef} value={password} />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}

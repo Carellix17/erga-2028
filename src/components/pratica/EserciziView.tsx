@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { BookOpen, Dumbbell, RefreshCw, CheckCircle2, XCircle, ArrowRight, Loader2, X, ChevronLeft, Check, History, ChevronRight, Cpu, Brain, Zap, FileSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -12,6 +12,7 @@ import { EserciziMenuSkeleton, EserciziGenerationSkeleton, LessonPickerSkeleton,
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Slider } from "@/components/ui/slider";
 import { currentLanguage } from "@/i18n";
+import { SmoothCaret } from "@/components/ui/smooth-caret";
 
 const MAX_EXERCISES = 20;
 const MIN_PER_LESSON = 2;
@@ -105,6 +106,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState<string>("");
+  const userAnswerRef = useRef<HTMLInputElement>(null);
   const [matchAnswers, setMatchAnswers] = useState<Record<string, string>>({});
   const [orderAnswers, setOrderAnswers] = useState<string[]>([]);
   const [showResult, setShowResult] = useState(false);
@@ -1046,14 +1048,19 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
             )}
 
             {!showResult && (currentExercise.type === "fill_blank" || currentExercise.type === "short_answer") && (
-              <input
-                type="text"
-                value={userAnswer}
-                onChange={e => setUserAnswer(e.target.value)}
-                placeholder="Scrivi la tua risposta..."
-                className="w-full p-4 rounded-xl bg-surface-container-high border border-outline-variant/30 body-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
-                onKeyDown={e => e.key === "Enter" && checkAnswer()}
-              />
+              <div className="relative">
+                <input
+                  ref={userAnswerRef}
+                  type="text"
+                  value={userAnswer}
+                  onChange={e => setUserAnswer(e.target.value)}
+                  placeholder="Scrivi la tua risposta..."
+                  className="w-full p-4 rounded-xl bg-surface-container-high border border-outline-variant/30 body-medium text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                  style={{ caretColor: "transparent" }}
+                  onKeyDown={e => e.key === "Enter" && checkAnswer()}
+                />
+                <SmoothCaret inputRef={userAnswerRef} value={userAnswer} />
+              </div>
             )}
 
             {!showResult && currentExercise.type === "matching" && currentExercise.pairs && (
