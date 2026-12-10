@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SmoothCaret } from "@/components/ui/smooth-caret";
 
 /* ══ Seek ═════════════════════════════════════════════════
    A search icon that becomes a search field.
@@ -465,6 +466,7 @@ export function Search({
         <input
           ref={field}
           className="sek-field"
+          style={{ caretColor: "transparent" }}
           type="text"
           value={value}
           placeholder={placeholder}
@@ -500,6 +502,7 @@ export function Search({
             field.current?.blur();
           }}
         />
+        <SmoothCaret inputRef={field} value={value} />
 
         {/* The way in, and only while there is a way in. When
             the field is open this is the field's own job, and

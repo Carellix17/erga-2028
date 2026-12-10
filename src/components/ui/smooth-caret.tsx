@@ -6,11 +6,12 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 export const CARETABLE_TYPES = new Set<string | undefined>([
   undefined,
   "text",
-  "email",
   "password",
   "search",
   "tel",
   "url",
+  // "email" escluso: i browser non espongono selectionStart/End per questo tipo,
+  // quindi il cursore finto non potrebbe mai seguire la posizione reale.
 ]);
 
 const SPRING = { stiffness: 500, damping: 30, mass: 0.5 };
@@ -71,7 +72,9 @@ export function SmoothCaret({ inputRef, value }: { inputRef: RefObject<HTMLInput
     const caretPosition = absoluteWidth - input.scrollLeft;
     const minX = paddingLeft - 1;
     const maxX = input.clientWidth - paddingRight;
-    caretX.set(Math.min(caretPosition, maxX));
+    // offsetLeft: l'input non sempre parte da x:0 dentro l'antenato `relative`
+    // (es. .sek-field si posiziona con `left`, non con padding).
+    caretX.set(input.offsetLeft + Math.min(caretPosition, maxX));
     caretOpacity.set(!hasSelection && caretPosition >= minX && caretPosition <= maxX + 1 ? 1 : 0);
   };
 
@@ -114,8 +117,8 @@ export function SmoothCaret({ inputRef, value }: { inputRef: RefObject<HTMLInput
       <span ref={measureRef} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 whitespace-pre" />
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 h-[1.1em] w-px -translate-y-1/2 bg-current"
-        style={{ x: springX, opacity: caretOpacity }}
+        className="pointer-events-none absolute top-1/2 h-[1.1em] w-px bg-current"
+        style={{ x: springX, y: "-50%", opacity: caretOpacity }}
       />
     </>
   );

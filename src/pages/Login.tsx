@@ -265,9 +265,7 @@ export default function Login() {
                           value={forgotEmail}
                           onChange={(e) => setForgotEmail(e.target.value)}
                           className={glassInputClass}
-                          style={{ caretColor: "transparent" }}
                         />
-                        <SmoothCaret inputRef={forgotEmailRef} value={forgotEmail} />
                       </GlassField>
                     </div>
                     <Button
@@ -314,9 +312,7 @@ export default function Login() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className={glassInputClass}
-                        style={{ caretColor: "transparent" }}
                       />
-                      <SmoothCaret inputRef={loginEmailRef} value={email} />
                     </GlassField>
                   </div>
 
