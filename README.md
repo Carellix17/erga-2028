@@ -30,7 +30,6 @@ Disponibile su **iOS**, **Android** e **Web**.
 | Framework UI | React 18 + Vite |
 | Styling | Tailwind CSS + shadcn/ui |
 | AI Layer | Integrazione modelli LLM |
-| Platform | Lovable |
 | Target | iOS · Android · Web |
 
 ---
