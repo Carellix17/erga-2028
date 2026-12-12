@@ -22,6 +22,8 @@ import { UnifiedPipelineLoader, type PipelinePhase } from "./UnifiedPipelineLoad
 import { useGenerationUsage, FREE_LIMIT_MESSAGE } from "@/hooks/useGenerationUsage";
 import { lessonsKeys } from "@/hooks/useLessons";
 import { isStudyMaterialRejected, isUnsuitableMaterialError, UNSUITABLE_MATERIAL_MESSAGE } from "@/lib/studyMaterial";
+import { SileoNotice } from "@/components/shared/SileoNotice";
+import { useSileoNotice } from "@/components/shared/useSileoNotice";
 import "./material-sheet.css";
 
 interface UploadSheetProps {
@@ -70,6 +72,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
   const [pickingTitle, setPickingTitle] = useState<string | null>(null);
   const { currentUser } = useAuth();
   const { toast } = useToast();
+  const pathCreatedNotice = useSileoNotice();
   const qc = useQueryClient();
   const [isAttaching, setIsAttaching] = useState(false);
   const [courseName, setCourseName] = useState("");
@@ -331,8 +334,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
 
       setPipeline((p) => (p ? { ...p, progress: 100 } : p));
       await sleep(450);
-      const note = opts.finalNote?.() ?? "";
-      toast({ title: "Percorso pronto! 🎉", description: note ? `${opts.courseName} — ${note}` : opts.courseName });
+      pathCreatedNotice.show("success", "Percorso creato", "Nuovo percorso creato con successo");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Errore nella preparazione del percorso";
       const rejected = isUnsuitableMaterialError(message);
@@ -888,6 +890,14 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
         }}
       />
     )}
+
+    <SileoNotice
+      toastId={pathCreatedNotice.toastId}
+      coverSheet={pathCreatedNotice.coversSheet}
+      dismissLabel="Chiudi notifica"
+      onRequestClose={pathCreatedNotice.requestClose}
+      onClosed={pathCreatedNotice.handleClosed}
+    />
     </>
   );
 }

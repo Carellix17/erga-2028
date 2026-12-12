@@ -89,7 +89,7 @@ describe("Pipeline unica del caricamento (decisione del proprietario, 7 ottobre 
     expect(sheet).not.toContain("Dopo il caricamento potrai generare");
     // la chiamata è la stessa del bottone «Genera percorso» di Studio
     expect(sheet).toContain("functions/v1/generate-lessons");
-    expect(sheet).toContain("Percorso pronto! 🎉");
+    expect(sheet).toContain('"Percorso creato"');
   });
 
   it("il loader è UNA schermata piena con UNA barra che non torna indietro", () => {

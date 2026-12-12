@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { sileo, Toaster } from "sileo";
 import { useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { enUS, it } from "date-fns/locale";
@@ -48,6 +46,8 @@ import type { PlannerEntry } from "@/lib/plannerEntries";
 import type { MoveSlotSaveTarget } from "@/lib/planner/conflicts";
 import type { PlanChange, PlanChangeEventValues, PlanChangeReason, PlanChangeSnapshot } from "@/lib/planner/types";
 import { createInversePlanChanges, UndoCompletedSlotError, UndoTargetUnavailableError } from "./planChangeUndo";
+import { SileoNotice } from "@/components/shared/SileoNotice";
+import { useSileoNotice } from "@/components/shared/useSileoNotice";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -142,93 +142,6 @@ function moveEventSnapshot(event: StudyEvent): PlanChangeSnapshot {
   };
 }
 
-/** Avviso Sileo del calendario. Nel pacchetto il tema `light` è la pillola nera; il titolo usa il colore dello stato e la descrizione resta bianco al 50%. */
-function CalendarAddedNotice({
-  toastId,
-  coverSheet,
-  dismissLabel,
-  onRequestClose,
-  onClosed,
-}: {
-  toastId: string | null;
-  coverSheet: boolean;
-  dismissLabel: string;
-  onRequestClose: () => void;
-  onClosed: (id: string) => void;
-}) {
-  const [leaveFor, setLeaveFor] = useState<string | null>(null);
-  const leaving = toastId !== null && leaveFor === toastId;
-
-  useEffect(() => () => {
-    sileo.clear("top-center");
-  }, []);
-
-  useEffect(() => {
-    const viewport = document.querySelector("[data-sileo-viewport]");
-    if (!(viewport instanceof HTMLElement)) return;
-    viewport.style.zIndex = coverSheet ? "70" : "";
-  }, [coverSheet, toastId]);
-
-  useEffect(() => {
-    if (!toastId) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      setLeaveFor(toastId);
-      onRequestClose();
-    };
-    window.addEventListener("keydown", onKey, true);
-    let seen = false;
-    const sync = () => {
-      const toasts = document.querySelectorAll("[data-sileo-toast]");
-      if (toasts.length === 0) {
-        if (seen) onClosed(toastId);
-        return;
-      }
-      seen = true;
-      // Un toast in uscita non spegne il velo se ne è già visibile un altro.
-      const live = Array.from(toasts).some((node) => node.getAttribute("data-exiting") !== "true");
-      if (!live) setLeaveFor(toastId);
-    };
-    const observer = new MutationObserver(sync);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["data-exiting"],
-      childList: true,
-      subtree: true,
-    });
-    sync();
-    return () => {
-      window.removeEventListener("keydown", onKey, true);
-      observer.disconnect();
-    };
-  }, [toastId, onRequestClose, onClosed]);
-
-  return createPortal(
-    <>
-      {toastId ? (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={dismissLabel}
-          className={`fixed inset-0 ${coverSheet ? "z-[60]" : "z-[48]"} cursor-default border-0 bg-scrim/30 p-0 motion-reduce:animate-none ${
-            leaving
-              ? "pointer-events-none animate-out fade-out-0 fill-mode-forwards duration-500 ease-out motion-reduce:opacity-0"
-              : "animate-in fade-in-0 duration-500 ease-out"
-          }`}
-          onClick={() => {
-            setLeaveFor(toastId);
-            onRequestClose();
-          }}
-        />
-      ) : null}
-      <Toaster position="top-center" theme="light" />
-    </>,
-    document.body,
-  );
-}
-
 /** Calendario e scadenze; ogni giorno apre tutti gli impegni, anche senza materiali. */
 export function PianoView({ hasFiles }: PianoViewProps) {
   const [showAddSheet, setShowAddSheet] = useState(false);
@@ -262,33 +175,7 @@ export function PianoView({ hasFiles }: PianoViewProps) {
     triggerHaptic(options.variant === "destructive" ? "error" : "success");
     return toast(options);
   };
-  const [noticeToastId, setNoticeToastId] = useState<string | null>(null);
-  const [noticeCoversSheet, setNoticeCoversSheet] = useState(false);
-  const noticeToastIdRef = useRef<string | null>(null);
-  const closeNotice = useCallback(() => {
-    const current = noticeToastIdRef.current;
-    if (current) sileo.dismiss(current);
-  }, []);
-  const clearNotice = useCallback((id: string) => {
-    if (noticeToastIdRef.current !== id) return;
-    noticeToastIdRef.current = null;
-    setNoticeToastId(null);
-    setNoticeCoversSheet(false);
-  }, []);
-  const showNotice = useCallback((kind: "success" | "warning" | "error", title: string, description: string) => {
-    triggerHaptic(kind === "error" ? "error" : "success");
-    const current = noticeToastIdRef.current;
-    if (current) sileo.dismiss(current);
-    const id = sileo[kind]({
-      title,
-      description,
-      position: "top-center",
-      styles: { title: "!normal-case" },
-    });
-    noticeToastIdRef.current = id;
-    setNoticeToastId(id);
-    setNoticeCoversSheet(kind === "error");
-  }, []);
+  const { toastId: noticeToastId, coversSheet: noticeCoversSheet, show: showNotice, requestClose: closeNotice, handleClosed: clearNotice } = useSileoNotice();
   const notifyEventAdded = useCallback((title: string) => {
     showNotice("success", t("piano.toastEventAdded"), t("piano.toastEventAddedDetail", { title }));
   }, [showNotice, t]);
@@ -934,7 +821,7 @@ export function PianoView({ hasFiles }: PianoViewProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <CalendarAddedNotice
+      <SileoNotice
         toastId={noticeToastId}
         coverSheet={noticeCoversSheet}
         dismissLabel={t("piano.dismissNotice")}
