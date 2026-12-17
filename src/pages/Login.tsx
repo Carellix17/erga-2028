@@ -18,12 +18,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import {
-  completeOAuthSignIn,
-  oauthCallbackUrl,
-  safeNextPath,
-} from "@/lib/auth";
+import { oauthCallbackUrl, safeNextPath } from "@/lib/auth";
 import { Separator } from "@/components/ui/separator";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -165,20 +160,20 @@ export default function Login() {
     const providerLabel = provider === "google" ? "Google" : provider === "apple" ? "Apple" : "Microsoft";
 
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        // Callback dedicata che ATTENDE la sessione prima di navigare:
-        // niente più atterraggio diretto su /app con hash dei token.
-        redirect_uri: oauthCallbackUrl(nextPath),
-        extraParams: provider === "google" ? { prompt: "select_account" } : undefined,
+      // Login OAuth nativo di Supabase (prima passava dal broker di
+      // Lovable, non più disponibile dopo la migrazione). Il browser viene
+      // rimandato al provider e poi torna su /auth/callback, che attende
+      // esplicitamente la sessione prima di navigare.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: provider === "microsoft" ? "azure" : provider,
+        options: {
+          redirectTo: oauthCallbackUrl(nextPath),
+          queryParams: provider === "google" ? { prompt: "select_account" } : undefined,
+        },
       });
 
-      // Applica i token se il broker li ha restituiti direttamente
-      // (flusso popup/postMessage in anteprima Lovable). Se il browser
-      // è stato girato (redirect), la sessione arriva su /auth/callback.
-      await completeOAuthSignIn(result);
-      if (result.redirected) {
-        return; // Browser will redirect
-      }
+      if (error) throw error;
+      return; // Il browser viene rimandato al provider.
     } catch (error: unknown) {
       toast({
         title: `Errore ${providerLabel}`,

@@ -6,8 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CognitiveRadar } from "@/components/core/CognitiveRadar";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import { completeOAuthSignIn, oauthCallbackUrl } from "@/lib/auth";
+import { oauthCallbackUrl } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { writeDemoState, type DemoHexagon } from "@/hooks/useDemoHandoff";
@@ -593,14 +592,17 @@ function AuthWallModal({ onClose }: { onClose: () => void }) {
   const google = async () => {
     setSubmitting(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: oauthCallbackUrl("/app"),
-        extraParams: { prompt: "select_account" },
+      // Login OAuth nativo di Supabase (sostituisce il broker di Lovable,
+      // non più disponibile dopo la migrazione). Il browser viene rimandato
+      // al provider e la sessione viene attesa dalla rotta /auth/callback.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: oauthCallbackUrl("/app"),
+          queryParams: { prompt: "select_account" },
+        },
       });
-      // Stesso contratto di Login/Registrati: i token del flusso popup
-      // vanno applicati, e nel flusso redirect la sessione viene attesa
-      // dalla rotta /auth/callback.
-      await completeOAuthSignIn(result);
+      if (error) throw error;
     } catch (err) {
       toast({
         title: "Errore Google",

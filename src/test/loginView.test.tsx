@@ -10,18 +10,16 @@ import Login from "@/pages/Login";
 
 const signInWithPassword = vi.fn();
 const resetPasswordForEmail = vi.fn();
+const signInWithOAuth = vi.fn().mockResolvedValue({ error: null });
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: {
       signInWithPassword: (...args: unknown[]) => signInWithPassword(...args),
       resetPasswordForEmail: (...args: unknown[]) => resetPasswordForEmail(...args),
+      signInWithOAuth: (...args: unknown[]) => signInWithOAuth(...args),
     },
   },
-}));
-
-vi.mock("@/integrations/lovable", () => ({
-  lovable: { auth: { signInWithOAuth: vi.fn().mockResolvedValue({ redirected: true }) } },
 }));
 
 vi.mock("@/contexts/AuthContext", () => ({
@@ -46,6 +44,7 @@ describe("P41 — Login a due colonne", () => {
   beforeEach(() => {
     signInWithPassword.mockReset().mockResolvedValue({ error: null });
     resetPasswordForEmail.mockReset().mockResolvedValue({ error: null });
+    signInWithOAuth.mockReset().mockResolvedValue({ error: null });
   });
 
   it("layout desktop: griglia 2 colonne, colonna hero nascosta sotto md", () => {
@@ -125,14 +124,17 @@ describe("P41 — Login a due colonne", () => {
     await waitFor(() => expect(submit.disabled).toBe(false)); // form riutilizzabile
   });
 
-  it("Google OAuth: il pulsante avvia il flusso del broker", async () => {
-    const { lovable } = await import("@/integrations/lovable");
+  it("Google OAuth: il pulsante avvia il login nativo Supabase", async () => {
     mountLogin();
     fireEvent.click(screen.getByRole("button", { name: "Continua con Google" }));
     await waitFor(() =>
-      expect(lovable.auth.signInWithOAuth).toHaveBeenCalledWith(
-        "google",
-        expect.objectContaining({ redirect_uri: expect.stringContaining("/auth/callback") }),
+      expect(signInWithOAuth).toHaveBeenCalledWith(
+        expect.objectContaining({
+          provider: "google",
+          options: expect.objectContaining({
+            redirectTo: expect.stringContaining("/auth/callback"),
+          }),
+        }),
       ),
     );
   });
