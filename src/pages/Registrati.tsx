@@ -8,12 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import {
-  completeOAuthSignIn,
-  oauthCallbackUrl,
-  safeNextPath,
-} from "@/lib/auth";
+import { oauthCallbackUrl, safeNextPath } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useTranslation, Trans } from "react-i18next";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -79,17 +74,20 @@ export default function Registrati() {
     const providerLabel = provider === "google" ? "Google" : provider === "apple" ? "Apple" : "Microsoft";
 
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: oauthCallbackUrl(nextPath),
-        extraParams: provider === "google" ? { prompt: "select_account" } : undefined,
+      // Login OAuth nativo di Supabase (sostituisce il broker di Lovable,
+      // non più disponibile dopo la migrazione). Stesso contratto del
+      // Login: il browser viene rimandato al provider e poi su
+      // /auth/callback.
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: provider === "microsoft" ? "azure" : provider,
+        options: {
+          redirectTo: oauthCallbackUrl(nextPath),
+          queryParams: provider === "google" ? { prompt: "select_account" } : undefined,
+        },
       });
 
-      // Stesso contratto del Login: i token del flusso popup/postMessage
-      // vanno SEMPRE applicati, altrimenti resti "loggato a metà".
-      await completeOAuthSignIn(result);
-      if (result.redirected) {
-        return;
-      }
+      if (error) throw error;
+      return;
     } catch (error: unknown) {
       toast({
         title: `Errore ${providerLabel}`,

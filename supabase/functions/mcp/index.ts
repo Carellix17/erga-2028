@@ -126,7 +126,7 @@ var get_lesson_default = defineTool4({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "xtcifacgiyekudoispdk";
+var projectRef = "hckdunneusrjrplkftsb";
 var mcp_default = defineMcp({
   name: "erga-mcp",
   title: "Erga Study MCP",
