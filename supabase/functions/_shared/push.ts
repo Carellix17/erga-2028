@@ -5,7 +5,7 @@
 import webpush from "npm:web-push@3.6.7";
 
 const VAPID_PUBLIC_KEY =
-  "BAXm3i-O54rBBUA5ara0kvEMuzwLl1Rk-ZCdCczyxlJ9Mauni-KkzdXwYUpYnON0v9mrYzU3usm0sazZFMcEv2s";
+  "BLHmBk8Yj7RaGTop3p--kmZ2zG2Y8IdHOe47rSRF9Nf8Y2fQ3iypwLqVNuh7JflrrWSxbAHsovTNX13nmpd3sng";
 
 let configured = false;
 function ensureConfigured() {
