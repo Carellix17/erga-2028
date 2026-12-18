@@ -4,7 +4,7 @@ import { detectPushCapability, type PushCapability } from "@/lib/pushSupport";
 
 // Public key VAPID (può stare in chiaro, è pubblica per definizione).
 const VAPID_PUBLIC_KEY =
-  "BAXm3i-O54rBBUA5ara0kvEMuzwLl1Rk-ZCdCczyxlJ9Mauni-KkzdXwYUpYnON0v9mrYzU3usm0sazZFMcEv2s";
+  "BLHmBk8Yj7RaGTop3p--kmZ2zG2Y8IdHOe47rSRF9Nf8Y2fQ3iypwLqVNuh7JflrrWSxbAHsovTNX13nmpd3sng";
 
 export type EnablePushResult = "enabled" | "denied" | "dismissed" | "unsupported" | "failed";
 export type PushSubscriptionStatus = "not_subscribed" | "subscribing" | "subscribed" | "failed";
