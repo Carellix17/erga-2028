@@ -297,7 +297,8 @@
     "goLogin": "Accedi",
     "checkEmail": "Controlla la tua email",
     "confirmSent": "Abbiamo inviato un link di conferma a <1>{{email}}</1>. Clicca sul link per attivare il tuo account.",
-    "backToLogin": "Torna al login"
+    "backToLogin": "Torna al login",
+    "passwordBreached": "Questa password è stata trovata in violazioni di dati note. Scegline un'altra per la tua sicurezza."
   },
   "chat": {
     "welcome": "Ciao! Sono il tuo tutor di studio personale. Rispondo alle tue domande basandomi esclusivamente sui materiali che hai caricato. Come posso aiutarti oggi?",
