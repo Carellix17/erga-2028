@@ -51,6 +51,19 @@ export default function Registrati() {
     if (!canSubmit) return;
     setIsSubmitting(true);
 
+    const { data: breachCheck } = await supabase.functions.invoke("check-password-breach", {
+      body: { password },
+    });
+    if (breachCheck?.breached) {
+      toast({
+        title: t("login.errorTitle"),
+        description: t("signup.passwordBreached"),
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,

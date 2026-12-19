@@ -297,7 +297,8 @@
     "goLogin": "Sign in",
     "checkEmail": "Check your email",
     "confirmSent": "We sent a confirmation link to <1>{{email}}</1>. Click it to activate your account.",
-    "backToLogin": "Back to login"
+    "backToLogin": "Back to login",
+    "passwordBreached": "This password has been found in known data breaches. Please choose a different one for your security."
   },
   "chat": {
     "welcome": "Hi! I'm your personal study tutor. I answer your questions based only on the materials you've uploaded. How can I help today?",
