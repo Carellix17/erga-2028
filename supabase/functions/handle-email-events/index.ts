@@ -1,4 +1,4 @@
-import { createEmailWebhookHandler } from 'npm:@lovable.dev/email-js@0.1.0'
+import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const supabase = createClient(
@@ -6,17 +6,16 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
 )
 
-type SuppressionReason = 'bounce' | 'complaint' | 'unsubscribe'
-type SendLogStatus = 'bounced' | 'complained' | 'suppressed'
+type SuppressionReason = 'bounce' | 'complaint'
+type SendLogStatus = 'bounced' | 'complained'
 
 const LOG_MESSAGES: Record<SuppressionReason, string> = {
   bounce: 'Permanent bounce — email address is invalid or rejected',
   complaint: 'Spam complaint — recipient marked email as spam',
-  unsubscribe: 'Recipient unsubscribed',
 }
 
 async function record(
-  eventId: string,
+  messageId: string | null,
   recipient: string,
   reason: SuppressionReason,
   status: SendLogStatus,
@@ -28,15 +27,12 @@ async function record(
     .upsert({ email, reason, metadata: null }, { onConflict: 'email' })
 
   if (suppressError) {
-    console.error('Failed to upsert suppressed email', {
-      code: suppressError.code,
-      event_id: eventId,
-    })
+    console.error('Failed to upsert suppressed email', { code: suppressError.code })
     throw new Error('Failed to write suppression')
   }
 
   const { error: logError } = await supabase.from('email_send_log').insert({
-    message_id: null,
+    message_id: messageId,
     template_name: 'system',
     recipient_email: email,
     status,
@@ -45,27 +41,70 @@ async function record(
   })
 
   if (logError) {
-    console.error('Failed to insert email_send_log', {
-      code: logError.code,
-      event_id: eventId,
-    })
+    console.error('Failed to insert email_send_log', { code: logError.code })
     throw new Error('Failed to write send log')
   }
 }
 
-const handler = createEmailWebhookHandler({
-  apiKey: Deno.env.get('LOVABLE_API_KEY')!,
-  on: {
-    'email.bounced': async (event) => {
-      await record(event.event_id, event.data.recipient, 'bounce', 'bounced')
-    },
-    'email.complaint': async (event) => {
-      await record(event.event_id, event.data.recipient, 'complaint', 'complained')
-    },
-    'email.unsubscribed': async (event) => {
-      await record(event.event_id, event.data.recipient, 'unsubscribe', 'suppressed')
-    },
-  },
-})
+interface ResendEvent {
+  type: string
+  data: {
+    email_id?: string
+    to?: string[]
+    [key: string]: unknown
+  }
+}
 
-Deno.serve((req) => handler(req))
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') {
+    return new Response('not allowed', { status: 405 })
+  }
+
+  const secretRaw = Deno.env.get('RESEND_WEBHOOK_SECRET')
+  if (!secretRaw) {
+    console.error('RESEND_WEBHOOK_SECRET is not configured')
+    return new Response(JSON.stringify({ error: 'Server configuration error' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
+  const payload = await req.text()
+  const headers = Object.fromEntries(req.headers)
+  const wh = new Webhook(secretRaw.replace('whsec_', ''))
+
+  let event: ResendEvent
+  try {
+    event = wh.verify(payload, headers) as ResendEvent
+  } catch (error) {
+    console.error('Resend webhook signature verification failed')
+    return new Response(JSON.stringify({ error: 'Invalid signature' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
+  try {
+    const recipients = Array.isArray(event.data?.to) ? event.data.to : []
+    const messageId = typeof event.data?.email_id === 'string' ? event.data.email_id : null
+
+    if (event.type === 'email.bounced') {
+      for (const recipient of recipients) await record(messageId, recipient, 'bounce', 'bounced')
+    } else if (event.type === 'email.complained') {
+      for (const recipient of recipients) await record(messageId, recipient, 'complaint', 'complained')
+    }
+    // Other event types (delivered, opened, clicked, sent, ...) are received but
+    // ignored — we only track bounces/complaints, to keep suppressed_emails current.
+  } catch (error) {
+    console.error('Failed to process Resend webhook event', { type: event.type })
+    return new Response(JSON.stringify({ error: 'Failed to process event' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
+  return new Response(JSON.stringify({ received: true }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  })
+})
