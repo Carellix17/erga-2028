@@ -1,19 +1,17 @@
 import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
-import { EmailAPIError, sendLovableEmail } from 'npm:@lovable.dev/email-js@0.1.0'
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { sendEmail } from '../resend.ts'
 import { TEMPLATES } from './registry.ts'
 
-// Server-only: reads LOVABLE_API_KEY. Import from edge functions only — never
+// Server-only: reads RESEND_API_KEY. Import from edge functions only — never
 // expose sending to the browser.
 
 // Configuration baked in at scaffold time
 const SITE_NAME = "Erga Rebuild Learning Forever"
-// SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
-// It MUST match the subdomain delegated to Lovable's nameservers. NEVER use the root domain.
-const SENDER_DOMAIN = "notify.erga-learning.app"
-// FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
-// Can be the root domain when display_from_root is enabled — this is cosmetic only.
+// FROM_DOMAIN must be verified as a sending domain in the Resend dashboard.
 const FROM_DOMAIN = "erga-learning.app"
+const FROM_ADDRESS = `${SITE_NAME} <noreply@${FROM_DOMAIN}>`
 
 export type SendTemplateEmailResult =
   | { sent: true }
@@ -26,23 +24,26 @@ export interface SendTemplateEmailOptions {
   replyTo?: string
 }
 
+function serviceClient() {
+  const url = Deno.env.get('SUPABASE_URL')
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!url || !serviceRoleKey) throw new Error('service configuration unavailable')
+  return createClient(url, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  })
+}
+
 /**
- * Renders a registered template and sends it through Lovable's managed email
- * API. Suppression, retries, and rate limits are enforced by Lovable
- * server-side. A suppressed recipient is an expected outcome
- * ({ sent: false }); any other failure throws — EmailAPIError exposes
- * .code and .status for branching.
+ * Renders a registered template and sends it through Resend. A recipient on
+ * our own `suppressed_emails` table (populated from Resend bounce/complaint
+ * webhooks by handle-email-events) is skipped as an expected outcome
+ * ({ sent: false }); any other failure throws.
  */
 export async function sendTemplateEmail(
   templateName: string,
   to: string,
   options: SendTemplateEmailOptions = {}
 ): Promise<SendTemplateEmailResult> {
-  const apiKey = Deno.env.get('LOVABLE_API_KEY')
-  if (!apiKey) {
-    throw new Error('LOVABLE_API_KEY is not configured')
-  }
-
   const template = TEMPLATES[templateName]
   if (!template) {
     throw new Error(
@@ -57,6 +58,17 @@ export async function sendTemplateEmail(
     throw new Error('Recipient is required (the template defines no fixed recipient)')
   }
 
+  const { data: suppressed, error: suppressionLookupError } = await serviceClient()
+    .from('suppressed_emails')
+    .select('email')
+    .eq('email', recipient.toLowerCase())
+    .maybeSingle()
+  if (suppressionLookupError) {
+    console.error('Failed to check suppression list', { code: suppressionLookupError.code })
+  } else if (suppressed) {
+    return { sent: false, reason: 'recipient_suppressed' }
+  }
+
   const templateData = options.templateData ?? {}
   const element = React.createElement(template.component, templateData)
   const html = await renderAsync(element)
@@ -66,28 +78,15 @@ export async function sendTemplateEmail(
       ? template.subject(templateData)
       : template.subject
 
-  try {
-    await sendLovableEmail(
-      {
-        to: recipient,
-        from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-        sender_domain: SENDER_DOMAIN,
-        subject,
-        html,
-        text,
-        purpose: 'transactional',
-        label: templateName,
-        idempotency_key: options.idempotencyKey || crypto.randomUUID(),
-        reply_to: options.replyTo,
-      },
-      { apiKey, sendUrl: Deno.env.get('LOVABLE_SEND_URL') }
-    )
-  } catch (error) {
-    if (error instanceof EmailAPIError && error.code === 'recipient_suppressed') {
-      return { sent: false, reason: 'recipient_suppressed' }
-    }
-    throw error
-  }
+  await sendEmail({
+    to: recipient,
+    from: FROM_ADDRESS,
+    subject,
+    html,
+    text,
+    replyTo: options.replyTo,
+    idempotencyKey: options.idempotencyKey,
+  })
 
   return { sent: true }
 }
