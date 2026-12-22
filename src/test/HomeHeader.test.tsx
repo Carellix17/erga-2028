@@ -17,8 +17,8 @@ describe("Font del messaggio di benvenuto", () => {
     const html = readFileSync(resolve(__dirname, "../../index.html"), "utf8");
     const main = readFileSync(resolve(__dirname, "../main.tsx"), "utf8");
     expect(html).not.toContain("fonts.googleapis.com");
-    expect(main).toContain("@fontsource/geist/400.css");
-    expect(main).toContain("@fontsource/geist-mono/400.css");
+    expect(main).toContain("@fontsource/geist/latin-400.css");
+    expect(main).toContain("@fontsource/geist-mono/latin-400.css");
   });
 
   it("usa Geist per UI, titoli e lettura", () => {
