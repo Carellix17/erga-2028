@@ -9,6 +9,7 @@ import { HomeDashboardSkeleton } from "./HomeDashboardSkeleton";
 import { useFocus } from "@/contexts/FocusContext";
 import { useHomeDashboard, type HomeTask } from "@/hooks/useHomeDashboard";
 import { useWelcomeMessage } from "@/hooks/useWelcomeMessage";
+import { useIntroOnce } from "@/hooks/useIntroOnce";
 import { useHaptics } from "@/hooks/useHaptics";
 import { HomeHeader } from "./HomeHeader";
 import { CourseHeroCard } from "./CourseHeroCard";
@@ -34,6 +35,7 @@ export function HomeView({
   const focus = useFocus();
   const { triggerLight } = useHaptics();
   const [showAllTasks, setShowAllTasks] = useState(false);
+  const introOnce = useIntroOnce();
 
   const data = dashboard.data;
   const welcome = useWelcomeMessage({
@@ -92,6 +94,7 @@ export function HomeView({
     <div className="min-w-0 pb-4">
       <div className="home-hero-band pt-24 pb-12 md:pt-28 md:pb-16">
         <HomeHeader
+          animateIntro={introOnce}
           greeting={welcome.greeting}
           userName={welcome.name || t("home.resume.studentFallback")}
         />

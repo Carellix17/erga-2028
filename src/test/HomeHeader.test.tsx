@@ -85,3 +85,10 @@ describe("Font del messaggio di benvenuto", () => {
     expect(nameLine).toHaveClass("break-words");
   });
 });
+
+describe("Animazione d'ingresso", () => {
+  it("con animateIntro mantiene un solo h1 con nome accessibile completo", () => {
+    render(<HomeHeader greeting="Buongiorno" userName="Vale" animateIntro />);
+    expect(screen.getByRole("heading", { level: 1, name: "Buongiorno Vale" })).toBeInTheDocument();
+  });
+});
