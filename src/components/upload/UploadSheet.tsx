@@ -135,12 +135,15 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
     if (files.length > 0) setSelectedFiles(prev => [...prev, ...files]);
   }, []);
 
-  // 📄 P17: il lettore universale — PDF, DOCX, TXT e MD (per tipo o per estensione)
+  // 📄 P17: il lettore universale — PDF, DOCX, PPTX, ODT, ODP, TXT e MD (per tipo o per estensione)
   const isDocFile = (f: File) => {
     const n = f.name.toLowerCase();
     return f.type === "application/pdf" || f.type.startsWith("text/") ||
       f.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-      /\.(pdf|txt|md|markdown|docx)$/.test(n);
+      f.type === "application/vnd.openxmlformats-officedocument.presentationml.presentation" ||
+      f.type === "application/vnd.oasis.opendocument.text" ||
+      f.type === "application/vnd.oasis.opendocument.presentation" ||
+      /\.(pdf|txt|md|markdown|docx|pptx|odt|odp)$/.test(n);
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -639,10 +642,10 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
                     data-dragging={dragActive}
                     onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
                   >
-                    <input type="file" aria-label="Seleziona documenti" aria-describedby="material-document-formats" accept=".pdf,.txt,.md,.markdown,.docx,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple onChange={handleFileInput} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed" disabled={isUploading} />
+                    <input type="file" aria-label="Seleziona documenti" aria-describedby="material-document-formats" accept=".pdf,.txt,.md,.markdown,.docx,.pptx,.odt,.odp,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.presentation" multiple onChange={handleFileInput} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed" disabled={isUploading} />
                     <FileUp className="size-6" aria-hidden="true" />
                     <span className="text-lg">Scegli o trascina i documenti</span>
-                    <span id="material-document-formats" className="body-small">PDF, DOCX, TXT o MD (max 100 MB per file)</span>
+                    <span id="material-document-formats" className="body-small">PDF, DOCX, PPTX, ODT, ODP, TXT o MD (max 100 MB per file)</span>
                   </label>
 
                   {selectedFiles.length > 0 && (

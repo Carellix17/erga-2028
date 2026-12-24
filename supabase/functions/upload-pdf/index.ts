@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, errorResponse, successResponse } from "../_shared/auth.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { mammothHtmlToMarkdown } from "../_shared/docxMarkdown.ts";
+import { pptxSlideXmlToText, odfContentXmlToText, odpContentXmlToText } from "../_shared/officeXml.ts";
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024; // limite morbido per singola foto (dopo compressione client)
@@ -41,13 +42,16 @@ async function triggerBackgroundProcessing(
   }
 }
 
-// 📄 P17 — il lettore universale: oltre al PDF, anche DOCX, TXT e MD.
-type FileKind = "pdf" | "docx" | "text";
+// 📄 P17 — il lettore universale: PDF, DOCX, PPTX, ODT, ODP, TXT e MD.
+type FileKind = "pdf" | "docx" | "pptx" | "odt" | "odp" | "text";
 
 function fileKind(file: File): FileKind | null {
   const name = file.name.toLowerCase();
   if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
   if (name.endsWith(".docx") || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") return "docx";
+  if (name.endsWith(".pptx") || file.type === "application/vnd.openxmlformats-officedocument.presentationml.presentation") return "pptx";
+  if (name.endsWith(".odt") || file.type === "application/vnd.oasis.opendocument.text") return "odt";
+  if (name.endsWith(".odp") || file.type === "application/vnd.oasis.opendocument.presentation") return "odp";
   if (file.type.startsWith("text/") || name.endsWith(".txt") || name.endsWith(".md") || name.endsWith(".markdown")) return "text";
   return null;
 }
@@ -92,6 +96,46 @@ async function extractDocxTextLegacy(file: File): Promise<string> {
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+// 🖼️ PPTX — ogni slide è un file separato nello zip (ppt/slides/slideN.xml):
+// le si legge in ordine e si uniscono con un marcatore "=== SLIDE N ===".
+async function extractPptxText(file: File): Promise<string> {
+  const JSZip = (await import("https://esm.sh/jszip@3.10.1")).default;
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const slideFiles = Object.keys(zip.files)
+    .filter((p) => /^ppt\/slides\/slide\d+\.xml$/.test(p))
+    .sort((a, b) => {
+      const na = Number(a.match(/slide(\d+)\.xml$/)?.[1] ?? 0);
+      const nb = Number(b.match(/slide(\d+)\.xml$/)?.[1] ?? 0);
+      return na - nb;
+    });
+  if (!slideFiles.length) throw new Error("PPTX senza slide leggibili");
+  const slides: string[] = [];
+  for (let i = 0; i < slideFiles.length; i++) {
+    const xml = await zip.file(slideFiles[i])!.async("string");
+    const text = pptxSlideXmlToText(xml);
+    if (text) slides.push(`=== SLIDE ${i + 1} ===\n${text}`);
+  }
+  return slides.join("\n\n").trim();
+}
+
+// 📝 ODT — un solo content.xml per tutto il documento.
+async function extractOdtText(file: File): Promise<string> {
+  const JSZip = (await import("https://esm.sh/jszip@3.10.1")).default;
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const xmlFile = zip.file("content.xml");
+  if (!xmlFile) throw new Error("ODT non valido: content.xml mancante");
+  return odfContentXmlToText(await xmlFile.async("string"));
+}
+
+// 🖼️ ODP — un solo content.xml, diviso in slide con <draw:page>.
+async function extractOdpText(file: File): Promise<string> {
+  const JSZip = (await import("https://esm.sh/jszip@3.10.1")).default;
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const xmlFile = zip.file("content.xml");
+  if (!xmlFile) throw new Error("ODP non valido: content.xml mancante");
+  return odpContentXmlToText(await xmlFile.async("string"));
 }
 
 // Stessa tecnica del worker extract-pdf: pdfjs-serverless, pagina per pagina.
@@ -267,7 +311,7 @@ serve(withCors(async (req) => {
 
     const kind = fileKind(file);
     if (!kind) {
-      return errorResponse(`Formato non supportato: ${file.name}. Accetto PDF, DOCX, TXT e MD.`, 400);
+      return errorResponse(`Formato non supportato: ${file.name}. Accetto PDF, DOCX, PPTX, ODT, ODP, TXT e MD.`, 400);
     }
 
     if (file.size > MAX_FILE_SIZE) {
@@ -285,12 +329,18 @@ serve(withCors(async (req) => {
     const contentTypes: Record<FileKind, string> = {
       pdf: "application/pdf",
       docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      odt: "application/vnd.oasis.opendocument.text",
+      odp: "application/vnd.oasis.opendocument.presentation",
       text: "text/plain",
     };
 
     async function extractText(f: File, k: FileKind): Promise<string> {
       if (k === "text") return (await f.text()).trim();
       if (k === "docx") return await extractDocxMarkdown(f);
+      if (k === "pptx") return await extractPptxText(f);
+      if (k === "odt") return await extractOdtText(f);
+      if (k === "odp") return await extractOdpText(f);
       return await extractPdfText(new Uint8Array(await f.arrayBuffer()));
     }
 

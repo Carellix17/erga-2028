@@ -9,7 +9,7 @@
  * 4. Restituisce il titolo pulito (es. "Appunti_Di_Storia_Romana_v2.pdf" → "Storia Romana").
  */
 
-const FILE_EXT_RE = /\.(pdf|docx?|txt|md|pptx?|xlsx?|jpe?g|png|webp|heic|heif)$/i;
+const FILE_EXT_RE = /\.(pdf|docx?|txt|md|pptx?|xlsx?|odt|odp|jpe?g|png|webp|heic|heif)$/i;
 
 // Keyword di sistema da rimuovere (case-insensitive, anche con varianti "v2"/"finale")
 const NOISE_WORDS =

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Trash2, FileText, Loader2, FolderOpen, ChevronLeft, ChevronRight,
-  Plus, FileType2, FileDown, Globe, Image as ImageIcon, PackageOpen,
+  Plus, FileType2, FileDown, Globe, Image as ImageIcon, PackageOpen, Presentation,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -40,7 +40,8 @@ function displayName(path: string): string {
 function iconFor(name: string) {
   const n = name.toLowerCase();
   if (n.endsWith(".pdf")) return FileText;
-  if (n.endsWith(".docx") || n.endsWith(".doc")) return FileType2;
+  if (n.endsWith(".docx") || n.endsWith(".doc") || n.endsWith(".odt")) return FileType2;
+  if (n.endsWith(".pptx") || n.endsWith(".ppt") || n.endsWith(".odp")) return Presentation;
   if (n.endsWith(".txt") || n.endsWith(".md") || n.endsWith(".markdown")) return FileDown;
   if (/\.(jpe?g|png|webp|heic|heif)$/.test(n)) return ImageIcon;
   return FileText;
@@ -182,7 +183,7 @@ export function FileManager({ onFileDeleted, onAttachFiles, attaching, focusCont
           ref={attachInputRef}
           type="file"
           multiple
-          accept=".pdf,.txt,.md,.markdown,.docx,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          accept=".pdf,.txt,.md,.markdown,.docx,.pptx,.odt,.odp,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.presentation"
           className="hidden"
           onChange={async (e) => {
             const files = Array.from(e.target.files ?? []);
