@@ -10,9 +10,9 @@ Prima di prendere decisioni visive, leggere `DESIGN.md`: è la fonte confermata 
 ## 1. Regole operative del progetto
 
 - Il codice sorgente ufficiale è il ramo `main` del repository GitHub.
-- Il backend è Lovable Cloud. Non eseguire direttamente migrazioni o deploy di Edge Function.
-- Se una modifica richiede il database o una Edge Function, preparare per l'utente un prompt completo da copiare in Lovable.
-- Dopo modifiche visibili al codice, ricordare all'utente di usare **Update** in Lovable.
+- Il backend è un progetto Supabase gestito direttamente (migrato da Lovable Cloud il 12/12/2026). **Lovable è escluso come metodo di modifica**, sia per il backend sia per il frontend: dopo la migrazione, ogni pubblicazione fatta passando da Lovable sballa gli `user_id` in tutte le tabelle, e serve poi reinserire manualmente gli ID corretti. Non proporre mai all'utente di incollare un prompt in Lovable o di premere "Update" lì.
+- Migrazioni database ed Edge Function si applicano e si distribuiscono **direttamente**, con gli strumenti MCP di Supabase quando la sessione li ha disponibili (`mcp__Supabase__apply_migration`, `mcp__Supabase__deploy_edge_function` e simili — verificare con `mcp__Supabase__list_projects`/`list_edge_functions` prima di agire). Le Edge Function restano comunque versionate in `supabase/functions/` nel repository: dopo averle distribuite su Supabase, committare e pushare anche il sorgente aggiornato su GitHub, così i due restano allineati.
+- Prima di distribuire una modifica a una Edge Function o applicare una migrazione, trattarla come un'azione che tocca un sistema condiviso in produzione: spiegare cosa sta per succedere e assicurarsi che l'utente sia d'accordo, come per ogni altra azione rischiosa.
 - Spiegare sempre in italiano semplice: cosa cambia, perché cambia, cosa vede l'utente e cosa deve fare.
 - Non dichiarare una modifica online finché non è stata realmente pubblicata o verificata.
 
