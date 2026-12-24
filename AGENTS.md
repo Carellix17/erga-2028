@@ -137,3 +137,7 @@ Per una modifica frontend, quando possibile:
 - Preserve HTTP status in `EdgeFetchError`; lesson reads and prefetches must not retry client access errors or throw them into the page boundary, so server-enforced plan limits stay recoverable in the reader.
 - Persist only successful lesson-domain queries using `shouldPersistLessonQuery`; pending promises and failed access checks must never be dehydrated into the saved query cache.
 
+## 6. Idee rimandate (discusse, non ancora implementate)
+
+Vedi `CLAUDE.md` → "Backlog: discussed, deliberately deferred" per il dettaglio tecnico. In sintesi: (1) leggere immagini/tabelle/grafici incorporati nei materiali caricati (PPTX/ODT/ODP, oltre a PDF/DOCX che già hanno una pipeline parziale) e (2) accettare file audio come materiale di un percorso, trascriverli con l'AI e generare le lezioni da quella trascrizione. Entrambe richieste dall'utente e volutamente rimandate: non proporle di propria iniziativa, ma non ripartire da zero nell'analisi se l'utente le richiede di nuovo — il ragionamento è già in `CLAUDE.md`.
+
