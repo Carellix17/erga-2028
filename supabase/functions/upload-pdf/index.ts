@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { mammothHtmlToMarkdown } from "../_shared/docxMarkdown.ts";
 import { pptxSlideXmlToText, odfContentXmlToText, odpContentXmlToText } from "../_shared/officeXml.ts";
@@ -192,6 +193,9 @@ serve(withCors(async (req) => {
     if (!userId) {
       return errorResponse("Autenticazione richiesta", 401);
     }
+
+    const rl = await checkRateLimit({ bucket: "upload-pdf", identity: userId, windowSeconds: 60, max: 10 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 

@@ -2,6 +2,7 @@
 // POST { subscription: PushSubscriptionJSON } -> upsert
 // DELETE { endpoint } -> cancella
 import { withCors, validateAuth, unauthorizedResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 
 Deno.serve(withCors(async (req) => {
   try {
@@ -9,6 +10,10 @@ Deno.serve(withCors(async (req) => {
     try { auth = await validateAuth(req); }
     catch { return unauthorizedResponse("Non autorizzato"); }
     const { userId, supabase } = auth;
+
+    const rl = await checkRateLimit({ bucket: "push-subscribe", identity: userId, windowSeconds: 60, max: 10 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
+
     const body = await req.json().catch(() => ({}));
 
     if (req.method === "DELETE") {

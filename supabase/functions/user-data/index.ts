@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse, normalizeEmail, emailLikePattern } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
 serve(withCors(async (req) => {
@@ -10,6 +11,9 @@ serve(withCors(async (req) => {
     const auth = await validateAuth(req, body);
     const { userId, supabase } = auth;
     const email = normalizeEmail(auth.userEmail);
+
+    const rl = await checkRateLimit({ bucket: "user-data", identity: userId, windowSeconds: 60, max: 90 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     if (action === "get") {
       if (!key) return errorResponse("Missing key", 400);

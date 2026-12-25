@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { fetchCognitiveProfile, buildCognitivePromptAddon } from "../_shared/cognitive.ts";
 import { normalizeLanguage, languageDirective } from "../_shared/language.ts";
@@ -103,6 +104,9 @@ serve(withCors(async (req) => {
 
     const auth = await validateAuth(req, body);
     const { userId, supabase, userEmail } = auth;
+
+    const rl = await checkRateLimit({ bucket: "generate-lessons", identity: userId, windowSeconds: 60, max: 5 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     // Fetch user profile for personalization
     const { data: userProfile } = await supabase

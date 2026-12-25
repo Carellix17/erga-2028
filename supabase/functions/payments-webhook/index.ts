@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyWebhook, EventName, type PaddleEnv } from '../_shared/paddle.ts';
+import { checkRateLimit, rateLimitResponse, hashIp } from '../_shared/rateLimit.ts';
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -10,6 +11,12 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405 });
   }
+
+  // Difesa in profondità: la firma Paddle protegge dall'autenticità
+  // dell'evento, questo limite protegge dal volume (es. un'infrastruttura
+  // compromessa a monte che inonda l'endpoint di richieste).
+  const rl = await checkRateLimit({ bucket: 'payments-webhook', identity: await hashIp(req), windowSeconds: 60, max: 120 });
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
   const url = new URL(req.url);
   const env = (url.searchParams.get('env') || 'sandbox') as PaddleEnv;

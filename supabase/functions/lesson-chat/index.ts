@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { fetchCognitiveProfile, buildCognitivePromptAddon } from "../_shared/cognitive.ts";
 import { normalizeLanguage, languageDirective, languageName } from "../_shared/language.ts";
@@ -28,6 +29,9 @@ serve(withCors(async (req) => {
     const language = normalizeLanguage(body.language);
     const auth = await validateAuth(req, body);
     const { userId, supabase } = auth;
+
+    const rl = await checkRateLimit({ bucket: "lesson-chat", identity: userId, windowSeconds: 60, max: 20 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     if (!messages || !lessonContent) {
       return errorResponse("Missing messages or lessonContent", 400);

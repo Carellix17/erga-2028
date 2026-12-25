@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- P20-targhetta: quarantena documentata. Gli any sono eredita' dello scaffale Deno (prova del nove: 14 errori prima / 14 dopo sulle due funzioni toccate, zero aggiunti da questo pacco). I file gia' usano deno-lint-ignore mirati per il loro linter di casa; questo segnalibro vale per il cancello eslint node. */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { normalizeLanguage, languageDirective, languageName } from "../_shared/language.ts";
 import { originalUrlFromThumb, shortImageLabel } from "../_shared/wikimediaThumb.ts";
@@ -230,6 +231,9 @@ serve(withCors(async (req) => {
 
     const auth = await validateAuth(req, body);
     const { userId, supabase } = auth;
+
+    const rl = await checkRateLimit({ bucket: "web-search", identity: userId, windowSeconds: 60, max: 15 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     // ── P13 ACTION "search": elenco voci candidate per il picker (niente creazione) ──
     if (action === "search") {

@@ -6,6 +6,7 @@
 // piano Pro). In caso di errore/timeout del servizio esterno non blocca
 // mai la registrazione (fail-open).
 import { withCors } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse, hashIp } from "../_shared/rateLimit.ts";
 
 const MAX_PASSWORD_LENGTH = 128;
 
@@ -35,6 +36,9 @@ Deno.serve(withCors(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   }
+
+  const rl = await checkRateLimit({ bucket: "check-password-breach", identity: await hashIp(req), windowSeconds: 60, max: 10 });
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
   const password = body?.password;
   if (typeof password !== "string" || password.length === 0 || password.length > MAX_PASSWORD_LENGTH) {

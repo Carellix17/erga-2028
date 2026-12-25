@@ -1,4 +1,5 @@
 import { withCors, validateAuth, unauthorizedResponse } from '../_shared/auth.ts';
+import { checkRateLimit, rateLimitResponse } from '../_shared/rateLimit.ts';
 
 // Allowlist of supported Azure neural voices (it-IT + a few EN fallbacks).
 const ALLOWED_VOICES = new Set<string>([
@@ -24,11 +25,15 @@ const escapeXml = (s: string) =>
 Deno.serve(withCors(async (req) => {
   try {
     // Require authenticated user — prevents anonymous abuse of Azure credits.
+    let ttsUserId: string;
     try {
-      await validateAuth(req);
+      ttsUserId = (await validateAuth(req)).userId;
     } catch {
       return unauthorizedResponse('Sessione scaduta. Effettua di nuovo l\'accesso.');
     }
+
+    const rl = await checkRateLimit({ bucket: 'text-to-speech', identity: ttsUserId, windowSeconds: 60, max: 30 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     const { text, voice } = await req.json();
     if (!text || typeof text !== 'string') {

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import {
   buildStudyEventInsert,
   buildStudyEventUpdate,
@@ -24,6 +25,9 @@ serve(withCors(async (req) => {
     const { userId, supabase } = auth;
 
     console.log(`Save event for user ${logRef(userId)} (authenticated: ${auth.isAuthenticated})`);
+
+    const rl = await checkRateLimit({ bucket: "save-event", identity: userId, windowSeconds: 60, max: 90 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     if (action === "applyChanges") {
       if (!isPlanChangeReason(body.reason)) return errorResponse("reason_invalid", 400);

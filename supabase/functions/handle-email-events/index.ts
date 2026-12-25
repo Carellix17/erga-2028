@@ -1,5 +1,6 @@
 import { Webhook } from 'https://esm.sh/standardwebhooks@1.0.0'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { checkRateLimit, rateLimitResponse, hashIp } from '../_shared/rateLimit.ts'
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -59,6 +60,9 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('not allowed', { status: 405 })
   }
+
+  const rl = await checkRateLimit({ bucket: 'handle-email-events', identity: await hashIp(req), windowSeconds: 60, max: 120 })
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds)
 
   const secretRaw = Deno.env.get('RESEND_WEBHOOK_SECRET')
   if (!secretRaw) {

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, validateAuth, errorResponse, successResponse, normalizeEmail, emailLikePattern } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
 function omitAge(row: Record<string, unknown>) {
@@ -17,6 +18,9 @@ serve(withCors(async (req) => {
     const auth = await validateAuth(req, body);
     const { userId, supabase } = auth;
     const email = normalizeEmail(auth.userEmail);
+
+    const rl = await checkRateLimit({ bucket: "user-profile", identity: userId, windowSeconds: 60, max: 40 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     if (action === "get") {
       // 1) Lettura primaria per UUID (auth.uid()).

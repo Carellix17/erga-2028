@@ -1,4 +1,5 @@
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { getPaddleClient, type PaddleEnv } from "../_shared/paddle.ts";
 
 Deno.serve(withCors(async (req) => {
@@ -9,6 +10,9 @@ Deno.serve(withCors(async (req) => {
     return errorResponse("Sessione scaduta", 401);
   }
   try {
+    const rl = await checkRateLimit({ bucket: "customer-portal", identity: auth.userId, windowSeconds: 60, max: 10 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
+
     const body = await req.json().catch(() => ({}));
     const env: PaddleEnv = body?.environment === "live" ? "live" : "sandbox";
     const { data: sub } = await auth.supabase

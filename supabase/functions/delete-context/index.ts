@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
 serve(withCors(async (req) => {
@@ -20,6 +21,9 @@ serve(withCors(async (req) => {
     const legacyUserId = userEmail && userEmail !== userId ? userEmail : null;
 
     console.log(`Delete context for user ${logRef(userId)} (authenticated: ${auth.isAuthenticated})`);
+
+    const rl = await checkRateLimit({ bucket: "delete-context", identity: userId, windowSeconds: 60, max: 30 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     // List all contexts for user
     if (action === "list") {

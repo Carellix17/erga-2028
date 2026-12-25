@@ -2,12 +2,16 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 
 serve(withCors(async (req) => {
   try {
     const body = await req.json();
     const auth = await validateAuth(req, body);
     const { userId, supabase } = auth;
+
+    const rl = await checkRateLimit({ bucket: "generate-plan", identity: userId, windowSeconds: 60, max: 10 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     console.log(`Generating study plan for user ${logRef(userId)} (authenticated: ${auth.isAuthenticated})`);
 
