@@ -9,6 +9,7 @@ import { MagicLinkEmail } from '../_shared/email-templates/magic-link.tsx'
 import { RecoveryEmail } from '../_shared/email-templates/recovery.tsx'
 import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
+import { checkRateLimit, rateLimitResponse, hashIp } from '../_shared/rateLimit.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -258,6 +259,11 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('not allowed', { status: 405 })
   }
+
+  // Difesa in profondità: la firma del hook (sotto) protegge dall'autenticità
+  // della chiamata, questo limite protegge dal volume.
+  const rl = await checkRateLimit({ bucket: 'auth-email-hook', identity: await hashIp(req), windowSeconds: 60, max: 120 })
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds)
 
   const hookSecretRaw = Deno.env.get('SEND_EMAIL_HOOK_SECRET')
   if (!hookSecretRaw) {

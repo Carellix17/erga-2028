@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
+import { checkRateLimit } from '../_shared/rateLimit.ts'
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return '***'
@@ -60,6 +61,14 @@ Deno.serve(async (req) => {
   const user = userData?.user
   if (userError || !user?.email) {
     return jsonResponse({ error: 'Unauthorized' }, 401)
+  }
+
+  const rl = await checkRateLimit({ bucket: 'send-welcome-email', identity: user.id, windowSeconds: 60, max: 5 })
+  if (!rl.allowed) {
+    return new Response(JSON.stringify({ error: 'Troppe richieste, riprova tra poco.' }), {
+      status: 429,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': String(Math.max(1, Math.ceil(rl.retryAfterSeconds))) },
+    })
   }
 
   const recipient = user.email

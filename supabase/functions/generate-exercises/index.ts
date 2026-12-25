@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { fetchCognitiveProfile, buildCognitivePromptAddon } from "../_shared/cognitive.ts";
 import { normalizeLanguage, languageDirective } from "../_shared/language.ts";
@@ -111,6 +112,9 @@ serve(withCors(async (req) => {
     const requestedCount = Math.min(20, Math.max(1, Math.round(Number(count) || 10)));
     const auth = await validateAuth(req, body);
     const { userId, userEmail, supabase } = auth;
+
+    const rl = await checkRateLimit({ bucket: "generate-exercises", identity: userId, windowSeconds: 60, max: 10 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     if (!contextId) return errorResponse("Missing contextId", 400);
 

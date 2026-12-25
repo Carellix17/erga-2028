@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { callVisionText } from "../_shared/vision.ts";
 
@@ -394,6 +395,9 @@ serve(withCors(async (req) => {
 
     const auth = await validateAuth(req, body);
     const { userId } = auth;
+
+    const rl = await checkRateLimit({ bucket: "extract-lesson-figures", identity: userId, windowSeconds: 60, max: 10 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

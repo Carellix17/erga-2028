@@ -1,6 +1,7 @@
 // Invia una push di test all'utente loggato — utile per verificare
 // che VAPID, service worker e subscription siano configurati correttamente.
 import { withCors, validateAuth, unauthorizedResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { sendPushToUser } from "../_shared/push.ts";
 
 Deno.serve(withCors(async (req) => {
@@ -9,6 +10,9 @@ Deno.serve(withCors(async (req) => {
     try { auth = await validateAuth(req); }
     catch { return unauthorizedResponse("Non autorizzato"); }
     const { userId, supabase } = auth;
+
+    const rl = await checkRateLimit({ bucket: "push-test", identity: userId, windowSeconds: 60, max: 5 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     const { data: subs } = await supabase
       .from("push_subscriptions")

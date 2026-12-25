@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { toLessonMeta } from "./lessonMeta.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
@@ -13,6 +14,9 @@ serve(withCors(async (req) => {
     const { userId, supabase } = auth;
 
     console.log(`Get lessons for user ${logRef(userId)} (authenticated: ${auth.isAuthenticated})`);
+
+    const rl = await checkRateLimit({ bucket: "get-lessons", identity: userId, windowSeconds: 60, max: 90 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     if (action === "get") {
       // Get all lessons, optionally filtered by context.

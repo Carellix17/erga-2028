@@ -2,6 +2,7 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import { checkRateLimit, hashIp } from '../_shared/rateLimit.ts'
 
 // Renders all registered templates with their previewData.
 // Gated by EMAIL_PREVIEW_KEY — admin-only tooling, not called by the app itself.
@@ -29,6 +30,14 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+
+  const rl = await checkRateLimit({ bucket: 'preview-transactional-email', identity: await hashIp(req), windowSeconds: 60, max: 20 })
+  if (!rl.allowed) {
+    return new Response(JSON.stringify({ error: 'Troppe richieste, riprova tra poco.' }), {
+      status: 429,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': String(Math.max(1, Math.ceil(rl.retryAfterSeconds))) },
     })
   }
 

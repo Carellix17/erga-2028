@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse, normalizeEmail, emailLikePattern } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
 const PROFILE_FIELDS = "nome, istituto, log_score, mem_score, foc_score, voc_score, ans_score, app_score";
@@ -17,6 +18,9 @@ serve(withCors(async (req) => {
     }
     const { userId, supabase } = auth;
     const email = normalizeEmail(auth.userEmail);
+
+    const rl = await checkRateLimit({ bucket: "cognitive-profile", identity: userId, windowSeconds: 60, max: 20 });
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
     if (action === "get") {
       // 1) Lettura primaria: per ID utente Supabase (auth.uid()).

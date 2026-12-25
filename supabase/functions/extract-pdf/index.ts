@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { callVisionText } from "../_shared/vision.ts";
 import { logAiUsage } from "../_shared/aiUsage.ts";
@@ -62,6 +63,9 @@ serve(withCors(async (req) => {
       userId = auth.userId;
       supabase = auth.supabase;
       console.log(`Extract PDF for user ${logRef(userId)}`);
+
+      const rl = await checkRateLimit({ bucket: "extract-pdf", identity: userId, windowSeconds: 60, max: 10 });
+      if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
     }
 
     // Action: process-images (extract text from photos using AI vision)
