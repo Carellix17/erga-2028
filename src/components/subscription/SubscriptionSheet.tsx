@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { openCustomerPortal } from "@/lib/paddle";
+import { PAYMENTS_ENABLED } from "@/lib/paymentsAvailability";
 import type { PlanTier } from "./SubscriptionBadge";
 
 interface SubscriptionSheetProps {
@@ -147,6 +148,9 @@ export function SubscriptionSheet({ open, onOpenChange, currentTier }: Subscript
 function UpgradeSection({ currentTier }: { currentTier: PlanTier }) {
   const { openCheckout, loading } = usePaddleCheckout();
   const [portalLoading, setPortalLoading] = useState(false);
+
+  // Pagamenti non disponibili: nessun pulsante per passare a Pro o gestire l'abbonamento.
+  if (!PAYMENTS_ENABLED) return null;
 
   if (currentTier === "beta") return null;
 
