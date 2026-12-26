@@ -5,12 +5,14 @@ import { useHaptics } from "@/hooks/useHaptics";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { openCustomerPortal } from "@/lib/paddle";
+import { PAYMENTS_ENABLED } from "@/lib/paymentsAvailability";
 import { toast } from "sonner";
 
 /**
  * SettingsPlanCard — carta informativa del piano nelle Impostazioni.
  *
- * Card avorio, come Home. Le azioni e il flusso di pagamento restano invariati.
+ * Card avorio, come Home. Le azioni di pagamento (passa a Pro, gestisci
+ * abbonamento) compaiono solo se `PAYMENTS_ENABLED` è attivo.
  */
 export function SettingsPlanCard() {
   const { t } = useTranslation();
@@ -42,7 +44,7 @@ export function SettingsPlanCard() {
             {t(noteKey)}
           </p>
 
-          {isFree && (
+          {PAYMENTS_ENABLED && isFree && (
             <button
               type="button"
               onClick={() => {
@@ -59,7 +61,7 @@ export function SettingsPlanCard() {
             </button>
           )}
 
-          {tier === "pro" && (
+          {PAYMENTS_ENABLED && tier === "pro" && (
             <button
               type="button"
               disabled={portalLoading}

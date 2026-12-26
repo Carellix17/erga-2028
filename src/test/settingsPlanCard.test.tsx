@@ -22,6 +22,13 @@ vi.mock("@/hooks/usePaddleCheckout", () => ({
   usePaddleCheckout: () => ({ openCheckout, loading: false }),
 }));
 vi.mock("@/lib/paddle", () => ({ openCustomerPortal: vi.fn() }));
+// L'interruttore dei pagamenti varia per test (la fabbrica legge la variabile al momento dell'uso).
+let mockPaymentsEnabled = true;
+vi.mock("@/lib/paymentsAvailability", () => ({
+  get PAYMENTS_ENABLED() {
+    return mockPaymentsEnabled;
+  },
+}));
 vi.mock("@/hooks/useHaptics", () => ({
   useHaptics: () => ({ triggerLight: vi.fn() }),
 }));
@@ -35,6 +42,7 @@ vi.mock("@/hooks/useHaptics", () => ({
 describe("SettingsPlanCard", () => {
   beforeEach(() => {
     mockTier = "free";
+    mockPaymentsEnabled = true;
   });
 
   it("utente free: nome del piano in serif, nota e azione Passa a Pro", () => {
@@ -84,6 +92,33 @@ describe("SettingsPlanCard", () => {
     expect(screen.getByRole("heading", { name: "Beta" })).toBeInTheDocument();
     expect(screen.getByText(/grazie per il beta test/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /passa a pro/i })).not.toBeInTheDocument();
+  });
+
+  it("pagamenti non disponibili: nessun pulsante per passare a Pro o gestire l'abbonamento", () => {
+    mockPaymentsEnabled = false;
+    for (const tier of ["free", "pro", "beta"] as PlanTier[]) {
+      mockTier = tier;
+      const { unmount } = render(
+        <MemoryRouter>
+          <SettingsPlanCard />
+        </MemoryRouter>,
+      );
+      // La carta resta informativa: nome del piano e nota ci sono ancora.
+      expect(screen.getByText("Il tuo piano")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /passa a pro/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /gestisci abbonamento/i })).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("pagamenti attivi: l'utente pro vede Gestisci abbonamento", () => {
+    mockTier = "pro";
+    render(
+      <MemoryRouter>
+        <SettingsPlanCard />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("button", { name: /gestisci abbonamento/i })).toBeInTheDocument();
   });
 
   it("usa la superficie standard v4 e non applica satinato fuori dalle copertine", () => {
