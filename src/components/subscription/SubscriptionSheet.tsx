@@ -95,7 +95,7 @@ export function SubscriptionSheet({ open, onOpenChange, currentTier }: Subscript
                 </div>
               </div>
               <p className="text-muted-foreground body-small leading-relaxed">
-                {currentTier === "free" ? "Sei sul piano Free: fino a 10 corsi a settimana e 5 lezioni per corso." : currentTier === "pro" ? "Sei Pro: corsi e lezioni illimitati." : "Hai accesso a tutte le funzionalità di Erga come beta tester. Grazie per il tuo supporto."}
+                {currentTier === "free" ? "Sei sul piano Free: fino a 10 corsi a settimana." : currentTier === "pro" ? "Sei Pro: corsi illimitati." : "Hai accesso a tutte le funzionalità di Erga come beta tester. Grazie per il tuo supporto."}
               </p>
             </div>
           </div>
@@ -185,7 +185,7 @@ function UpgradeSection({ currentTier }: { currentTier: PlanTier }) {
         </div>
         <div>
           <h3 className="font-display font-semibold text-sm">Piano Pro · 4,99 € al mese</h3>
-          <p className="text-muted-foreground body-small">Corsi e lezioni illimitati. Con Free: 10 corsi a settimana e 5 lezioni per corso.</p>
+          <p className="text-muted-foreground body-small">Corsi illimitati. Con Free: 10 corsi a settimana.</p>
         </div>
       </div>
       <Button

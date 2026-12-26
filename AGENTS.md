@@ -134,7 +134,7 @@ Per una modifica frontend, quando possibile:
 
 ## Lesson access errors
 
-- Preserve HTTP status in `EdgeFetchError`; lesson reads and prefetches must not retry client access errors or throw them into the page boundary, so server-enforced plan limits stay recoverable in the reader.
+- Preserve HTTP status in `EdgeFetchError`; lesson reads and prefetches must not retry client access errors (4xx) or throw them into the page boundary, so the reader can show its error state and "Riprova". There is no plan limit on reading lessons: every user can open every lesson of their own courses.
 - Persist only successful lesson-domain queries using `shouldPersistLessonQuery`; pending promises and failed access checks must never be dehydrated into the saved query cache.
 
 ## 6. Idee rimandate (discusse, non ancora implementate)

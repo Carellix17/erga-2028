@@ -66,7 +66,6 @@ export async function fetchLessonFull(_userId: string, _id: string, index: numbe
   return lessons[index] ?? null;
 }
 
-export const isFreeLessonLimit = () => false;
 export const retryLessonQuery = () => false;
 
 export const lessonsKeys = {
