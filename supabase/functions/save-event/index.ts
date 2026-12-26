@@ -26,7 +26,8 @@ async function referencesAreOwned(
     if (!contextIds.every((id) => typeof id === "string" && owned.has(id.trim().toLowerCase()))) return false;
   }
   if (evaluationIds.length > 0) {
-    const owned = await ownedIds(supabase, "evaluations", evaluationIds, owners);
+    // evaluations.user_id è uuid: niente email dei dati storici (la query fallirebbe con 22P02).
+    const owned = await ownedIds(supabase, "evaluations", evaluationIds, owners, { uuidOwners: true });
     if (!evaluationIds.every((id) => typeof id === "string" && owned.has(id.trim().toLowerCase()))) return false;
   }
   return true;
