@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { isOwnStoragePath } from "../_shared/ownership.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { callVisionText } from "../_shared/vision.ts";
 import { logAiUsage } from "../_shared/aiUsage.ts";
@@ -179,7 +180,8 @@ serve(withCors(async (req) => {
             processing_status: "completed",
             error_message: null
           })
-          .eq("id", contextId);
+          .eq("id", contextId)
+          .eq("user_id", userId);
 
         if (updateError) throw new Error("DATABASE_ERROR");
 
@@ -285,7 +287,8 @@ serve(withCors(async (req) => {
             processing_status: "completed",
             error_message: null
           })
-          .eq("id", contextId);
+          .eq("id", contextId)
+          .eq("user_id", userId);
 
         if (updateError) {
           console.error("Database update error:", updateError);
@@ -403,7 +406,7 @@ serve(withCors(async (req) => {
     // The background processor runs with service-role and would otherwise
     // happily download any other user's PDF if they could supply the path.
     const paths = String(filePath).split(",").map((p) => p.trim()).filter(Boolean);
-    if (paths.length === 0 || !paths.every((p) => p.startsWith(`${userId}/`))) {
+    if (paths.length === 0 || !paths.every((p) => isOwnStoragePath(p, userId))) {
       return errorResponse("File non autorizzato", 403);
     }
 

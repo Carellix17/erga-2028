@@ -3,6 +3,7 @@ import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 import * as material from "../../supabase/functions/_shared/studyMaterial";
 import { logRef, logErrorDiag } from "../../supabase/functions/_shared/logRef";
+import * as ownership from "../../supabase/functions/_shared/ownership";
 
 // Execute the real Deno handler with local dependencies, without network or a live DB.
 function imageHandler(visionResult: string | Error, imageCount = 1) {
@@ -30,7 +31,11 @@ function imageHandler(visionResult: string | Error, imageCount = 1) {
     callVisionText,
     logRef,
     logErrorDiag,
+    // Rate limiting: sempre consentito, qui si prova la logica di estrazione.
+    checkRateLimit: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+    rateLimitResponse: () => Response.json({ error: "rate limited" }, { status: 429 }),
     ...material,
+    ...ownership,
   };
   new Function(...Object.keys(dependencies), js)(...Object.values(dependencies));
   return {

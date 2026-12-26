@@ -1,13 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
-import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
+import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-
-function sb(ctx: ToolContext) {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
+import { currentUserId, notAuthenticated, sb } from "./_client";
 
 export default defineTool({
   name: "list_study_contexts",
@@ -18,10 +11,14 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ limit }, ctx) => {
-    if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    const { data, error } = await sb(ctx)
+    if (!ctx.isAuthenticated()) return notAuthenticated;
+    const client = sb(ctx);
+    const userId = await currentUserId(client, ctx);
+    if (!userId) return notAuthenticated;
+    const { data, error } = await client
       .from("study_contexts")
       .select("id, file_name, processing_status, generation_status, created_at")
+      .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(limit);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };

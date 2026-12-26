@@ -6,15 +6,25 @@
 import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
 
 // src/lib/mcp/tools/list-study-contexts.ts
-import { createClient } from "npm:@supabase/supabase-js@^2.91.1";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z } from "npm:zod@^4.4.3";
+
+// src/lib/mcp/tools/_client.ts
+import { createClient } from "npm:@supabase/supabase-js@^2.91.1";
 function sb(ctx) {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
 }
+async function currentUserId(client, ctx) {
+  const { data, error } = await client.auth.getUser(ctx.getToken());
+  if (error || !data?.user?.id) return null;
+  return data.user.id;
+}
+var notAuthenticated = { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+
+// src/lib/mcp/tools/list-study-contexts.ts
 var list_study_contexts_default = defineTool({
   name: "list_study_contexts",
   title: "List study contexts",
@@ -24,8 +34,11 @@ var list_study_contexts_default = defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ limit }, ctx) => {
-    if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    const { data, error } = await sb(ctx).from("study_contexts").select("id, file_name, processing_status, generation_status, created_at").order("created_at", { ascending: false }).limit(limit);
+    if (!ctx.isAuthenticated()) return notAuthenticated;
+    const client = sb(ctx);
+    const userId = await currentUserId(client, ctx);
+    if (!userId) return notAuthenticated;
+    const { data, error } = await client.from("study_contexts").select("id, file_name, processing_status, generation_status, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(limit);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? []) }],
@@ -35,15 +48,8 @@ var list_study_contexts_default = defineTool({
 });
 
 // src/lib/mcp/tools/get-study-context.ts
-import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.91.1";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z2 } from "npm:zod@^4.4.3";
-function sb2(ctx) {
-  return createClient2(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
 var get_study_context_default = defineTool2({
   name: "get_study_context",
   title: "Get study context",
@@ -54,8 +60,11 @@ var get_study_context_default = defineTool2({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ id, maxChars }, ctx) => {
-    if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    const { data, error } = await sb2(ctx).from("study_contexts").select("id, file_name, content, processing_status").eq("id", id).maybeSingle();
+    if (!ctx.isAuthenticated()) return notAuthenticated;
+    const client = sb(ctx);
+    const userId = await currentUserId(client, ctx);
+    if (!userId) return notAuthenticated;
+    const { data, error } = await client.from("study_contexts").select("id, file_name, content, processing_status").eq("id", id).eq("user_id", userId).maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Not found" }], isError: true };
     const content = (data.content ?? "").slice(0, maxChars);
@@ -67,15 +76,8 @@ var get_study_context_default = defineTool2({
 });
 
 // src/lib/mcp/tools/list-lessons.ts
-import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.91.1";
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z3 } from "npm:zod@^4.4.3";
-function sb3(ctx) {
-  return createClient3(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
 var list_lessons_default = defineTool3({
   name: "list_lessons",
   title: "List mini-lessons",
@@ -85,8 +87,11 @@ var list_lessons_default = defineTool3({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ contextId }, ctx) => {
-    if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    const { data, error } = await sb3(ctx).from("mini_lessons").select("id, title, concept, lesson_order, page_start, page_end").eq("context_id", contextId).order("lesson_order", { ascending: true });
+    if (!ctx.isAuthenticated()) return notAuthenticated;
+    const client = sb(ctx);
+    const userId = await currentUserId(client, ctx);
+    if (!userId) return notAuthenticated;
+    const { data, error } = await client.from("mini_lessons").select("id, title, concept, lesson_order, page_start, page_end").eq("context_id", contextId).eq("user_id", userId).order("lesson_order", { ascending: true });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
       content: [{ type: "text", text: JSON.stringify(data ?? []) }],
@@ -96,15 +101,8 @@ var list_lessons_default = defineTool3({
 });
 
 // src/lib/mcp/tools/get-lesson.ts
-import { createClient as createClient4 } from "npm:@supabase/supabase-js@^2.91.1";
 import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z4 } from "npm:zod@^4.4.3";
-function sb4(ctx) {
-  return createClient4(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
 var get_lesson_default = defineTool4({
   name: "get_lesson",
   title: "Get mini-lesson",
@@ -114,8 +112,11 @@ var get_lesson_default = defineTool4({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ id }, ctx) => {
-    if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    const { data, error } = await sb4(ctx).from("mini_lessons").select("id, title, concept, explanation, example, lesson_order, page_start, page_end, context_id").eq("id", id).maybeSingle();
+    if (!ctx.isAuthenticated()) return notAuthenticated;
+    const client = sb(ctx);
+    const userId = await currentUserId(client, ctx);
+    if (!userId) return notAuthenticated;
+    const { data, error } = await client.from("mini_lessons").select("id, title, concept, explanation, example, lesson_order, page_start, page_end, context_id").eq("id", id).eq("user_id", userId).maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Not found" }], isError: true };
     return {
