@@ -253,6 +253,26 @@ describe("save-event", () => {
     expect(rowsOf(s, "study_events", s.bob).some((e) => e.title === "Mio")).toBe(true);
   });
 
+  it("il Piano salva sessioni legate a una valutazione propria (add e applyChanges), anche con un'email nel token", async () => {
+    // Regressione: evaluations.user_id è uuid; interrogarla con [uuid, email] fa fallire la query
+    // e faceva rifiutare con 403 ogni salvataggio con evaluation_id.
+    const add = await s.call("save-event", {
+      as: s.alice,
+      body: { action: "add", events: [{ subject: "Fisica", title: "Sessione", date: "2027-02-02", type: "study", evaluationId: A.evaluationId }] },
+    });
+    expect(add.status, add.text).toBe(200);
+    const applied = await s.call("save-event", {
+      as: s.alice,
+      body: {
+        action: "applyChanges",
+        reason: "generate",
+        changes: [{ op: "insert", after: { subject: "Fisica", title: "Slot generato", event_date: "2027-03-03", evaluation_id: A.evaluationId, context_id: A.contextId } }],
+      },
+    });
+    expect(applied.status, applied.text).toBe(200);
+    expect(rowsOf(s, "study_events", s.alice).filter((e) => e.evaluation_id === A.evaluationId)).toHaveLength(2);
+  });
+
   it("un utente legittimo continua a creare, modificare e cancellare eventi propri", async () => {
     const add = await s.call("save-event", {
       as: s.alice,

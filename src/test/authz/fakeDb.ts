@@ -38,6 +38,18 @@ const UNIQUE_KEYS: Record<string, string[]> = {
   push_subscriptions: ["endpoint"],
 };
 
+/**
+ * Colonne uuid del database reale. Postgres rifiuta con 22P02 un confronto tra
+ * una colonna uuid e un valore che non è un uuid (es. un'email): l'emulazione
+ * è essenziale, perché un fake "tollerante" nasconde proprio questa classe di bug.
+ * `evaluations.user_id` è uuid, mentre quasi tutte le altre tabelle usano text.
+ */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_COLUMN_NAMES = new Set(["id", "context_id", "evaluation_id", "lesson_id"]);
+function isUuidColumn(table: string, col: string): boolean {
+  return UUID_COLUMN_NAMES.has(col) || (table === "evaluations" && col === "user_id");
+}
+
 type Filter = (row: Row) => boolean;
 type RpcHandler = (args: Record<string, unknown>, db: FakeDb) => unknown;
 
@@ -52,6 +64,7 @@ class Query implements PromiseLike<Result> {
   private orderBy: { col: string; asc: boolean }[] = [];
   private max: number | null = null;
   private mode: "none" | "single" | "maybe" = "none";
+  private typeError: { message: string; code: string } | null = null;
 
   constructor(private db: FakeDb, private table: string) {}
 
@@ -80,15 +93,23 @@ class Query implements PromiseLike<Result> {
     this.op = "delete";
     return this;
   }
+  private checkType(col: string, val: unknown) {
+    if (isUuidColumn(this.table, col) && typeof val === "string" && !UUID_RE.test(val)) {
+      this.typeError ??= { message: `invalid input syntax for type uuid: "${val}"`, code: "22P02" };
+    }
+  }
   eq(col: string, val: unknown) {
+    this.checkType(col, val);
     this.filters.push((r) => r[col] === val);
     return this;
   }
   neq(col: string, val: unknown) {
+    this.checkType(col, val);
     this.filters.push((r) => r[col] !== val);
     return this;
   }
   in(col: string, vals: unknown[]) {
+    if (Array.isArray(vals)) for (const v of vals) this.checkType(col, v);
     this.filters.push((r) => Array.isArray(vals) && vals.includes(r[col]));
     return this;
   }
@@ -154,6 +175,7 @@ class Query implements PromiseLike<Result> {
   }
 
   private run(): Result {
+    if (this.typeError) return { data: null, error: this.typeError };
     const rows = this.db.table(this.table);
     const match = (r: Row) => this.filters.every((f) => f(r));
 

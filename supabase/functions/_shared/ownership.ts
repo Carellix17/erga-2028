@@ -30,6 +30,17 @@ export function ownerIds(userId: string, userEmail?: string | null): string[] {
 }
 
 /**
+ * Alcune tabelle (es. `evaluations`) hanno `user_id` di tipo **uuid**, non text.
+ * Interrogarle con l'email dei dati storici fa fallire l'intera query in
+ * Postgres (22P02), e l'helper la leggerebbe come "non è tuo": per quelle
+ * tabelle si passa `{ uuidOwners: true }`, che scarta gli identificatori non-uuid.
+ * (Su una colonna uuid non possono comunque esistere righe intestate a un'email.)
+ */
+export interface OwnerColumnOptions {
+  uuidOwners?: boolean;
+}
+
+/**
  * Restituisce l'insieme degli id (tra quelli richiesti) che appartengono
  * davvero all'utente. Gli id non UUID e gli id altrui vengono semplicemente
  * esclusi: chi chiama decide se rifiutare la richiesta.
@@ -39,14 +50,16 @@ export async function ownedIds(
   table: string,
   ids: unknown[],
   owners: string[],
+  options: OwnerColumnOptions = {},
 ): Promise<Set<string>> {
   const wanted = [...new Set(ids.filter(isUuid).map((id) => id.trim().toLowerCase()))];
-  if (wanted.length === 0) return new Set();
+  const ownerList = options.uuidOwners ? owners.filter(isUuid) : owners;
+  if (wanted.length === 0 || ownerList.length === 0) return new Set();
   const { data, error } = await supabase
     .from(table)
     .select("id")
     .in("id", wanted)
-    .in("user_id", owners);
+    .in("user_id", ownerList);
   if (error || !Array.isArray(data)) return new Set();
   return new Set(data.map((row: { id: string }) => String(row.id).toLowerCase()));
 }
@@ -57,9 +70,10 @@ export async function ownsRecord(
   table: string,
   id: unknown,
   owners: string[],
+  options: OwnerColumnOptions = {},
 ): Promise<boolean> {
   if (!isUuid(id)) return false;
-  const owned = await ownedIds(supabase, table, [id], owners);
+  const owned = await ownedIds(supabase, table, [id], owners, options);
   return owned.has(id.trim().toLowerCase());
 }
 
