@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import * as material from "../../supabase/functions/_shared/studyMaterial";
 import { extractJsonRobust } from "../../supabase/functions/_shared/lessonPayload";
 import { logRef, logErrorDiag } from "../../supabase/functions/_shared/logRef";
+import * as ownership from "../../supabase/functions/_shared/ownership";
 
 function generationHandler(aiResponse: string | Error, overrides: Record<string, unknown> = {}) {
   const updates: Record<string, unknown>[] = [];
@@ -11,7 +12,7 @@ function generationHandler(aiResponse: string | Error, overrides: Record<string,
   const context = { id: "ctx", user_id: "user", processing_status: "completed", generation_status: "idle", content: "Foto personale senza argomenti di studio.", file_name: "Foto", ...overrides };
   const supabase = { from: (table: string) => {
     const query = {
-      select: () => query, eq: () => query,
+      select: () => query, eq: () => query, in: () => query,
       single: async () => ({ data: table === "study_contexts" ? context : null }),
       maybeSingle: async () => ({ data: table === "study_contexts" ? context : null }),
       update: (value: Record<string, unknown>) => { if (table === "study_contexts") updates.push(value); return query; },
@@ -33,7 +34,10 @@ function generationHandler(aiResponse: string | Error, overrides: Record<string,
     normalizeLanguage: () => "it", languageDirective: () => "Italiano",
     detectSubject: async () => ({ family: "umanistiche", subject: "altro", confidence: 50, source: "test" }),
     maxPageNumber: () => 0, isLongDocument: () => false, buildPlanFamilyGuidance: () => "",
-    callAIText, extractJsonRobust, logRef, logErrorDiag, ...material,
+    // Rate limiting: sempre consentito, qui si prova la logica di generazione.
+    checkRateLimit: async () => ({ allowed: true, retryAfterSeconds: 0 }),
+    rateLimitResponse: () => Response.json({ error: "rate limited" }, { status: 429 }),
+    callAIText, extractJsonRobust, logRef, logErrorDiag, ...material, ...ownership,
     EdgeRuntime: { waitUntil: (job: Promise<unknown>) => jobs.push(job) },
   };
   new Function(...Object.keys(deps), js)(...Object.values(deps));

@@ -43,6 +43,24 @@ Deno.serve(withCors(async (req) => {
       });
     }
 
+    // Object-level authz: l'endpoint è globale (unique), quindi un upsert alla
+    // cieca lascerebbe un utente riassegnare a sé la sottoscrizione di un altro.
+    // Una riga già intestata a un altro utente cambia proprietario solo se chi
+    // la presenta possiede anche le chiavi della sottoscrizione (stesso
+    // dispositivo dopo un cambio account); con chiavi diverse si rifiuta.
+    const { data: existing, error: lookupError } = await supabase
+      .from("push_subscriptions")
+      .select("user_id, p256dh, auth")
+      .eq("endpoint", endpoint)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing && existing.user_id !== userId
+        && (existing.p256dh !== p256dh || existing.auth !== authKey)) {
+      return new Response(JSON.stringify({ error: "Sottoscrizione non autorizzata" }), {
+        status: 403, headers: { "Content-Type": "application/json" },
+      });
+    }
+
     const userAgent = req.headers.get("user-agent") || null;
     const { error } = await supabase
       .from("push_subscriptions")

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { ownedIds, ownerIds } from "../_shared/ownership.ts";
 import {
   buildStudyEventInsert,
   buildStudyEventUpdate,
@@ -8,6 +9,28 @@ import {
   validatePlanChanges,
 } from "./validate.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+
+// Object-level authz: context_id ed evaluation_id arrivano dal client e finiscono
+// in colonne senza vincolo di proprietà. Si accettano solo riferimenti a record
+// dell'utente della sessione (uuid, o email per i dati storici).
+async function referencesAreOwned(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  rows: Record<string, unknown>[],
+  owners: string[],
+): Promise<boolean> {
+  const contextIds = rows.map((r) => r.context_id).filter((v) => v !== undefined && v !== null);
+  const evaluationIds = rows.map((r) => r.evaluation_id).filter((v) => v !== undefined && v !== null);
+  if (contextIds.length > 0) {
+    const owned = await ownedIds(supabase, "study_contexts", contextIds, owners);
+    if (!contextIds.every((id) => typeof id === "string" && owned.has(id.trim().toLowerCase()))) return false;
+  }
+  if (evaluationIds.length > 0) {
+    const owned = await ownedIds(supabase, "evaluations", evaluationIds, owners);
+    if (!evaluationIds.every((id) => typeof id === "string" && owned.has(id.trim().toLowerCase()))) return false;
+  }
+  return true;
+}
 
 serve(withCors(async (req) => {
   try {
@@ -23,6 +46,7 @@ serve(withCors(async (req) => {
       return errorResponse("Unauthorized", 401);
     }
     const { userId, supabase } = auth;
+    const owners = ownerIds(userId, auth.userEmail);
 
     console.log(`Save event for user ${logRef(userId)} (authenticated: ${auth.isAuthenticated})`);
 
@@ -33,6 +57,13 @@ serve(withCors(async (req) => {
       if (!isPlanChangeReason(body.reason)) return errorResponse("reason_invalid", 400);
       const validation = validatePlanChanges(body.changes);
       if (!validation.ok) return errorResponse(validation.error, 400);
+
+      const afters = validation.changes
+        .map((c) => (c as { after?: Record<string, unknown> }).after)
+        .filter((a): a is Record<string, unknown> => !!a && typeof a === "object");
+      if (!(await referencesAreOwned(supabase, afters, owners))) {
+        return errorResponse("Riferimento non autorizzato", 403);
+      }
 
       const { data, error } = await supabase.rpc("apply_plan_changes", {
         p_user_id: userId,
@@ -58,6 +89,10 @@ serve(withCors(async (req) => {
         return buildStudyEventInsert(userId, event);
       });
 
+      if (!(await referencesAreOwned(supabase, eventsToInsert, owners))) {
+        return errorResponse("Riferimento non autorizzato", 403);
+      }
+
       const { error } = await supabase
         .from("study_events")
         .insert(eventsToInsert);
@@ -71,6 +106,10 @@ serve(withCors(async (req) => {
     }
 
     if (action === "delete" && events) {
+      if (!Array.isArray(events) || !events.every((id: unknown) => typeof id === "string")) {
+        return errorResponse("Elenco eventi non valido", 400);
+      }
+      if (events.length === 0) return successResponse({ success: true });
       // Delete events by id - ensure user owns the events.
       const { error } = await supabase
         .from("study_events")

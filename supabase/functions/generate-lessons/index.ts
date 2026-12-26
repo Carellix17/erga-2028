@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { ownerIds, ownsRecord } from "../_shared/ownership.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { fetchCognitiveProfile, buildCognitivePromptAddon } from "../_shared/cognitive.ts";
 import { normalizeLanguage, languageDirective } from "../_shared/language.ts";
@@ -584,6 +585,15 @@ ${studyContent}`;
 
       if (!lessons) throw new Error("Lezione non trovata");
 
+      // Object-level authz: una riga mini_lessons può essere creata dal client
+      // (l'RLS controlla solo user_id), quindi il suo context_id non è affidabile.
+      // Tutte le scritture successive su study_contexts passano da lì: si
+      // generano lezioni solo dentro percorsi dell'utente della sessione.
+      if (lessons.context_id
+          && !(await ownsRecord(supabase, "study_contexts", lessons.context_id, ownerIds(userId, userEmail)))) {
+        throw new Error("Contesto non trovato");
+      }
+
       // ♻️ P12 (7 ottobre 2026) — IDEMPOTENZA: se la lezione è già generata
       // (con contenuto vero), si restituisce com'è. Un retry di rete del
       // client non deve rifare il lavoro AI (doppio costo, doppio conteggio
@@ -864,6 +874,7 @@ ${studyContent}`;
           .from("study_contexts")
           .select("subject_family")
           .eq("id", contextId)
+          .in("user_id", ownerIds(userId, userEmail))
           .maybeSingle();
         finalTestFamily = ((ctxFam as { subject_family?: string } | null) ?? null)?.subject_family ?? null;
       }

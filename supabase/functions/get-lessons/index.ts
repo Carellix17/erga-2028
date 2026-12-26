@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { ownerIds, ownsRecord } from "../_shared/ownership.ts";
 import { toLessonMeta } from "./lessonMeta.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
@@ -11,7 +12,7 @@ serve(withCors(async (req) => {
 
     // Validate authentication and get userId
     const auth = await validateAuth(req, body);
-    const { userId, supabase } = auth;
+    const { userId, userEmail, supabase } = auth;
 
     console.log(`Get lessons for user ${logRef(userId)} (authenticated: ${auth.isAuthenticated})`);
 
@@ -130,6 +131,10 @@ serve(withCors(async (req) => {
     }
 
     if (action === "updateProgress" && lessonIndex !== undefined) {
+      // Object-level authz: il progresso si scrive solo su percorsi propri.
+      if (contextId && !(await ownsRecord(supabase, "study_contexts", contextId, ownerIds(userId, userEmail)))) {
+        return errorResponse("Percorso non trovato", 404);
+      }
       // Update progress per context (or global when no contextId)
       // We can't rely on onConflict with a partial/expression unique index,
       // so do a manual select-then-insert/update.
@@ -168,6 +173,10 @@ serve(withCors(async (req) => {
     // 🅐 FONDAMENTA — registra «lezione completata» con l'esito degli
     // esercizi. Idempotente: rifare la lezione sostituisce la vecchia voce.
     if (action === "markLessonComplete" && lessonIndex !== undefined) {
+      // Object-level authz: il progresso si scrive solo su percorsi propri.
+      if (contextId && !(await ownsRecord(supabase, "study_contexts", contextId, ownerIds(userId, userEmail)))) {
+        return errorResponse("Percorso non trovato", 404);
+      }
       const correct = typeof body.correct === "number" ? body.correct : null;
       const total = typeof body.total === "number" ? body.total : null;
 
@@ -220,6 +229,10 @@ serve(withCors(async (req) => {
 
     // 🅐 FONDAMENTA — salva l'esito dell'ultimo test finale del percorso.
     if (action === "saveFinalTest") {
+      // Object-level authz: il progresso si scrive solo su percorsi propri.
+      if (contextId && !(await ownsRecord(supabase, "study_contexts", contextId, ownerIds(userId, userEmail)))) {
+        return errorResponse("Percorso non trovato", 404);
+      }
       const score = typeof body.score === "number" ? body.score : null;
       const correct = typeof body.correct === "number" ? body.correct : null;
       const total = typeof body.total === "number" ? body.total : null;

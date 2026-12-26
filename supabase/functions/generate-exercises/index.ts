@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { ownerIds, ownsRecord } from "../_shared/ownership.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { fetchCognitiveProfile, buildCognitivePromptAddon } from "../_shared/cognitive.ts";
 import { normalizeLanguage, languageDirective } from "../_shared/language.ts";
@@ -118,6 +119,14 @@ serve(withCors(async (req) => {
 
     if (!contextId) return errorResponse("Missing contextId", 400);
 
+    // Object-level authz: il percorso deve essere dell'utente della sessione,
+    // anche quando si passano solo lessonIds (prima il contextId finiva nel
+    // job senza alcun controllo).
+    const owners = ownerIds(userId, userEmail);
+    if (!(await ownsRecord(supabase, "study_contexts", contextId, owners))) {
+      return errorResponse("Percorso non trovato", 404);
+    }
+
     let studyContent = "";
 
     // If specific lessons are requested, use their content
@@ -126,6 +135,7 @@ serve(withCors(async (req) => {
         .from("mini_lessons")
         .select("title, concept, explanation, example")
         .in("id", lessonIds)
+        .eq("context_id", contextId)
         .eq("user_id", userId);
 
       let allLessons = lessons || [];
@@ -138,6 +148,7 @@ serve(withCors(async (req) => {
             .from("mini_lessons")
             .select("title, concept, explanation, example")
             .in("id", lessonIds)
+            .eq("context_id", contextId)
             .eq("user_id", legacyUserId);
           allLessons = legacyLessons || [];
         }

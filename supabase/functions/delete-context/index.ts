@@ -140,7 +140,7 @@ serve(withCors(async (req) => {
       await supabase.from("study_contexts").update({
         file_path: remaining.join(","),
         new_material_pending: true, // il testo estratto e' rimasto vecchio: avvisa di rigenerare
-      }).eq("id", contextId);
+      }).eq("id", contextId).in("user_id", legacyUserId ? [userId, legacyUserId] : [userId]);
       console.log(`File tolto dal percorso ${logRef(contextId)}: restano ${remaining.length} file`);
       return successResponse({ success: true, removed: true, contextDeleted: false });
     }

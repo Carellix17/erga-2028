@@ -1,0 +1,75 @@
+/**
+ * Autorizzazione a livello di oggetto (object-level) per le Edge Function.
+ *
+ * Le Edge Function usano la chiave di servizio: l'RLS di Postgres NON le
+ * protegge. Ogni record raggiunto tramite un id che arriva dal client deve
+ * quindi essere verificato qui, contro l'identità ricavata dal token di
+ * sessione (`validateAuth`), mai da campi del body (userId, ruoli, ecc.).
+ *
+ * Gli helper sono volutamente "stupidi" e senza dipendenze, così si testano
+ * con un client finto.
+ */
+
+// deno-lint-ignore no-explicit-any
+type Db = any;
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_RE.test(value.trim());
+}
+
+/**
+ * Identificatori con cui un utente può risultare proprietario di una riga:
+ * il suo uuid e, per i dati storici salvati prima della migrazione, la sua
+ * email (presa dal token verificato, mai dal body).
+ */
+export function ownerIds(userId: string, userEmail?: string | null): string[] {
+  const legacy = userEmail && userEmail !== userId ? userEmail : null;
+  return legacy ? [userId, legacy] : [userId];
+}
+
+/**
+ * Restituisce l'insieme degli id (tra quelli richiesti) che appartengono
+ * davvero all'utente. Gli id non UUID e gli id altrui vengono semplicemente
+ * esclusi: chi chiama decide se rifiutare la richiesta.
+ */
+export async function ownedIds(
+  supabase: Db,
+  table: string,
+  ids: unknown[],
+  owners: string[],
+): Promise<Set<string>> {
+  const wanted = [...new Set(ids.filter(isUuid).map((id) => id.trim().toLowerCase()))];
+  if (wanted.length === 0) return new Set();
+  const { data, error } = await supabase
+    .from(table)
+    .select("id")
+    .in("id", wanted)
+    .in("user_id", owners);
+  if (error || !Array.isArray(data)) return new Set();
+  return new Set(data.map((row: { id: string }) => String(row.id).toLowerCase()));
+}
+
+/** Vero solo se `id` è un UUID e la riga di `table` appartiene all'utente. */
+export async function ownsRecord(
+  supabase: Db,
+  table: string,
+  id: unknown,
+  owners: string[],
+): Promise<boolean> {
+  if (!isUuid(id)) return false;
+  const owned = await ownedIds(supabase, table, [id], owners);
+  return owned.has(id.trim().toLowerCase());
+}
+
+/**
+ * Un percorso di storage è accettabile solo se sta nella cartella dell'utente
+ * e non può uscirne (niente "..", niente barre rovesciate, niente "//").
+ */
+export function isOwnStoragePath(path: unknown, userId: string): boolean {
+  if (typeof path !== "string" || !path) return false;
+  if (!path.startsWith(`${userId}/`)) return false;
+  if (path.includes("\\") || path.includes("//") || path.includes("\0")) return false;
+  return !path.split("/").some((segment) => segment === ".." || segment === ".");
+}
