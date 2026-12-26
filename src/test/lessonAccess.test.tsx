@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { dehydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FullscreenLessonGate } from "@/components/studio/FullscreenLesson";
-import { fetchLessonFull, isFreeLessonLimit, retryLessonQuery } from "@/hooks/useLessons";
+import { fetchLessonFull, retryLessonQuery } from "@/hooks/useLessons";
 import { shouldPersistLessonQuery } from "@/lib/lessonQueryPersistence";
 import { EdgeFetchError } from "@/lib/edgeFetch";
 import i18n from "@/i18n";
@@ -12,7 +12,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: vi.fn(async () => ({ data: { session: { access_token: "test-token" } } })) } },
 }));
 
-const denied = "FREE_LESSON_LIMIT: Con il piano Free puoi aprire le prime 5 lezioni di ogni corso. Passa a Pro per sbloccarle tutte.";
+const denied = "Not authorized";
 const clients: QueryClient[] = [];
 
 function openLesson(order = 5) {
@@ -30,38 +30,35 @@ function openLesson(order = 5) {
 beforeEach(async () => { await i18n.changeLanguage("it"); });
 afterEach(() => { cleanup(); clients.splice(0).forEach(client => client.clear()); vi.restoreAllMocks(); });
 
-describe("lesson access limit recovery", () => {
-  it("keeps the first five lessons readable through the existing server contract", async () => {
+describe("lesson access", () => {
+  it("opens a lesson with lesson_order >= 5 normally for a Free user (no plan limit)", async () => {
     const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
       const body = JSON.parse(String(init?.body));
-      return new Response(JSON.stringify({ lesson: { id: `lesson-${body.lessonIndex}`, lesson_order: body.lessonIndex } }), { status: 200 });
+      return new Response(JSON.stringify({ lesson: { id: `lesson-${body.lessonIndex}`, lesson_order: body.lessonIndex, title: "Legami chimici", is_generated: true, concept: "c", explanation: "e", example: null, exercises: [] } }), { status: 200 });
     });
-    for (let index = 0; index < 5; index++) {
+    for (const index of [4, 5, 9]) {
       expect(await fetchLessonFull("student-1", "course-1", index)).toMatchObject({ lesson_order: index });
     }
-    expect(fetch).toHaveBeenCalledTimes(5);
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 
-  it("makes exactly one request for the sixth lesson, exposes no content and lets the student leave", async () => {
-    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ error: denied }), { status: 402 }));
-    const { onClose } = openLesson();
-    await screen.findByRole("alert");
+  it("shows only the opening state (no lock, no plan link) while a lesson with lesson_order >= 5 loads", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>(() => {}));
+    openLesson(5);
+    await screen.findByText("Apro la lezione…");
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("dialog")).not.toHaveAttribute("aria-busy", "true");
-    expect(screen.queryByRole("button", { name: "Riprova" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/app/impostazioni/account");
-    fireEvent.click(screen.getByRole("button", { name: "Torna al percorso" }));
-    expect(onClose).toHaveBeenCalledOnce();
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toMatchObject({ action: "getLesson", lessonIndex: 5 });
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pro|Free/)).not.toBeInTheDocument();
   });
 
-  it("does not repeat access-denied prefetches", () => {
+  it("does not repeat client access errors (4xx) but retries a network blip once", () => {
     expect(retryLessonQuery(0, new EdgeFetchError(denied, 402))).toBe(false);
     expect(retryLessonQuery(0, new EdgeFetchError("Not authorized", 403))).toBe(false);
+    expect(retryLessonQuery(0, new EdgeFetchError("Not found", 404))).toBe(false);
     expect(retryLessonQuery(0, new Error("offline"))).toBe(true);
     expect(retryLessonQuery(1, new Error("offline"))).toBe(false);
-    expect(retryLessonQuery(0, new Error(denied))).toBe(false);
-    expect(isFreeLessonLimit(new Error(denied))).toBe(true);
   });
 
   it("never serializes an in-flight or failed lesson request", async () => {
@@ -85,8 +82,10 @@ describe("lesson access limit recovery", () => {
 
   it("keeps a manual retry available for other loading failures", async () => {
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ error: "Unavailable" }), { status: 404 }));
-    openLesson(0);
+    const { onClose } = openLesson(0);
     fireEvent.click(await screen.findByRole("button", { name: "Riprova" }));
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole("button", { name: "Torna al percorso" }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

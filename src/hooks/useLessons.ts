@@ -94,14 +94,7 @@ export const lessonsKeys = {
 // La dispensa tiene i pacchi un giorno intero (abbraccia la persistenza P16).
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function isFreeLessonLimit(error: unknown): boolean {
-  // A query already in memory before an update can still hold the old Error.
-  return error instanceof Error && error.message.startsWith("FREE_LESSON_LIMIT:")
-    && (!(error instanceof EdgeFetchError) || error.status === 402);
-}
-
 export function retryLessonQuery(failureCount: number, error: Error): boolean {
-  if (isFreeLessonLimit(error)) return false;
   if (error instanceof EdgeFetchError && error.status >= 400 && error.status < 500) return false;
   return failureCount < 1;
 }

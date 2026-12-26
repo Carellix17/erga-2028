@@ -87,6 +87,53 @@ describe("get-lessons", () => {
     expect(res.text).not.toContain(A.secret);
   });
 
+  // Nessun limite di piano sulla lettura: un utente Free (user_is_pro = false)
+  // apre qualunque lezione del proprio corso, anche oltre la quinta.
+  function seedLateLessons(user: SeededUser, userId: string) {
+    s.db.seed("mini_lessons", [5, 6].map((i) => ({
+      user_id: userId,
+      context_id: user.contextId,
+      title: `Lezione ${i}`,
+      concept: `${user.secret} concetto ${i}`,
+      explanation: `${user.secret} spiegazione ${i}`,
+      example: null,
+      exercises: [],
+      lesson_order: i,
+      is_generated: true,
+    })));
+  }
+
+  it("un utente Free apre le lezioni dalla sesta in poi del proprio corso (nessun limite di piano)", async () => {
+    s.db.rpcHandlers.user_is_pro = () => false;
+    seedLateLessons(A, s.alice.id);
+    for (const lessonIndex of [4, 5, 6]) {
+      const res = await s.call("get-lessons", { as: s.alice, body: { action: "getLesson", lessonIndex, contextId: A.contextId } });
+      expect(res.status, `lezione ${lessonIndex}`).toBe(200);
+      const lesson = (res.json as { lesson?: { lesson_order: number; concept: string } }).lesson;
+      if (lessonIndex === 4) { expect(lesson ?? null).toBeNull(); continue; }
+      expect(lesson?.lesson_order).toBe(lessonIndex);
+      expect(lesson?.concept).toContain(A.secret);
+    }
+    // il piano non viene più nemmeno consultato per leggere una lezione
+    expect(s.db.rpcLog.some((c) => c.name === "user_is_pro")).toBe(false);
+  });
+
+  it("Bob (Free) non legge la sesta lezione di Alice: nessuna fuga di contenuto, stato di Alice invariato", async () => {
+    s.db.rpcHandlers.user_is_pro = () => false;
+    seedLateLessons(A, s.alice.id);
+    const before = snapshotOf(s, s.alice);
+    for (const body of [
+      { action: "getLesson", lessonIndex: 5, contextId: A.contextId },
+      { action: "getLesson", lessonIndex: 5 },
+      { action: "getLesson", lessonIndex: 5, contextId: A.contextId, userId: s.alice.id, user_id: s.alice.id },
+    ]) {
+      const res = await s.call("get-lessons", { as: s.bob, body });
+      expect(res.text, JSON.stringify(body)).not.toContain(A.secret);
+      expect((res.json as { lesson?: unknown }).lesson ?? null).toBeNull();
+    }
+    expect(snapshotOf(s, s.alice)).toBe(before);
+  });
+
   it("un utente legittimo continua a leggere e scrivere sui propri percorsi", async () => {
     const list = await s.call("get-lessons", { as: s.alice, body: { action: "get", contextId: A.contextId } });
     expect(list.status).toBe(200);

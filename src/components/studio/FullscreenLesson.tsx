@@ -3,14 +3,14 @@ import { useActiveTime } from "@/hooks/useActiveTime";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { X, ChevronLeft, ChevronRight, Lightbulb, BookOpen, Dumbbell, CheckCircle2, Loader2, Sparkles, Send, Bot, User as UserIcon, RotateCcw, Lock } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Lightbulb, BookOpen, Dumbbell, CheckCircle2, Loader2, Sparkles, Send, Bot, User as UserIcon, RotateCcw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { currentLanguage } from "@/i18n";
 import { AiActFirstOpen, AiActFootnote } from "@/components/legal/AiActNotice";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ExerciseRenderer, Exercise } from "./exercises/ExerciseRenderer";
-import { useLessonQuery, isFreeLessonLimit, type LessonMeta } from "@/hooks/useLessons";
+import { useLessonQuery, type LessonMeta } from "@/hooks/useLessons";
 import { cn } from "@/lib/utils";
 import { LessonMarkdown } from "./LessonMarkdown";
 import { PdfCrop } from "./PdfCrop";
@@ -996,7 +996,6 @@ export function FullscreenLessonGate({
   const { t } = useTranslation();
   const lessonQuery = useLessonQuery(contextId, meta.lesson_order);
   const full = lessonQuery.data;
-  const proRequired = isFreeLessonLimit(lessonQuery.error);
   const failed = lessonQuery.isError || (lessonQuery.isSuccess && !full);
 
   if (!full) {
@@ -1007,15 +1006,13 @@ export function FullscreenLessonGate({
         {!failed && <div className="w-16 h-16 rounded-full bg-card flex items-center justify-center">
           <Loader2 className="w-7 h-7 text-foreground animate-spin" />
         </div>}
-        {proRequired && <Lock className="h-8 w-8 text-foreground" aria-hidden="true" />}
         {props.embedded ? (
           <h2 className="break-words font-display font-semibold text-lg text-foreground text-center px-8 max-w-sm">{meta.title}</h2>
         ) : (
           <DialogPrimitive.Title className="break-words font-display font-semibold text-lg text-foreground text-center px-8 max-w-sm">{meta.title}</DialogPrimitive.Title>
         )}
-        <p role={failed ? "alert" : "status"} className="max-w-sm text-base text-muted-foreground text-center">{proRequired ? t("lesson.freeLimit") : failed ? t("lesson.loadError") : t("lesson.openingLesson")}</p>
-        {proRequired && <Button asChild variant="outline" className="min-h-11 rounded-full"><a href="/app/impostazioni/account">{t("lesson.viewPlan")}</a></Button>}
-        {failed && !proRequired && <Button type="button" variant="outline" disabled={lessonQuery.isFetching} className="min-h-11 rounded-full" onClick={() => void lessonQuery.refetch()}>{t("lesson.retry")}</Button>}
+        <p role={failed ? "alert" : "status"} className="max-w-sm text-base text-muted-foreground text-center">{failed ? t("lesson.loadError") : t("lesson.openingLesson")}</p>
+        {failed && <Button type="button" variant="outline" disabled={lessonQuery.isFetching} className="min-h-11 rounded-full" onClick={() => void lessonQuery.refetch()}>{t("lesson.retry")}</Button>}
         <Button
           type="button"
           variant="outline"

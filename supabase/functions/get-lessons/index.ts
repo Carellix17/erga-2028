@@ -102,13 +102,6 @@ serve(withCors(async (req) => {
     }
 
     if (action === "getLesson" && lessonIndex !== undefined) {
-      // Piano Free: solo le prime 5 lezioni di ogni corso.
-      if (Number(lessonIndex) >= 5) {
-        const { data: isPro } = await supabase.rpc("user_is_pro", { _user_id: userId });
-        if (!isPro) {
-          return errorResponse("FREE_LESSON_LIMIT: Con il piano Free puoi aprire le prime 5 lezioni di ogni corso. Passa a Pro per sbloccarle tutte.", 402);
-        }
-      }
       // Get specific lesson, optionally filtered by context
       let lessonQuery = supabase
         .from("mini_lessons")
@@ -330,10 +323,8 @@ serve(withCors(async (req) => {
     if (action === "getUsage") {
       // Restituisce l'uso corrente del piano gratuito per il rate limiting beta.
       const FREE_LIMIT = 5;
-      // 🚧 P12 — RECINTO APERTO: il limite beta è DISATTIVATO (richiesta del
-      // capo-cantiere). unlimited:true → il client non mostra più blocchi né
-      // banner. Per riaccenderlo: rimetti true qui e in generate-lessons.
-      const BETA_LIMIT_ENABLED = false;
+      // Il limite beta è disattivato: unlimited è sempre true, quindi il client
+      // non mostra blocchi né banner.
       const { data: profile } = await supabase
         .from("user_profiles")
         .select("generation_count")
@@ -345,7 +336,7 @@ serve(withCors(async (req) => {
         used,
         limit: FREE_LIMIT,
         remaining: Math.max(0, FREE_LIMIT - used),
-        unlimited: !BETA_LIMIT_ENABLED,
+        unlimited: true,
       });
     }
 
