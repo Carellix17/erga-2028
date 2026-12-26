@@ -23,17 +23,10 @@ import { extractJsonRobust, normalizeLessonPayload } from "../_shared/lessonPayl
 import { UNSUITABLE_MATERIAL_ERROR, isUnsuitableMaterialError, rejectedGenerationState } from "../_shared/studyMaterial.ts";
 
 const MAX_CONTEXT_CHARS = 80000;
-const FREE_GENERATION_LIMIT = 5;
 // 🏭 P10b: i percorsi sono divisi in MODULI da 4 lezioni (come in LessonsList/MODULE_SIZE).
 const MODULE_SIZE = 4;
-const LIMIT_REACHED_MESSAGE =
-  "Hai raggiunto il limite di 5 lezioni gratuite per la beta. Per continuare a usare Erga senza limiti contattaci!";
-
-// 🚧 P12 — RECINTO APERTO: il limite delle 5 lezioni gratuite è DISATTIVATO
-// (richiesta del capo-cantiere: "elimina questo limite per ora"). Per
-// riaccenderlo: BETA_LIMIT_ENABLED = true (qui e in get-lessons/getUsage).
-// Il contatore generation_count continua a salire: serve per la statistica.
-const BETA_LIMIT_ENABLED = false;
+// Nessun limite di lezioni per il piano Free: il contatore generation_count
+// continua a salire solo per la statistica.
 
 // 🕳️ P1 — LA CERNIERA: una lezione senza contenuto NON viene mai salvata come
 // "generata". Questo messaggio passa al client (è nella lista safeMessages).
@@ -602,34 +595,6 @@ ${studyContent}`;
       // lezioni vuote (is_generated=true ma explanation vuota, il bug P1)
       // cadono nel flusso normale e si rigenerano da sole al primo tocco.
 
-      // ── RATE LIMIT (BETA) ──
-      // Verifica se la lezione appartiene a un contesto demo: in tal caso la
-      // generazione è gratuita e NON conta nel limite (le demo sono di sola lettura
-      // e già preparate dall'account admin).
-      let lessonIsDemo = false;
-      if (lessons.context_id) {
-        const { data: ctxFlag } = await supabase
-          .from("study_contexts")
-          .select("is_demo")
-          .eq("id", lessons.context_id)
-          .maybeSingle();
-        lessonIsDemo = !!ctxFlag?.is_demo;
-      }
-
-      // Se NON è demo → applica il limite gratuito
-      if (!lessonIsDemo) {
-        const { data: profileForLimit } = await supabase
-          .from("user_profiles")
-          .select("generation_count")
-          .eq("user_id", userId)
-          .maybeSingle();
-        const currentCount = profileForLimit?.generation_count ?? 0;
-        if (BETA_LIMIT_ENABLED && currentCount >= FREE_GENERATION_LIMIT) {
-          return errorResponse(LIMIT_REACHED_MESSAGE, 403);
-        }
-      }
-      
-
       // 🛡️ P10b: se il modulo di questa lezione è in fabbrica, non accavallare lavori.
       // 🚦 P11 (7 ottobre 2026): anche il PRIMO MODULO CALDO della generazione
       // del percorso è protetto: prima, una richiesta singola poteva partire
@@ -727,13 +692,6 @@ ${studyContent}`;
         return successResponse({ success: true, status: "already-generated", moduleIndex });
       }
 
-      // Pre-check limite beta (i percorsi demo non consumano crediti).
-      if (!ctx.is_demo) {
-        const { data: prof } = await supabase.from("user_profiles").select("generation_count").eq("user_id", userId).maybeSingle();
-        if (BETA_LIMIT_ENABLED && (prof?.generation_count ?? 0) >= FREE_GENERATION_LIMIT) {
-          return errorResponse(LIMIT_REACHED_MESSAGE, 403);
-        }
-      }
 
       // Alzo la saracinesca: il cantiere vive su generation_progress.moduleGeneration
       // (il client lo legge col polling e anima la barra di avanzamento).
@@ -766,14 +724,6 @@ ${studyContent}`;
         };
         try {
           for (const row of missing) {
-            // Il contatore sale a ogni lezione tornita: controllo il limite a ogni giro.
-            if (!ctx.is_demo) {
-              const { data: prof } = await supabase.from("user_profiles").select("generation_count").eq("user_id", userId).maybeSingle();
-              if (BETA_LIMIT_ENABLED && (prof?.generation_count ?? 0) >= FREE_GENERATION_LIMIT) {
-                console.warn(`[P10b] limite beta raggiunto dentro il modulo ${moduleIndex}: stop a ${done}/${missing.length}`);
-                break;
-              }
-            }
             // 🔁 P2: due tentativi per lezione, e una lezione fallita NON spegne
             // più la fabbrica: si passa alla successiva (ciò che è tornito resta
             // buono; il resto si rifà on demand).
@@ -1223,13 +1173,6 @@ ${documentSection}`;
             .gte("lesson_order", 0).lt("lesson_order", warmCount)
             .order("lesson_order");
           for (const warmRow of warmRows ?? []) {
-            if (!ctxPre.is_demo) {
-              const { data: prof } = await supabase.from("user_profiles").select("generation_count").eq("user_id", userId).maybeSingle();
-              if (BETA_LIMIT_ENABLED && (prof?.generation_count ?? 0) >= FREE_GENERATION_LIMIT) {
-                console.warn("[P10b] limite beta raggiunto durante il primo modulo caldo: stop");
-                break;
-              }
-            }
             // 🔁 P2: due tentativi per lezione; una lezione fallita NON spegne
             // più il modulo caldo — si continua con le altre (prima: break al
             // primo errore, e il percorso nasceva con 1 lezione su 4).
@@ -1301,7 +1244,6 @@ ${documentSection}`;
     console.error("Error", logErrorDiag(error));
     const safeMessages = [
       "Lezione non trovata",
-      LIMIT_REACHED_MESSAGE,
       "Il PDF è ancora in elaborazione. Riprova tra qualche secondo.",
       "Errore durante l'elaborazione del PDF. Ricarica il file e riprova.",
       "Impossibile estrarre testo sufficiente dal PDF. Il file potrebbe essere un'immagine o protetto.",
