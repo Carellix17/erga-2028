@@ -35,7 +35,6 @@ describe("autenticazione: nessuna sessione valida, nessun accesso", () => {
     ["extract-lesson-figures", { lessonId: "x" }],
     ["extract-pdf", { action: "reprocess", contextId: "x" }],
     ["push-subscribe", { subscription: { endpoint: "https://e", keys: { p256dh: "p", auth: "a" } } }],
-    ["customer-portal", {}],
   ];
 
   for (const [fn, body] of targets) {
@@ -372,19 +371,5 @@ describe("push-subscribe / push-test", () => {
   it("push-test conta solo le sottoscrizioni del chiamante", async () => {
     const res = await s.call("push-test", { as: s.bob, body: {} });
     expect((res.json as { subscriptions?: number }).subscriptions).toBe(1);
-  });
-});
-
-describe("customer-portal", () => {
-  it("cerca solo l'abbonamento dell'utente di sessione, mai quello indicato nel body", async () => {
-    s.db.seed("subscriptions", [{
-      user_id: s.alice.id,
-      environment: "sandbox",
-      paddle_customer_id: "ctm_alice_SECRET",
-      paddle_subscription_id: "sub_alice",
-      created_at: "2026-01-01",
-    }]);
-    const res = await s.call("customer-portal", { as: s.bob, body: { userId: s.alice.id, user_id: s.alice.id, environment: "sandbox" } });
-    expectDenied(res, "ctm_alice_SECRET", [404]);
   });
 });

@@ -23,7 +23,6 @@ export default defineConfig({
       "https://esm.sh/jszip@3.10.1": path.resolve(__dirname, "./src/test/authz/stubs/unused.ts"),
       "https://esm.sh/mammoth@1.12.0": path.resolve(__dirname, "./src/test/authz/stubs/unused.ts"),
       "https://esm.sh/pdfjs-serverless@0.5.1?bundle": path.resolve(__dirname, "./src/test/authz/stubs/unused.ts"),
-      "npm:@paddle/paddle-node-sdk": path.resolve(__dirname, "./src/test/authz/stubs/unused.ts"),
       "npm:web-push@3.6.7": path.resolve(__dirname, "./src/test/authz/stubs/unused.ts"),
     },
   },
