@@ -91,7 +91,12 @@ export function rateLimitResponse(retryAfterSeconds: number): Response {
   );
 }
 
-const IP_HASH_SALT = "erga-ratelimit-v1";
+// Sale delle impronte IP: segreto lato server (Edge Function secret `IP_HASH_SALT`).
+// Il valore di ripiego è pubblico nel repo e protegge poco: imposta il segreto.
+const LEGACY_IP_HASH_SALT = "erga-ratelimit-v1";
+function ipHashSalt(): string {
+  return Deno.env.get("IP_HASH_SALT") || LEGACY_IP_HASH_SALT;
+}
 
 /**
  * Estrae l'IP del chiamante dagli header standard dei proxy (Supabase
@@ -110,7 +115,7 @@ export function getClientIp(req: Request): string {
  */
 export async function hashIp(req: Request): Promise<string> {
   const ip = getClientIp(req);
-  const data = new TextEncoder().encode(`${IP_HASH_SALT}:${ip}`);
+  const data = new TextEncoder().encode(`${ipHashSalt()}:${ip}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
