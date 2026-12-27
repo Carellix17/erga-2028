@@ -20,14 +20,16 @@ import { normalizeLanguage, languageDirective, languageName } from "../_shared/l
 const DEMO_RATE_LIMIT = 10;
 
 // SALE crittografico: rende impossibile risalire all'IP reale dall'impronta.
-const IP_HASH_SALT = "erga-demo-ratelimit-v1";
+// Il sale reale è il segreto `IP_HASH_SALT` (Edge Function secrets); il ripiego è pubblico nel repo.
+const LEGACY_IP_HASH_SALT = "erga-demo-ratelimit-v1";
+const ipHashSalt = () => Deno.env.get("IP_HASH_SALT") || LEGACY_IP_HASH_SALT;
 
 /**
  * Trasforma l'IP in un'impronta SHA-256 (irreversibile): rispetta la privacy
  * perche' l'IP grezzo non viene mai salvato nel database.
  */
 async function hashIp(ip: string): Promise<string> {
-  const data = new TextEncoder().encode(`${IP_HASH_SALT}:${ip}`);
+  const data = new TextEncoder().encode(`${ipHashSalt()}:${ip}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
