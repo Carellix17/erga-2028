@@ -9,6 +9,8 @@ Prima di prendere decisioni visive, leggere `DESIGN.md`: è la fonte confermata 
 
 ## 1. Regole operative del progetto
 
+> **Prove pratiche ancora aperte:** vedi sezione 8 in fondo a questo file (la più importante: hook "Send Email" di Supabase Auth). Ricordale all'utente quando tocchi sicurezza, login o email.
+
 - Il codice sorgente ufficiale è il ramo `main` del repository GitHub.
 - Il backend è un progetto Supabase gestito direttamente (migrato da Lovable Cloud il 12/12/2026). **Lovable è escluso come metodo di modifica**, sia per il backend sia per il frontend: dopo la migrazione, le modifiche fatte passando da Lovable sballano gli `user_id` in tutte le tabelle, e serve poi reinserire manualmente gli ID corretti. Non proporre mai all'utente di incollare un prompt nella chat di Lovable né di chiedere lì modifiche al codice o al database. **L'unica azione consentita su Lovable è il pulsante "Publish"**: è così che l'utente pubblica il frontend dal codice di `main`. Dopo un merge in `main`, ricorda all'utente di premere "Publish" in Lovable perché le modifiche all'app diventino visibili.
 - Migrazioni database ed Edge Function si applicano e si distribuiscono **direttamente**, con gli strumenti MCP di Supabase quando la sessione li ha disponibili (`mcp__Supabase__apply_migration`, `mcp__Supabase__deploy_edge_function` e simili — verificare con `mcp__Supabase__list_projects`/`list_edge_functions` prima di agire). Le Edge Function restano comunque versionate in `supabase/functions/` nel repository: dopo averle distribuite su Supabase, committare e pushare anche il sorgente aggiornato su GitHub, così i due restano allineati.
@@ -182,3 +184,27 @@ Dal più recente. Ogni voce dice cosa è stato fatto, cosa è andato storto e co
 - Le scritture dirette sulle tabelle controllano solo `user_id`, non i riferimenti ad altri record; le Edge Function lo compensano, il database no.
 - Se compaiono immagini sbagliate nei corsi, restringere il filtro in `_shared/wikimediaThumb.ts` o abbassare `MAX_IMAGES`.
 - Regola di lavoro: ogni nuova Edge Function deve chiamare `validateAuth` o essere dichiarata nell'elenco di `src/test/authz/privilegedSurface.test.ts`; ogni nuovo privilegio (Pro, contatori) va protetto dal database, non solo dall'interfaccia.
+
+## 8. Prove pratiche in sospeso
+
+Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app pubblicata, email vere). Aggiornato il 27/12/2026. **Regola per ogni assistente: all'inizio di una sessione che tocca sicurezza, autenticazione o email, ricorda all'utente le voci ancora aperte; quando una voce è fatta, segnala l'esito qui (data e risultato) senza cancellarla.** Non scrivere mai segreti in chat o nel repo.
+
+| # | Prova | Stato |
+|---|---|---|
+| 1 | **Hook "Send Email"** — Dashboard Supabase → Authentication → Auth Hooks: è attivo e punta a `auth-email-hook`? Se sì, in Edge Functions → Secrets deve esistere `SEND_EMAIL_HOOK_SECRET` (valore nel pannello dell'hook, inizia con `v1,whsec_`). Oggi il segreto manca (una chiamata senza firma risponde 500): se l'hook è attivo, **registrazione, recupero password e link magico falliscono**. Se è spento, Supabase usa il suo servizio predefinito (limiti molto bassi). Prova: premere "Password dimenticata?" con una email vera, poi chiedere a Claude di leggere i log `auth_logs` e `function_edge_logs` di `auth-email-hook`. Stato del 27/12: nei log delle ultime 24 ore nessun invio e nessuna chiamata al hook; 14 utenti, ultima registrazione il 29/10; non si può dedurre nulla, non lo vede neppure l'MCP. | **APERTA** (priorità alta) |
+| 2 | `EMAIL_PREVIEW_KEY` non impostata: l'anteprima delle email nega tutti (corretto), ma nessuno può usarla. Impostarla solo se serve l'anteprima. | aperta, bassa priorità |
+| 3a | Registrazione e accesso nell'app pubblicata. | aperta |
+| 3b | Salvataggio del profilo (se compare `permission denied for column`, correggere la lista delle colonne in `20261227090000`). | aperta |
+| 3c | Impostazioni del piano da utente **Free** (i campi Pro restano ai valori standard) e da **Pro** (si salvano). | aperta |
+| 3d | Registrazione dalla demo e cambio password con `password123` (deve essere rifiutata) e con una password robusta (deve funzionare). | aperta |
+| 3e | Corso da ricerca web su un argomento ricco di foto (fino a 3 immagini) e immagine richiesta in chat. | aperta |
+| 3f | Dopo le migrazioni `20261227120000`/`130000`/`140000`: creare un percorso e rinominarlo. | **FATTA il 27/12/2026**: nessun errore. La copertina non esiste più (hook rimosso, PR #173). |
+| 3g | Dopo le stesse migrazioni: caricare un file e creare un percorso da ricerca web (scrivono le Edge Function con la service role, non dovrebbero risentirne) ed **eliminare un percorso** (il DELETE resta al client). | aperta |
+| 4 | Tentativo reale di scalata a Pro con un utente di prova via PostgREST (cancella e reinserisci il profilo con `is_beta_tester=true`; poi `UPDATE subscriptions`, `INSERT` in `study_contexts` con `is_demo=true`): devono fallire tutti. Finora controllati solo il catalogo e i test in memoria. | aperta |
+| 5 | Il ramo 503 della demo (controllo del limite che fallisce) non è mai stato provato online; una generazione vera consuma crediti AI. | aperta |
+| 6 | Gli utenti già Pro (`is_beta_tester=true` o abbonamento attivo) restano Pro e possono salvare i campi Pro del piano. | aperta |
+| 7 | CI: `bun install --frozen-lockfile` fallisce perché `bun.lock` è indietro rispetto a `package.json` (manca `motion`). Controllare che il workflow `frontend.yml` sia verde. | aperta |
+| 8 | Confronto sistematico tra il catalogo del database online e `supabase/migrations/` (altre protezioni, es. `20260524*`, `20260703*`, potrebbero mancare). Si può chiedere a Claude di farlo in sola lettura. | aperta |
+
+Dopo ogni merge che cambia il frontend ricorda di premere "Publish" su Lovable.
+
