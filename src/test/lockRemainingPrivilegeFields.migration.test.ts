@@ -19,6 +19,11 @@ const migrationSql = fs.readFileSync(
   "utf8",
 );
 
+const migration2Sql = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227130000_study_contexts_revoke_ddl_privileges.sql"),
+  "utf8",
+);
+
 const ALICE = "00000000-0000-0000-0000-00000000000a";
 const BOB = "00000000-0000-0000-0000-00000000000b";
 
@@ -80,6 +85,8 @@ describe("migrazione: gli ultimi campi di privilegio sono solo del server", () =
     await db.exec(setupSql);
     await db.exec(migrationSql);
     await db.exec(migrationSql); // idempotente
+    await db.exec(migration2Sql);
+    await db.exec(migration2Sql);
   }, 30_000);
   afterAll(async () => { await db.close(); });
   beforeEach(async () => {
@@ -188,6 +195,16 @@ describe("migrazione: gli ultimi campi di privilegio sono solo del server", () =
         db.query("INSERT INTO public.study_contexts (user_id, is_demo) VALUES ($1, true)", [ALICE]));
       expect(await rows("SELECT 1 FROM public.study_contexts WHERE is_demo")).toHaveLength(1);
     });
+  });
+
+  it("authenticated non ha TRUNCATE, TRIGGER, REFERENCES su study_contexts", async () => {
+    for (const priv of ["TRUNCATE", "TRIGGER", "REFERENCES"]) {
+      const [r] = await rows<{ ok: boolean }>(`SELECT has_table_privilege('authenticated','public.study_contexts','${priv}') ok`);
+      expect(r.ok, priv).toBe(false);
+    }
+    await expect(as("authenticated", ALICE, () => db.query("TRUNCATE public.study_contexts"))).rejects.toThrow(denied);
+    const [d] = await rows<{ ok: boolean }>("SELECT has_table_privilege('authenticated','public.study_contexts','DELETE') ok");
+    expect(d.ok).toBe(true); // il DELETE dei propri corsi resta
   });
 
   it("la funzione trigger non è eseguibile dai client", async () => {
