@@ -16,10 +16,6 @@ vi.mock("@/contexts/FocusContext", () => ({
   useFocus: () => ({ startSession, openSetup, openFullscreen: vi.fn(), isActive: false }),
 }));
 
-vi.mock("@/hooks/useCourseImage", () => ({
-  useCourseImage: () => null,
-}));
-
 const dashboardData: HomeDashboardData = {
   displayName: "Vale",
   resumeLesson: {
