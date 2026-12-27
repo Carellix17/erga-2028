@@ -66,6 +66,15 @@ Edge Functions use the service-role key, so Postgres RLS does **not** protect th
 
 Cross-account tests live in `src/test/authz/`: they run the **real handlers** of the functions in vitest against an in-memory database with two users (Alice/Bob), via aliases in `vitest.config.ts` for the Deno/esm.sh imports. When you add or change an endpoint that reads, updates or deletes a record, add a negative test there (Bob attacks Alice's ids; assert denial, no leak in the response, Alice's state unchanged) and a positive one for the legitimate owner.
 
+Rules added after the 2026-12-27 audit (see "Session reports" below):
+
+- **Privileges are decided by the database, never by the client.** `user_profiles.is_beta_tester` / `generation_count` are not writable by `authenticated` (column-level grants) and are forced back by `BEFORE INSERT`/`BEFORE UPDATE` triggers unless the caller is `service_role`. The Pro-only planner fields (`lessons_per_block`, `short/medium/long_break_min`) are enforced by trigger `enforce_planner_pro_columns_trg` on `planner_settings`. Client checks such as `usePlannerSettings` are UX only. When adding a Pro-only field or a counter, add the same server-side guard and a case in `src/test/privilegedSql.migration.test.ts`.
+- **`anon` has no table privileges** (default privileges revoked). New tables must be reachable only through RLS for `authenticated` or through the service role. New `SECURITY DEFINER` functions: `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated` and grant to `service_role` only.
+- **Shared secrets** (preview keys, webhooks) are compared with `timingSafeEqualStrings` (`_shared/secretCompare.ts`), never `===`; an unset secret denies everyone.
+- **Every Edge Function must either call `validateAuth` or be declared in `NON_SESSION_FUNCTIONS`** in `src/test/authz/privilegedSurface.test.ts`, together with its mechanism and its `verify_jwt` value in `supabase/config.toml` (functions without a Supabase JWT must be listed there with `verify_jwt = false`, otherwise a CLI redeploy breaks them).
+- **Public endpoints that cost money fail closed** (`generate-lessons-demo` answers 503 if its rate-limit check fails). The generic `checkRateLimit` is still fail-open by design.
+- **Server-side fetches of image URLs** go through `isWikimediaImageUrl` (only `https://upload.wikimedia.org`), and bodies are read with a byte cap.
+
 ### MCP server exposed by the app itself
 
 `src/lib/mcp/index.ts` defines an MCP server (`@lovable.dev/mcp-js`, OAuth-protected via the Supabase Auth issuer) exposing the user's own study data as tools: `list_study_contexts`, `get_study_context`, `list_lessons`, `get_lesson` (implementations in `src/lib/mcp/tools/`). This lets external MCP clients read a signed-in user's materials/lessons. Don't confuse this with the Claude Code MCP tooling available to the assistant — it's app code, built and deployed like any other feature.
@@ -92,3 +101,45 @@ Cross-account tests live in `src/test/authz/`: they run the **real handlers** of
 ### Env vars
 
 `.env.example` documents the required vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_PUBLISHABLE_KEY` (must all point at the *same* Supabase project, or auth "succeeds" against the wrong project's data) and `VITE_PAYMENTS_CLIENT_TOKEN` (Paddle, non-secret). Mode-specific values belong in `.env.development`/`.env.production`, loaded by Vite after `.env`.
+
+## Session reports
+
+Newest first. Each entry says what was done, what went wrong, what is still unverified. Do not delete entries; add a new one.
+
+### 2026-12-27 — Server-side authorization audit (PRs #168, #169, #170)
+
+**Scope.** Audit of every route, Edge Function, RPC and "admin" surface, comparing the repo with the *live* Supabase project (`hckdunneusrjrplkftsb`, read-only catalog queries). There is no admin role in the app: the privileged surfaces are shared-secret endpoints (`push-dispatch`, `preview-transactional-email`, `auth-email-hook` `/preview`, Resend webhook), service-only SQL functions, the internal `extract-pdf` action, and the DB role `cfo_readonly`.
+
+**Main finding (critical).** The live database did not match `supabase/migrations/`: after the move off Lovable the schema was "reconstructed" and the hardening migrations (e.g. `20260801213709`) were never applied. `authenticated` could write `user_profiles.is_beta_tester`/`generation_count`; only a BEFORE UPDATE trigger existed, so `DELETE` own profile + `INSERT ... is_beta_tester=true` made anyone Pro (and bypassed the 10 courses/week limit) with a plain PostgREST call. Also: Pro-only planner settings enforced only in the client; `anon` had all privileges on every public table (RLS was the only barrier); `enforce_free_course_limit()` executable by anon/authenticated; `config.toml` missing `verify_jwt=false` for `handle-email-events` and `check-password-breach`; `generate-lessons-demo` fail-open; non-constant-time secret compare in the two preview endpoints.
+
+**What was changed**
+- PR #168: migration `20261227090000_server_side_privilege_enforcement.sql` (column grants, `BEFORE INSERT` trigger, `enforce_planner_pro_columns_trg`, anon revoked, EXECUTE revoked), `_shared/secretCompare.ts`, demo fail-closed (503), `config.toml`, leaked-password check also in `DemoFlow.tsx` and `ChangePassword.tsx` (`src/lib/passwordBreach.ts`). Tests: `src/test/privilegedSql.migration.test.ts` (PGlite, 19), `src/test/authz/privilegedSurface.test.ts` (56, default-deny matrix), `src/test/passwordBreachCheck.test.tsx` (7).
+- PR #169: `web-search`/`wiki-image` only download from `upload.wikimedia.org` (also after redirects), 4 MB streaming cap. No user-exploitable SSRF existed (host fixed, `lang` limited to it/en, image URLs come from Wikipedia API responses); this is defense in depth. Tests: `src/test/authz/webSearchSsrf.test.ts`, `src/test/wikimediaThumb.test.ts`.
+- PR #170: gallery anti-logo filter now looks at the file name only (`isDecorativeImageFile`). The old regex ran on the whole URL, which always contains "wiki", so every gallery image was dropped and courses only got the main image. Courses can now have up to `MAX_IMAGES` = 3 images.
+
+**Applied to production (with the owner's explicit OK each time).** Migration `server_side_privilege_enforcement` (verified on the catalog: column privileges, both profile triggers, anon has 0 table privileges, advisor warning on `enforce_free_course_limit` gone). Edge Functions deployed through the Supabase MCP: `preview-transactional-email` v4, `generate-lessons-demo` v5, `wiki-image` v7, `web-search` v7, `auth-email-hook` v4. Each was probed after deploy (401 without credentials, own error message with the anon key). Repo `main` and live are aligned for the code touched.
+
+**Errors, limits and how they were handled**
+- `bun install` failed in the container (lockfile points at a blocked mirror, `europe-west4-npm.pkg.dev`, proxy 403) → used `npm ci` (registry.npmjs.org is allowed) and restored `bun.lock`. Side finding: `bun install --frozen-lockfile` fails because `bun.lock` is out of date with `package.json` (`motion` was added) — CI uses frozen bun, so check it.
+- Tests initially failed for test-side reasons: PGlite `service_role` needs `BYPASSRLS` (as on Supabase); a duplicate `auth.uid()` definition; the first SSRF test used URLs containing "wiki", which the old gallery filter dropped before the allowlist could act — that is how the filter bug was discovered; a stream-size assertion was too tight. All fixed in the tests, no production code was weakened. The new gallery tests were checked to fail with the old filter.
+- A mistyped anon key in a `curl` produced a misleading 401 → re-fetched the key with `get_publishable_keys` and repeated the probe. Copy keys programmatically, never retype them.
+- The worker restarted in the middle of the `web-search` deploy; the state was re-read (`wiki-image` already v7) and the work resumed. Always re-read live state after a restart.
+- Deploying through the MCP means re-sending **every file** of a function (no partial deploy), with relative names such as `../_shared/x.ts`. Procedure used: read the live source with `get_edge_function`, change only what is needed, copy the rest verbatim, then probe. The live copies are comment-stripped versions of the repo files, with the same logic. For `web-search` the shared `ai/mistral/gemini/usage/aiUsage/language/rateLimit/auth` files were copied from the live copies of `generate-lessons-demo` and checked only by size, not diffed.
+- Full test suite: `src/test/appShellDesignSystem.test.ts` ("usa Geist per la UI...") fails on `main` too, unrelated. `eslint` reports 6 `no-explicit-any` in `supabase/functions/_shared/wikipedia.ts`, also pre-existing.
+- Supabase **Leaked password protection is Pro-plan only** (the project is on Free). Replaced by the client-side check against HaveIBeenPwned through `check-password-breach` in registration, demo signup and change password. It can be bypassed by calling the Auth API directly, and it fails open if HaveIBeenPwned is down.
+- The MCP cannot read Auth settings or Edge Function secrets, so the state of the Auth "Send Email" hook is **unknown** (see below).
+- Several functions answer **500** instead of 401 when called with the anon key (`validateAuth` throws and the generic catch turns it into 500). Pre-existing, left as is; access is still denied.
+
+**Still to verify by hand (not done in this session)**
+1. Supabase dashboard → Authentication → Auth Hooks → **Send Email**: is it enabled and pointing at `auth-email-hook`? If yes, `SEND_EMAIL_HOOK_SECRET` must exist in Edge Functions → Secrets (value shown in the hook panel, `v1,whsec_...`). Today a call without signature returns 500 "Server configuration error", i.e. the secret is not set. If the hook is on and the secret is missing, every signup/recovery/magic-link email fails. Evidence so far: 14 users, last created 2026-10-29, no auth emails since the migration, no hook calls in the logs. Test: press "Password dimenticata?" with a real address and ask Claude to read `function_edge_logs` for `auth-email-hook`.
+2. `EMAIL_PREVIEW_KEY` is not set either (preview denies everyone, correct, but nobody can use it).
+3. Smoke tests of the published app: registration and login; saving the profile (watch for `permission denied for column`); planner settings as a Free user (Pro fields must stay at defaults) and as a Pro user (must save); demo signup and change password with `password123` (must be refused) and with a strong password (must work); create a course from a web search on a photo-rich topic (up to 3 images) and ask the chat for an image.
+4. A real end-to-end escalation attempt with a throw-away user over PostgREST (`DELETE` + `INSERT` with `is_beta_tester=true`): only the catalog and PGlite were checked, not a live call.
+5. The 503 branch of `generate-lessons-demo` (rate-limit check failing) was never exercised live; no real demo generation was run (it spends AI credits).
+6. Users who were already Pro (`is_beta_tester=true` or an active subscription) must still be Pro and able to save Pro planner fields.
+
+**Open items / suggestions**
+- The live DB was reconstructed: only the objects touched here were verified against the repo. Other hardening in `supabase/migrations/` (e.g. `20260524*`, `20260703*`) may also be missing live — worth a systematic diff of live catalog vs migrations.
+- Direct PostgREST inserts only check `user_id` on RLS, not references like `context_id`; mitigated in Edge Functions by `_shared/ownership.ts`, not in the DB (possible composite FKs or consistency triggers).
+- Public Wikimedia gallery images now flow into courses: if unwanted files appear, narrow `DECORATIVE_FILE_RE` in `_shared/wikimediaThumb.ts` or lower `MAX_IMAGES`.
+- Deployed `_shared/auth.ts` copies on live differ in comments from the repo; the repo now also exports `timingSafeEqualStrings` from it.
