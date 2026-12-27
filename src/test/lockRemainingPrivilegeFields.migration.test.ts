@@ -24,6 +24,11 @@ const migration2Sql = fs.readFileSync(
   "utf8",
 );
 
+const migration3Sql = fs.readFileSync(
+  path.join(root, "supabase/migrations/20261227140000_study_contexts_revoke_cover_update.sql"),
+  "utf8",
+);
+
 const ALICE = "00000000-0000-0000-0000-00000000000a";
 const BOB = "00000000-0000-0000-0000-00000000000b";
 
@@ -87,6 +92,8 @@ describe("migrazione: gli ultimi campi di privilegio sono solo del server", () =
     await db.exec(migrationSql); // idempotente
     await db.exec(migration2Sql);
     await db.exec(migration2Sql);
+    await db.exec(migration3Sql);
+    await db.exec(migration3Sql);
   }, 30_000);
   afterAll(async () => { await db.close(); });
   beforeEach(async () => {
@@ -178,14 +185,16 @@ describe("migrazione: gli ultimi campi di privilegio sono solo del server", () =
         expect(await rows("SELECT 1 FROM public.study_contexts WHERE is_demo")).toHaveLength(0);
       } finally {
         await db.exec("REVOKE INSERT, UPDATE ON public.study_contexts FROM authenticated");
-        await db.exec("GRANT UPDATE (file_name, cover_image_url) ON public.study_contexts TO authenticated");
+        await db.exec("GRANT UPDATE (file_name) ON public.study_contexts TO authenticated");
       }
     });
 
-    it("l'utente legittimo rinomina il corso e imposta la copertina", async () => {
+    it("l'utente legittimo rinomina il corso; la copertina la scrive solo il server", async () => {
       await db.query("INSERT INTO public.study_contexts (user_id, file_name) VALUES ($1,'a')", [ALICE]);
+      await expect(as("authenticated", ALICE, () =>
+        db.query("UPDATE public.study_contexts SET cover_image_url = 'https://x/y.jpg' WHERE user_id = $1", [ALICE]))).rejects.toThrow(denied);
       await as("authenticated", ALICE, () =>
-        db.query("UPDATE public.study_contexts SET file_name = 'Storia', cover_image_url = 'https://upload.wikimedia.org/x.jpg' WHERE user_id = $1", [ALICE]));
+        db.query("UPDATE public.study_contexts SET file_name = 'Storia' WHERE user_id = $1", [ALICE]));
       const [c] = await rows<{ file_name: string; is_demo: boolean }>("SELECT file_name, is_demo FROM public.study_contexts");
       expect(c).toEqual({ file_name: "Storia", is_demo: false });
     });
