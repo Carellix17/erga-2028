@@ -141,3 +141,44 @@ Per una modifica frontend, quando possibile:
 
 Vedi `CLAUDE.md` → "Backlog: discussed, deliberately deferred" per il dettaglio tecnico. In sintesi: (1) leggere immagini/tabelle/grafici incorporati nei materiali caricati (PPTX/ODT/ODP, oltre a PDF/DOCX che già hanno una pipeline parziale) e (2) accettare file audio come materiale di un percorso, trascriverli con l'AI e generare le lezioni da quella trascrizione. Entrambe richieste dall'utente e volutamente rimandate: non proporle di propria iniziativa, ma non ripartire da zero nell'analisi se l'utente le richiede di nuovo — il ragionamento è già in `CLAUDE.md`.
 
+## 7. Resoconto delle sessioni
+
+Dal più recente. Ogni voce dice cosa è stato fatto, cosa è andato storto e cosa resta da provare. Non cancellare le voci vecchie: aggiungerne una nuova. Dettagli tecnici in `CLAUDE.md` → "Session reports".
+
+### 27/12/2026 — Controllo dei permessi lato server (PR #168, #169, #170)
+
+**Cosa si è fatto.** Si sono controllate tutte le Edge Function, le funzioni SQL e gli accessi riservati, confrontando il codice con il database vero su Supabase (solo letture). Nell'app non esiste un ruolo "admin": le parti riservate sono gli endpoint con chiave segreta, le funzioni SQL solo per il server e l'azione interna di `extract-pdf`.
+
+**Il problema più grave.** Sul database vero mancavano le protezioni scritte nelle migrazioni (dopo il passaggio da Lovable lo schema era stato ricostruito). Un utente normale poteva cancellare il proprio profilo e reinserirlo con `is_beta_tester=true`, diventando Pro e saltando il limite di 10 corsi a settimana, con una semplice chiamata diretta all'API, senza passare dall'interfaccia. Altri problemi: le impostazioni Pro del piano erano bloccate solo nell'interfaccia; l'utente non loggato aveva tutti i permessi sulle tabelle, fermato solo dalle regole di riga; una funzione era richiamabile da chiunque; `config.toml` non dichiarava due funzioni senza JWT; la demo pubblica lasciava passare se il controllo del limite falliva; le chiavi di anteprima email si confrontavano in modo non sicuro.
+
+**Cosa è stato cambiato**
+- PR #168: migrazione di sicurezza, confronto sicuro dei segreti, demo che si ferma se il controllo fallisce (risponde 503), `config.toml` corretto, controllo delle password trapelate anche nella registrazione dalla demo e nel cambio password. Test nuovi: 19 sul database (PGlite), 56 sulle funzioni, 7 sulle password.
+- PR #169: `web-search` e `wiki-image` scaricano immagini solo da `upload.wikimedia.org` e si fermano a 4 MB. Nessun SSRF era sfruttabile da un utente: sono difese in più.
+- PR #170: il filtro anti-logo della galleria scartava sempre tutte le immagini perché guardava l'URL intero; ora guarda il nome del file. I corsi da ricerca web possono avere fino a 3 immagini.
+
+**Già in produzione (ogni volta con l'ok esplicito del proprietario).** La migrazione e queste Edge Function: `preview-transactional-email` v4, `generate-lessons-demo` v5, `wiki-image` v7, `web-search` v7, `auth-email-hook` v4. Dopo ogni deploy si è provato che rispondessero come previsto. Il codice su `main` e quello online coincidono per la parte toccata.
+
+**Errori, limiti e come sono stati superati**
+- `bun install` non funzionava nel container (blocco di rete su un mirror) → usato `npm ci` e ripristinato `bun.lock`. Da controllare: `bun.lock` è indietro rispetto a `package.json` (manca `motion`) e la CI usa bun con lockfile bloccato.
+- Alcuni test sono falliti per errori nei test stessi (ruolo `service_role` senza `BYPASSRLS`, una definizione doppia, un URL con "wiki" nel test). Corretti i test, mai indebolito il codice. Proprio così si è scoperto il bug del filtro della galleria.
+- Una chiave scritta a mano in un comando ha dato un falso 401: da ora si copiano le chiavi con lo strumento, non a mano.
+- Il processo si è riavviato a metà di un deploy: si è riletto lo stato online e si è ripreso.
+- Con gli strumenti MCP un deploy riscrive **tutti** i file della funzione: si parte dalla versione online, si cambia solo il necessario, si copia il resto tale e quale e poi si prova la funzione. Per `web-search` alcuni file condivisi sono stati copiati da un'altra funzione senza un confronto completo (controllata solo la dimensione).
+- Un test della suite (`appShellDesignSystem`, font Geist) e 6 errori di lint su `_shared/wikipedia.ts` falliscono anche senza le modifiche di questa sessione.
+- La protezione "Leaked password protection" di Supabase è solo per il piano Pro (il progetto è Free): sostituita dal controllo nel browser su HaveIBeenPwned. Chi chiama direttamente l'API lo salta, e se il servizio non risponde non blocca nessuno.
+- Dagli strumenti non si possono leggere le impostazioni di Auth né i segreti delle funzioni: lo stato dell'hook "Send Email" è **sconosciuto**.
+- Alcune funzioni rispondono 500 e non 401 a chi usa la sola chiave anonima: è un comportamento di prima, l'accesso resta negato.
+
+**Prove pratiche ancora da fare**
+1. Dashboard Supabase → Authentication → Auth Hooks → **Send Email**: è attivo e punta a `auth-email-hook`? Se sì, serve il segreto `SEND_EMAIL_HOOK_SECRET` in Edge Functions → Secrets (il valore è nel pannello dell'hook, inizia con `v1,whsec_`). Oggi manca: una chiamata senza firma risponde 500. Se l'hook è attivo e il segreto manca, tutte le email di registrazione e di password dimenticata falliscono. Prova: premere "Password dimenticata?" con una email vera e chiedere a Claude di leggere i log. Il segreto non va mai scritto in chat né nel repo.
+2. `EMAIL_PREVIEW_KEY` non è impostata: l'anteprima nega tutti (corretto), ma nessuno può usarla.
+3. Prove nell'app pubblicata: registrazione e accesso; salvataggio del profilo (se compare `permission denied for column` va corretta la lista delle colonne); impostazioni del piano da utente Free (i campi Pro restano ai valori standard) e da Pro (si salvano); registrazione dalla demo e cambio password con `password123` (deve essere rifiutata) e con una password robusta (deve funzionare); corso da ricerca web su un argomento ricco di foto (fino a 3 immagini) e immagine richiesta in chat.
+4. Un tentativo reale di scalata a Pro con un utente di prova (cancella e reinserisci il profilo con `is_beta_tester=true`): finora controllati solo il catalogo e il test in memoria.
+5. Il ramo 503 della demo non è mai stato provato online (una generazione vera consuma crediti AI).
+6. Gli utenti che erano già Pro devono restare Pro e poter salvare i campi Pro del piano.
+
+**Da fare / suggerimenti**
+- Il database online è stato ricostruito: sono stati confrontati con le migrazioni solo gli oggetti toccati. Altre protezioni delle migrazioni potrebbero mancare: conviene un confronto sistematico.
+- Le scritture dirette sulle tabelle controllano solo `user_id`, non i riferimenti ad altri record; le Edge Function lo compensano, il database no.
+- Se compaiono immagini sbagliate nei corsi, restringere il filtro in `_shared/wikimediaThumb.ts` o abbassare `MAX_IMAGES`.
+- Regola di lavoro: ogni nuova Edge Function deve chiamare `validateAuth` o essere dichiarata nell'elenco di `src/test/authz/privilegedSurface.test.ts`; ogni nuovo privilegio (Pro, contatori) va protetto dal database, non solo dall'interfaccia.
