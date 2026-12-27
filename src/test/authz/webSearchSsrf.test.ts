@@ -19,7 +19,8 @@ const EVIL = [
   "https://evil.test/x.jpg",
   "http://localhost:54321/rest/v1/segreto.png",
 ];
-let mainThumb = GOOD;
+let mainThumb: string | null = GOOD;
+let galleryUrls: string[] = EVIL;
 
 const longText = "Roma è la capitale d'Italia. ".repeat(40);
 
@@ -33,11 +34,11 @@ function wikipediaApi(url: string): Response {
     return Response.json({ query: { pages: { 1: { title: "Roma", extract: longText, revisions: [{ timestamp: "2026-01-01T00:00:00Z" }] } } } });
   }
   if (q.get("prop") === "pageimages" || q.get("prop")?.startsWith("pageimages")) {
-    return Response.json({ query: { pages: { 1: { thumbnail: { source: mainThumb, width: 1024, height: 768 } } } } });
+    return Response.json({ query: { pages: { 1: { thumbnail: mainThumb ? { source: mainThumb, width: 1024, height: 768 } : undefined } } } });
   }
   if (q.get("generator") === "images") {
     const info = (src: string) => ({ imageinfo: [{ mime: "image/jpeg", width: 1024, height: 768, url: src, thumburl: src, extmetadata: {} }] });
-    return Response.json({ query: { pages: { 2: info(EVIL[0]), 3: info(EVIL[1]), 4: info(EVIL[2]) } } });
+    return Response.json({ query: { pages: Object.fromEntries(galleryUrls.map((u, i) => [i + 2, info(u)])) } });
   }
   return Response.json({});
 }
@@ -46,6 +47,7 @@ beforeEach(async () => {
   s = await newScenario();
   fetched = [];
   mainThumb = GOOD;
+  galleryUrls = EVIL;
 });
 
 function stubFetch(imageHandler: (url: string) => Response) {
@@ -118,5 +120,29 @@ describe("web-search: nessun fetch verso host non Wikimedia", () => {
     const res = await s.call("web-search", { body: { topic: "Roma" } });
     expect([401, 403, 500]).toContain(res.status);
     expect(fetched).toHaveLength(0);
+  });
+});
+
+describe("web-search: galleria della voce", () => {
+  const IMG = (name: string) => `https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/${name}/1024px-${name}`;
+
+  it("le foto della galleria vengono scaricate (l'host contiene 'wiki') e i loghi no", async () => {
+    mainThumb = null; // niente immagine principale: conta solo la galleria
+    galleryUrls = [IMG("Colosseo.jpg"), IMG("Foro_Romano.jpg"), IMG("Wikipedia-logo-v2.png"), IMG("Commons-logo.png")];
+    stubFetch(() => jpeg(20_000));
+    const res = await s.call("web-search", { as: s.alice, body: { topic: "Roma", title: "Roma" } });
+    expect(res.status).toBe(200);
+    expect(fetched).toContain(IMG("Colosseo.jpg"));
+    expect(fetched).toContain(IMG("Foro_Romano.jpg"));
+    expect(fetched.some((u) => /logo/i.test(u))).toBe(false);
+    expect((res.json as { imagesCount: number }).imagesCount).toBe(2);
+  });
+
+  it("al massimo 3 immagini per corso, anche con una galleria lunga", async () => {
+    mainThumb = null;
+    galleryUrls = ["A", "B", "C", "D", "E"].map((n) => IMG(`Foto_${n}.jpg`));
+    stubFetch(() => jpeg(20_000));
+    const res = await s.call("web-search", { as: s.alice, body: { topic: "Roma", title: "Roma" } });
+    expect((res.json as { imagesCount: number }).imagesCount).toBe(3);
   });
 });

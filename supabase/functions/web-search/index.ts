@@ -4,7 +4,7 @@ import { withCors, validateAuth, errorResponse, successResponse } from "../_shar
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { normalizeLanguage, languageDirective, languageName } from "../_shared/language.ts";
-import { isWikimediaImageUrl, originalUrlFromThumb, shortImageLabel } from "../_shared/wikimediaThumb.ts";
+import { isDecorativeImageFile, isWikimediaImageUrl, originalUrlFromThumb, shortImageLabel } from "../_shared/wikimediaThumb.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
 /**
@@ -184,7 +184,7 @@ async function fetchWikipediaArticle(title: string, lang: "it" | "en"): Promise<
           (ii?.mime === "image/jpeg" || ii?.mime === "image/png") &&
           (ii?.width ?? 0) >= 240 &&
           (ii?.height ?? 0) >= 160 &&
-          !/(logo|icon|commons-logo|wiki|edit| stub|ambox)/i.test(ii?.url || ""),
+          !isDecorativeImageFile(ii?.url || ""),
       );
     for (const info of candidates) {
       if (images.length >= MAX_IMAGES) break;
