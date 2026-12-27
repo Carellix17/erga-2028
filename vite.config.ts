@@ -15,6 +15,10 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
+  build: {
+    // Mai pubblicare source map: espongono il sorgente originale.
+    sourcemap: false,
+  },
   plugins: [
     react(),
     mode === "development" && componentTagger(),

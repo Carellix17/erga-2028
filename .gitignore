@@ -27,3 +27,9 @@ artifacts/visual-browser/
 *.njsproj
 *.sln
 *.sw?
+
+# Segreti locali: mai nel repository (le chiavi pubbliche stanno in .env/.env.development/.env.production)
+.env.local
+.env.*.local
+*.pem
+*.key
