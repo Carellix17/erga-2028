@@ -33,3 +33,29 @@ describe("originalUrlFromThumb / shortImageLabel (P19)", () => {
     expect(shortImageLabel(`https://x.it/${"z".repeat(80)}.jpg`).length).toBeLessThanOrEqual(48);
   });
 });
+
+import { isWikimediaImageUrl } from "../../supabase/functions/_shared/wikimediaThumb";
+
+describe("isWikimediaImageUrl (anti-SSRF)", () => {
+  it("accetta solo https://upload.wikimedia.org", () => {
+    expect(isWikimediaImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/A.jpg/1024px-A.jpg")).toBe(true);
+  });
+
+  it.each([
+    "http://upload.wikimedia.org/a.jpg",
+    "https://upload.wikimedia.org:8443/a.jpg",
+    "https://user:pw@upload.wikimedia.org/a.jpg",
+    "https://upload.wikimedia.org.evil.test/a.jpg",
+    "https://evil.test/upload.wikimedia.org/a.jpg",
+    "https://it.wikipedia.org/wiki/Special:FilePath/a.jpg",
+    "http://169.254.169.254/latest/meta-data/iam.jpg",
+    "http://localhost:8080/a.jpg",
+    "https://10.0.0.5/a.jpg",
+    "file:///etc/passwd",
+    "//upload.wikimedia.org/a.jpg",
+    "",
+    "non un url",
+  ])("rifiuta %j", (url) => {
+    expect(isWikimediaImageUrl(url)).toBe(false);
+  });
+});
