@@ -54,3 +54,22 @@ export function isWikimediaImageUrl(url: string): boolean {
     return false;
   }
 }
+
+/**
+ * Filtro anti-logo/icona della galleria di una voce: guarda SOLO il nome del
+ * file (ultimo segmento del percorso, decodificato), non l'URL intero.
+ * Prima la regex girava sull'URL completo, che contiene sempre "wikimedia" e
+ * "wikipedia": ogni immagine della galleria veniva scartata. Il vecchio
+ * " stub" con lo spazio davanti non poteva mai combaciare in un URL.
+ */
+const DECORATIVE_FILE_RE = /(logo|icon|commons-logo|wiki|edit|(^|[^a-z])stub([^a-z]|$)|ambox)/i;
+
+export function isDecorativeImageFile(url: string): boolean {
+  const clean = (url || "").split("?")[0].split("#")[0];
+  const tail = clean.split("/").pop() || "";
+  let name = tail;
+  try {
+    name = decodeURIComponent(tail);
+  } catch { /* nome non decodificabile: si usa com'è */ }
+  return DECORATIVE_FILE_RE.test(name);
+}
