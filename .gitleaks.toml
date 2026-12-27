@@ -1,0 +1,8 @@
+# Gitleaks: regole di default + allowlist per le sole chiavi PUBBLICHE note.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Chiavi pubbliche per progettazione (publishable/anon Supabase, token client Paddle)"
+paths = ['''^\.env(\.development|\.production|\.example)?$''', '''^bun\.lock$''', '''^package-lock\.json$''']
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
