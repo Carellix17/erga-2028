@@ -36,21 +36,23 @@ async function hashIp(ip: string): Promise<string> {
 
 /**
  * Controlla (e consuma) una generazione demo per questo visitatore.
- * Restituisce true se la richiesta puo' proseguire, false se il limite
- * giornaliero e' stato superato. In caso di errore infrastrutturale
- * lascia passare (fail-open) ma lo segnala nei log: meglio una demo
- * funzionante che un visitatore reale bloccato.
+ * Restituisce "ok" se la richiesta puo' proseguire, "limit" se il limite
+ * giornaliero e' stato superato, "unavailable" se il controllo non e'
+ * riuscito. FAIL-CLOSED: ogni generazione costa crediti AI a pagamento e
+ * l'endpoint e' pubblico, quindi senza un controllo funzionante non si
+ * genera (default-deny). Se l'IP manca si usa un unico bucket condiviso.
  */
-async function tryConsumeDemoGeneration(req: Request): Promise<boolean> {
+type DemoGate = "ok" | "limit" | "unavailable";
+
+async function tryConsumeDemoGeneration(req: Request): Promise<DemoGate> {
   try {
     const forwarded = req.headers.get("x-forwarded-for") ?? "";
     const ip =
       forwarded.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip") ||
-      "";
-    if (!ip) {
-      console.warn("rate-limit demo: IP non disponibile, richiesta consentita");
-      return true;
+      "unknown";
+    if (ip === "unknown") {
+      console.warn("rate-limit demo: IP non disponibile, bucket condiviso");
     }
 
     const supabase = createClient(
@@ -65,17 +67,17 @@ async function tryConsumeDemoGeneration(req: Request): Promise<boolean> {
 
     if (error) {
       console.error("rate-limit demo: controllo fallito:", error.message);
-      return true; // fail-open, vedi docstring
+      return "unavailable"; // fail-closed, vedi docstring
     }
     const count = typeof data === "number" ? data : 1;
     if (count > DEMO_RATE_LIMIT) {
       console.warn("rate-limit: limite superato");
-      return false;
+      return "limit";
     }
-    return true;
+    return "ok";
   } catch (e) {
     console.error("rate-limit demo: errore inatteso:", e);
-    return true; // fail-open
+    return "unavailable"; // fail-closed
   }
 }
 
@@ -99,8 +101,11 @@ serve(withCors(async (req) => {
     }
 
     // ANTI-ABUSO: prima di spendere crediti AI, verifica il limite giornaliero.
-    const allowed = await tryConsumeDemoGeneration(req);
-    if (!allowed) {
+    const gate = await tryConsumeDemoGeneration(req);
+    if (gate === "unavailable") {
+      return errorResponse("Servizio demo momentaneamente non disponibile. Riprova tra poco.", 503);
+    }
+    if (gate === "limit") {
       return errorResponse(
         "Hai raggiunto il limite di demo gratuite per oggi. Registrati gratis per continuare a studiare con Erga.",
         429,

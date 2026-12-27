@@ -10,6 +10,7 @@ import { RecoveryEmail } from '../_shared/email-templates/recovery.tsx'
 import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
 import { checkRateLimit, rateLimitResponse, hashIp } from '../_shared/rateLimit.ts'
+import { timingSafeEqualStrings } from '../_shared/secretCompare.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -85,7 +86,7 @@ async function handlePreview(req: Request): Promise<Response> {
   const apiKey = Deno.env.get('EMAIL_PREVIEW_KEY')
   const authHeader = req.headers.get('Authorization')
 
-  if (!apiKey || authHeader !== `Bearer ${apiKey}`) {
+  if (!apiKey || !(await timingSafeEqualStrings(`Bearer ${apiKey}`, authHeader))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...previewCorsHeaders, 'Content-Type': 'application/json' },

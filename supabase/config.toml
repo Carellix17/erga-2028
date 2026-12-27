@@ -4,6 +4,14 @@ project_id = "hckdunneusrjrplkftsb"
   [functions.auth-email-hook]
     verify_jwt = false
 
+  # Webhook firmato da Resend (verifica della firma nel codice): non porta un JWT Supabase.
+  [functions.handle-email-events]
+    verify_jwt = false
+
+  # Chiamata pubblica dal signup (nessuna sessione ancora); limitata per IP.
+  [functions.check-password-breach]
+    verify_jwt = false
+
   [functions.preview-transactional-email]
     verify_jwt = false
 

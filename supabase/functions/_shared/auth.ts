@@ -115,6 +115,8 @@ export function emailLikePattern(email: string): string {
   return email.replace(/[\\%_]/g, (m) => "\\" + m);
 }
 
+export { timingSafeEqualStrings } from "./secretCompare.ts";
+
 export interface AuthResult {
   userId: string;
   isAuthenticated: boolean;

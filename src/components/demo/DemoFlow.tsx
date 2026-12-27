@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CognitiveRadar } from "@/components/core/CognitiveRadar";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthCallbackUrl } from "@/lib/auth";
+import { isPasswordBreached } from "@/lib/passwordBreach";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { writeDemoState, type DemoHexagon } from "@/hooks/useDemoHandoff";
@@ -554,19 +555,24 @@ function FullscreenLesson({
 
 /* ────────────────── Auth wall modal ────────────────── */
 
-function AuthWallModal({ onClose }: { onClose: () => void }) {
+export function AuthWallModal({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = useState<"signup" | "signin">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
       if (mode === "signup") {
+        if (await isPasswordBreached(password)) {
+          toast({ title: "Errore", description: t("signup.passwordBreached"), variant: "destructive" });
+          return;
+        }
         const { error } = await supabase.auth.signUp({
           email: email.trim(),
           password,

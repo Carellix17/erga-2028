@@ -3,6 +3,7 @@ import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
 import { checkRateLimit, hashIp } from '../_shared/rateLimit.ts'
+import { timingSafeEqualStrings } from '../_shared/secretCompare.ts'
 
 // Renders all registered templates with their previewData.
 // Gated by EMAIL_PREVIEW_KEY — admin-only tooling, not called by the app itself.
@@ -26,7 +27,7 @@ Deno.serve(async (req) => {
   // Verify the caller is authorized with EMAIL_PREVIEW_KEY
   const authHeader = req.headers.get('Authorization')
   const token = authHeader?.replace(/^Bearer\s+/i, '')
-  if (token !== apiKey) {
+  if (!(await timingSafeEqualStrings(apiKey, token))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
