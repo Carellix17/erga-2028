@@ -4,7 +4,7 @@ import { withCors, validateAuth, errorResponse, successResponse } from "../_shar
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { normalizeLanguage, languageDirective, languageName } from "../_shared/language.ts";
-import { originalUrlFromThumb, shortImageLabel } from "../_shared/wikimediaThumb.ts";
+import { isWikimediaImageUrl, originalUrlFromThumb, shortImageLabel } from "../_shared/wikimediaThumb.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 
 /**
@@ -138,6 +138,7 @@ async function fetchWikipediaArticle(title: string, lang: "it" | "en"): Promise<
   const images: WikiImage[] = [];
   const pushImage = (source: string, width: number, height: number, description: string) => {
     if (!/\.(jpe?g|png)(\?|$)/i.test(source)) return;
+    if (!isWikimediaImageUrl(source)) return; // solo upload.wikimedia.org (anti-SSRF)
     images.push({
       url: source,
       width,
@@ -317,18 +318,47 @@ serve(withCors(async (req) => {
 
     type ImgGot = { bytes: Uint8Array; mime: string } | { reason: string };
     const tryDownload = async (url: string): Promise<ImgGot> => {
+      if (!isWikimediaImageUrl(url)) return { reason: "host non consentito" };
       try {
         const resp = await fetch(url, { headers: UA });
         if (!resp.ok) return { reason: `HTTP ${resp.status} dal server immagini` };
-        const bytes = new Uint8Array(await resp.arrayBuffer());
+        // Anche dopo eventuali redirect si resta su upload.wikimedia.org.
+        if (resp.url && !isWikimediaImageUrl(resp.url)) {
+          await resp.body?.cancel();
+          return { reason: "reindirizzamento verso host non consentito" };
+        }
+        // Tetto di memoria: si legge a pezzi e ci si ferma oltre MAX_IMAGE_BYTES,
+        // invece di caricare per intero un file enorme prima di controllarne la taglia.
+        const declared = Number(resp.headers.get("content-length"));
+        if (Number.isFinite(declared) && declared > MAX_IMAGE_BYTES) {
+          await resp.body?.cancel();
+          return { reason: `troppo grande (${(declared / 1048576).toFixed(1)}MB)` };
+        }
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        const reader = resp.body?.getReader();
+        if (!reader) return { reason: "risposta senza corpo" };
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.length;
+          if (total > MAX_IMAGE_BYTES) {
+            await reader.cancel();
+            return { reason: `troppo grande (oltre ${(MAX_IMAGE_BYTES / 1048576).toFixed(0)}MB)` };
+          }
+          chunks.push(value);
+        }
+        const bytes = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) { bytes.set(c, offset); offset += c.length; }
         if (bytes.length < MIN_IMAGE_BYTES) return { reason: `troppo piccola (${Math.round(bytes.length / 1024)}KB)` };
-        if (bytes.length > MAX_IMAGE_BYTES) return { reason: `troppo grande (${(bytes.length / 1048576).toFixed(1)}MB)` };
         return { bytes, mime: /\.png(\?|$)/i.test(url) ? "image/png" : "image/jpeg" };
       } catch (e) {
         return { reason: `rete: ${String(e).slice(0, 60)}` };
       }
     };
     const headLength = async (url: string): Promise<number | null> => {
+      if (!isWikimediaImageUrl(url)) return null;
       try {
         const r = await fetch(url, { method: "HEAD", headers: UA });
         await r.body?.cancel();

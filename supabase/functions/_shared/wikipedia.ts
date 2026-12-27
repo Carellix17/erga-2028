@@ -7,6 +7,8 @@
  * voce, per la dicitura di fonte onesta sotto l'immagine.
  */
 
+import { isWikimediaImageUrl } from "./wikimediaThumb.ts";
+
 export interface WikiImage {
   url: string;
   caption: string;
@@ -64,7 +66,7 @@ export async function fetchWikipediaImage(
     const p: any = page;
     const thumb: string | undefined = p?.thumbnail?.source || p?.original?.source;
     if (!thumb) return null;
-    if (!/^https:\/\//i.test(thumb)) return null;
+    if (!isWikimediaImageUrl(thumb)) return null;
 
     const caption = stripTags(hits[0]?.snippet) || title;
     return {

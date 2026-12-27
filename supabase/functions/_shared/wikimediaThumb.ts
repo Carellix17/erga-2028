@@ -32,3 +32,25 @@ export function shortImageLabel(url: string): string {
     return tail.slice(-48);
   }
 }
+
+/**
+ * Difesa in profondità contro SSRF: la funzione scarica lato server gli URL
+ * delle immagini che le API di Wikipedia indicano. Quegli URL non vengono mai
+ * dall'utente, ma un fetch lato server verso un host qualunque (rete interna,
+ * metadata cloud) non deve dipendere dalla fiducia in una risposta esterna.
+ * Si scarica SOLO da https://upload.wikimedia.org, senza credenziali né porta.
+ */
+export function isWikimediaImageUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return (
+      u.protocol === "https:" &&
+      u.hostname === "upload.wikimedia.org" &&
+      u.port === "" &&
+      u.username === "" &&
+      u.password === ""
+    );
+  } catch {
+    return false;
+  }
+}
