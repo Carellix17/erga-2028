@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { isPasswordBreached } from "@/lib/passwordBreach";
 import { cn } from "@/lib/utils";
 import { SeoHead } from "@/components/SeoHead";
 import { useTranslation } from "react-i18next";
@@ -48,6 +49,13 @@ export default function ChangePassword() {
     }
 
     setIsSubmitting(true);
+
+    if (await isPasswordBreached(newPassword)) {
+      toast({ title: "Errore", description: t("signup.passwordBreached"), variant: "destructive" });
+      setIsSubmitting(false);
+      return;
+    }
+
     const { error } = await supabase.auth.updateUser({ password: newPassword });
 
     if (error) {
