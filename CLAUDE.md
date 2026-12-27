@@ -106,6 +106,14 @@ Rules added after the 2026-12-27 audit (see "Session reports" below):
 
 Newest first. Each entry says what was done, what went wrong, what is still unverified. Do not delete entries; add a new one.
 
+### 2026-12-27 (sera) — Secondo giro sui campi di privilegio (migrazione `20261227120000`)
+
+**Inventario.** Nell'app non esistono ruoli, organizzazioni, `is_admin`, `user_roles` né metadati scritti dal client (`signUp`/`updateUser` non passano `data`). I campi di privilegio sono: `user_profiles.is_beta_tester/generation_count`, righe di `subscriptions`, campi Pro di `planner_settings` (già chiusi da `20261227090000`) e `study_contexts.is_demo`. Sul live `authenticated` aveva anche grant di scrittura pieni su `subscriptions`, `user_age_checks`, `demo_rate_limits` (protette solo dalla RLS) e poteva scrivere `study_contexts.is_demo`.
+
+**Cambiato.** Migrazione `20261227120000_lock_remaining_privilege_fields.sql`: revoca scritture client su quelle tre tabelle; su `study_contexts` niente INSERT dal client e UPDATE solo di `file_name`, `cover_image_url` (le uniche colonne che il client scrive); trigger `prevent_privileged_context_flags_trg` forza `is_demo`. Test: `src/test/lockRemainingPrivilegeFields.migration.test.ts` (PGlite, 13), `src/test/authz/privilegeEscalation.test.ts` (8: endpoint con body avvelenato, azioni di promozione inesistenti, guardie sul sorgente). **Workflow admin autorizzato = solo service role / SQL dell'operatore**, nessun endpoint.
+
+**Da fare / non verificato.** La migrazione va applicata al live con OK esplicito (`mcp__Supabase__apply_migration`), poi smoke test: creare un corso, rinominarlo, cambiare copertina da utente Free. Non esclusi altri stati di pipeline scrivibili dal client (`study_contexts.processing_status/generation_*`, `exercise_jobs.status`, `mini_lessons.is_generated`): non danno privilegi, lasciati fuori. `is_demo_admin()` usa ancora l'email fissa `admin@example.com` (solo service_role, nessuna policy la usa).
+
 ### 2026-12-27 — Server-side authorization audit (PRs #168, #169, #170)
 
 **Scope.** Audit of every route, Edge Function, RPC and "admin" surface, comparing the repo with the *live* Supabase project (`hckdunneusrjrplkftsb`, read-only catalog queries). There is no admin role in the app: the privileged surfaces are shared-secret endpoints (`push-dispatch`, `preview-transactional-email`, `auth-email-hook` `/preview`, Resend webhook), service-only SQL functions, the internal `extract-pdf` action, and the DB role `cfo_readonly`.
