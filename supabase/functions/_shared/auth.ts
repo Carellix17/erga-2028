@@ -105,15 +105,7 @@ export function normalizeEmail(email?: string | null): string | null {
   return value.length > 0 ? value : null;
 }
 
-/**
- * Pattern LIKE letterale per confrontare una email senza che i caratteri
- * speciali di LIKE (`%`, `_`) diventino jolly: un confronto ambiguo
- * potrebbe associare i dati alle righe sbagliate. Usare SEMPRE con
- * il risultato di normalizeEmail e con l'operatore PostgREST `ilike`.
- */
-export function emailLikePattern(email: string): string {
-  return email.replace(/[\\%_]/g, (m) => "\\" + m);
-}
+export { emailLikePattern } from "./likePattern.ts";
 
 export { timingSafeEqualStrings } from "./secretCompare.ts";
 

@@ -189,13 +189,20 @@ serve(withCors(async (req) => {
  * SOLO se non esiste già una riga canonica per quell'UUID (niente duplicati).
  * Il confronto usa l'email normalizzata del JWT verificato.
  */
+/** Lista chiusa delle tabelle collegabili: il nome non viene mai dal client. */
+const LEGACY_LINK_TABLES = ["cognitive_profiles", "user_profiles"] as const;
+type LegacyLinkTable = (typeof LEGACY_LINK_TABLES)[number];
+
 async function linkLegacyRow(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- client service-role non tipizzato (pattern esistente nel progetto)
   supabase: { from: (t: string) => any },
-  table: string,
+  table: LegacyLinkTable,
   userId: string,
   email: string,
 ) {
+  if (!(LEGACY_LINK_TABLES as readonly string[]).includes(table)) {
+    throw new Error(`Tabella non ammessa: ${String(table)}`);
+  }
   try {
     const { data: canonical } = await supabase
       .from(table)
@@ -214,7 +221,8 @@ async function linkLegacyRow(
     const { error } = await supabase
       .from(table)
       .update({ user_id: userId })
-      .eq("id", legacy.id);
+      .eq("id", legacy.id)
+      .ilike("user_id", emailLikePattern(email));
     if (error) {
       console.warn(`linkLegacyRow(${table}) skipped`, logErrorDiag(error));
     }
