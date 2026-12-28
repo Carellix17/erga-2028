@@ -125,6 +125,43 @@ describe("guardie sul sorgente", () => {
   it("nessun SQL grezzo nelle funzioni (driver postgres, sql.raw, exec_sql)", () => {
     expect(offenders(/sql\.raw\(|npm:pg\b|deno\.land\/x\/postgres|rpc\(\s*["']exec_sql/)).toEqual([]);
   });
+  const fnFiles = prod.filter((f) => f.includes(`${path.sep}supabase${path.sep}functions${path.sep}`));
+  const fnOffenders = (re: RegExp) =>
+    fnFiles.filter((f) => re.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(root, f));
+
+  it("nessuna Edge Function scrive il body (o un suo spread) direttamente in insert/update/upsert", () => {
+    expect(fnOffenders(/\.(insert|update|upsert)\(\s*(?:body|payload|input|await\s+req\.json\(\))\s*[,)]/)).toEqual([]);
+    expect(fnOffenders(/\.(insert|update|upsert)\(\s*\{\s*\.\.\.\s*(?:body|req|input|payload)\b/)).toEqual([]);
+  });
+
+  it("nessuna Edge Function usa .eq/.in con un campo letto direttamente dal body", () => {
+    expect(fnOffenders(/\.(eq|neq|in|is|gt|gte|lt|lte|ilike|like)\(\s*["'][a-z_]+["']\s*,\s*body\??\.[A-Za-z_]+/)).toEqual([]);
+  });
+
+  it("le funzioni che leggono id/chiavi dal body li filtrano con inputGuards (UUID/scalari)", () => {
+    const mustGuard = [
+      "get-lessons", "generate-lessons", "generate-exercises", "chat", "interrogazione", "study-tutor",
+      "scientific-gym", "extract-pdf", "extract-lesson-figures", "upload-pdf", "save-event", "user-data",
+      "user-profile", "push-subscribe",
+    ];
+    const missing = mustGuard.filter((fn) => {
+      const dir = path.join(root, "supabase/functions", fn);
+      const text = fs.readdirSync(dir)
+        .filter((n) => n.endsWith(".ts"))
+        .map((n) => fs.readFileSync(path.join(dir, n), "utf8"))
+        .join("\n");
+      return !/_shared\/inputGuards\.ts/.test(text) && !/\buuidList\b|\bisUuid\b/.test(text);
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it("extract-pdf: la chiave di servizio si confronta a tempo costante, mai con ===", () => {
+    const src = fs.readFileSync(path.join(root, "supabase/functions/extract-pdf/index.ts"), "utf8");
+    expect(src).toContain("timingSafeEqualStrings(");
+    expect(src).not.toMatch(/===\s*`Bearer \$\{supabaseServiceKey\}`/);
+    expect(src).not.toMatch(/`Bearer \$\{supabaseServiceKey\}`\s*===/);
+  });
+
   it("linkLegacyRow accetta solo tabelle in lista chiusa", () => {
     const src = fs.readFileSync(path.join(root, "supabase/functions/cognitive-profile/index.ts"), "utf8");
     expect(src).toMatch(/LEGACY_LINK_TABLES = \["cognitive_profiles", "user_profiles"\] as const/);

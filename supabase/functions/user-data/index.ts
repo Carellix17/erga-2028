@@ -2,6 +2,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse, normalizeEmail, emailLikePattern } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+import { jsonWithinSize, userDataKey } from "../_shared/inputGuards.ts";
+
+const MAX_VALUE_BYTES = 64 * 1024;
 
 serve(withCors(async (req) => {
   try {
@@ -15,15 +18,21 @@ serve(withCors(async (req) => {
     const rl = await checkRateLimit({ bucket: "user-data", identity: userId, windowSeconds: 60, max: 90 });
     if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
-    if (action === "get") {
-      if (!key) return errorResponse("Missing key", 400);
+    // La chiave finisce in .eq("key", …): deve essere una stringa breve e sicura,
+    // mai un oggetto/array/stringa-operatore. Il valore (jsonb) ha un tetto di peso.
+    const safeKey = userDataKey(key);
+    if ((action === "get" || action === "save") && !safeKey) return errorResponse("Chiave non valida", 400);
+    if (action === "save" && !jsonWithinSize(value, MAX_VALUE_BYTES)) {
+      return errorResponse("Valore troppo grande", 413);
+    }
 
+    if (action === "get") {
       // 1) Lettura primaria per UUID (auth.uid()).
       const { data, error } = await supabase
         .from("user_data")
         .select("value")
         .eq("user_id", userId)
-        .eq("key", key)
+        .eq("key", safeKey)
         .maybeSingle();
 
       if (error) {
@@ -37,7 +46,7 @@ serve(withCors(async (req) => {
           .from("user_data")
           .select("value")
           .ilike("user_id", emailLikePattern(email))
-          .eq("key", key)
+          .eq("key", safeKey)
           .maybeSingle();
         if (legacyError) {
           console.error("user-data legacy lookup error", logErrorDiag(legacyError));
@@ -51,13 +60,11 @@ serve(withCors(async (req) => {
     }
 
     if (action === "save") {
-      if (!key) return errorResponse("Missing key", 400);
-
       const { data: existing } = await supabase
         .from("user_data")
         .select("id")
         .eq("user_id", userId)
-        .eq("key", key)
+        .eq("key", safeKey)
         .maybeSingle();
 
       if (existing) {
@@ -65,11 +72,11 @@ serve(withCors(async (req) => {
           .from("user_data")
           .update({ value, updated_at: new Date().toISOString() })
           .eq("user_id", userId)
-          .eq("key", key);
+          .eq("key", safeKey);
       } else {
         await supabase
           .from("user_data")
-          .insert({ user_id: userId, key, value });
+          .insert({ user_id: userId, key: safeKey, value });
       }
 
       return successResponse({ success: true });

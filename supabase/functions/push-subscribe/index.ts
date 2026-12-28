@@ -3,6 +3,17 @@
 // DELETE { endpoint } -> cancella
 import { withCors, validateAuth, unauthorizedResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { boundedString } from "../_shared/inputGuards.ts";
+
+const badRequest = (error: string) =>
+  new Response(JSON.stringify({ error }), { status: 400, headers: { "Content-Type": "application/json" } });
+
+// L'endpoint finisce in .eq("endpoint", …) e in un upsert: stringa https breve, mai un oggetto.
+function pushEndpoint(value: unknown): string | null {
+  const text = boundedString(value, 1000);
+  if (!text) return null;
+  try { return new URL(text).protocol === "https:" ? text : null; } catch { return null; }
+}
 
 Deno.serve(withCors(async (req) => {
   try {
@@ -17,12 +28,8 @@ Deno.serve(withCors(async (req) => {
     const body = await req.json().catch(() => ({}));
 
     if (req.method === "DELETE") {
-      const endpoint = body?.endpoint;
-      if (!endpoint) {
-        return new Response(JSON.stringify({ error: "endpoint mancante" }), {
-          status: 400, headers: { "Content-Type": "application/json" },
-        });
-      }
+      const endpoint = pushEndpoint(body?.endpoint);
+      if (!endpoint) return badRequest("endpoint mancante o non valido");
       await supabase
         .from("push_subscriptions")
         .delete()
@@ -34,14 +41,10 @@ Deno.serve(withCors(async (req) => {
     }
 
     const sub = body?.subscription;
-    const endpoint = sub?.endpoint;
-    const p256dh = sub?.keys?.p256dh;
-    const authKey = sub?.keys?.auth;
-    if (!endpoint || !p256dh || !authKey) {
-      return new Response(JSON.stringify({ error: "Subscription invalida" }), {
-        status: 400, headers: { "Content-Type": "application/json" },
-      });
-    }
+    const endpoint = pushEndpoint(sub?.endpoint);
+    const p256dh = boundedString(sub?.keys?.p256dh, 200);
+    const authKey = boundedString(sub?.keys?.auth, 100);
+    if (!endpoint || !p256dh || !authKey) return badRequest("Subscription invalida");
 
     // Object-level authz: l'endpoint è globale (unique), quindi un upsert alla
     // cieca lascerebbe un utente riassegnare a sé la sottoscrizione di un altro.

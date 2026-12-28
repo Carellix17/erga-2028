@@ -5,11 +5,15 @@ import * as material from "../../supabase/functions/_shared/studyMaterial";
 import { extractJsonRobust } from "../../supabase/functions/_shared/lessonPayload";
 import { logRef, logErrorDiag } from "../../supabase/functions/_shared/logRef";
 import * as ownership from "../../supabase/functions/_shared/ownership";
+import * as inputGuards from "../../supabase/functions/_shared/inputGuards";
+
+// Gli id reali sono UUID: l'handler rifiuta qualsiasi altra forma (inputGuards).
+const CONTEXT_ID = "3f2b8c1e-5a4d-4e6f-9a0b-1c2d3e4f5a6b";
 
 function generationHandler(aiResponse: string | Error, overrides: Record<string, unknown> = {}) {
   const updates: Record<string, unknown>[] = [];
   const deleteLessons = vi.fn();
-  const context = { id: "ctx", user_id: "user", processing_status: "completed", generation_status: "idle", content: "Foto personale senza argomenti di studio.", file_name: "Foto", ...overrides };
+  const context = { id: CONTEXT_ID, user_id: "user", processing_status: "completed", generation_status: "idle", content: "Foto personale senza argomenti di studio.", file_name: "Foto", ...overrides };
   const supabase = { from: (table: string) => {
     const query = {
       select: () => query, eq: () => query, in: () => query,
@@ -37,14 +41,14 @@ function generationHandler(aiResponse: string | Error, overrides: Record<string,
     // Rate limiting: sempre consentito, qui si prova la logica di generazione.
     checkRateLimit: async () => ({ allowed: true, retryAfterSeconds: 0 }),
     rateLimitResponse: () => Response.json({ error: "rate limited" }, { status: 429 }),
-    callAIText, extractJsonRobust, logRef, logErrorDiag, ...material, ...ownership,
+    callAIText, extractJsonRobust, logRef, logErrorDiag, ...material, ...ownership, ...inputGuards,
     EdgeRuntime: { waitUntil: (job: Promise<unknown>) => jobs.push(job) },
   };
   new Function(...Object.keys(deps), js)(...Object.values(deps));
   return {
     updates, deleteLessons, callAIText,
     run: async () => {
-      const response = await handler(new Request("https://test.local", { method: "POST", body: JSON.stringify({ contextId: "ctx" }) }));
+      const response = await handler(new Request("https://test.local", { method: "POST", body: JSON.stringify({ contextId: CONTEXT_ID }) }));
       await Promise.all(jobs);
       return response;
     },

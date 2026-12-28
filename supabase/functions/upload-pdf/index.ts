@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { optionalUuid } from "../_shared/inputGuards.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { mammothHtmlToMarkdown } from "../_shared/docxMarkdown.ts";
 import { pptxSlideXmlToText, odfContentXmlToText, odpContentXmlToText } from "../_shared/officeXml.ts";
@@ -325,7 +326,12 @@ serve(withCors(async (req) => {
     console.log(`Uploading ${kind} (${(file.size / 1024 / 1024).toFixed(2)}MB) for user ${logRef(userId)}`);
 
     const contextName = ((formData.get("contextName") as string | null) ?? "").trim() || null;
-    const attachId = (formData.get("contextId") as string | null) ?? null;
+    // L'id di un percorso a cui allegare finisce in .eq("id", …): solo UUID (mai un File o una stringa-operatore).
+    const rawAttachId = formData.get("contextId");
+    if (rawAttachId !== null && typeof rawAttachId !== "string") return errorResponse("Identificativo non valido.", 400);
+    const attachCheck = optionalUuid(rawAttachId);
+    if (!attachCheck.ok) return errorResponse("Identificativo non valido.", 400);
+    const attachId = attachCheck.value;
 
     const timestamp = Date.now();
     const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
