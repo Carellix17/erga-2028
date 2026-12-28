@@ -1,22 +1,22 @@
 import { spawn } from 'node:child_process';
+import { validateLoopbackHttpUrl } from './safe-exec.mjs';
 
-export function browserOpenCommand(url, {
-  platform = process.platform,
-  comspec = process.env.ComSpec || process.env.COMSPEC || 'cmd.exe',
-} = {}) {
-  if (platform === 'darwin') return { command: 'open', args: [url] };
-  if (platform === 'win32') return { command: comspec, args: ['/c', 'start', '', url] };
-  return { command: 'xdg-open', args: [url] };
+export function browserOpenCommand(url, { platform = process.platform } = {}) {
+  // Loopback http(s) only, validated before it reaches any launcher.
+  const safe = validateLoopbackHttpUrl(url);
+  if (platform === 'darwin') return { command: 'open', args: [safe] };
+  // rundll32 takes the URL as one argv element; cmd.exe would re-parse & ^ %.
+  if (platform === 'win32') return { command: 'rundll32', args: ['url.dll,FileProtocolHandler', safe] };
+  return { command: 'xdg-open', args: [safe] };
 }
 
 export function openSystemBrowser(url, {
   platform = process.platform,
-  comspec = process.env.ComSpec || process.env.COMSPEC || 'cmd.exe',
   spawnImpl = spawn,
 } = {}) {
-  const { command, args } = browserOpenCommand(url, { platform, comspec });
   try {
-    const child = spawnImpl(command, args, { stdio: 'ignore', detached: true });
+    const { command, args } = browserOpenCommand(url, { platform });
+    const child = spawnImpl(command, args, { stdio: 'ignore', detached: true, shell: false, windowsHide: true });
     child.on('error', () => {});
     child.unref();
     return true;

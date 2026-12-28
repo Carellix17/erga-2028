@@ -75,6 +75,10 @@ Rules added after the 2026-12-27 audit (see "Session reports" below):
 - **Public endpoints that cost money fail closed** (`generate-lessons-demo` answers 503 if its rate-limit check fails). The generic `checkRateLimit` is still fail-open by design.
 - **Server-side fetches of image URLs** go through `isWikimediaImageUrl` (only `https://upload.wikimedia.org`), and bodies are read with a byte cap.
 
+### Process execution (audit 2026-12-28)
+
+The app, `src/` and every Edge Function spawn no processes. Where a process is unavoidable (`scripts/visual-check.mjs`, the vendored `impeccable` skill in `.agents/`, `.claude/`, `.github/skills/impeccable/scripts/`): no shell (`shell: true`, `exec`, `cmd.exe /c`, `sh -c` are banned), argv arrays only, strict allowlists (`lib/safe-exec.mjs`: `parseAllowlistedCommand`, `validateModelName`, `validateEffort`, `validateLoopbackHttpUrl`), and an allowlisted child environment (`scrubEnv`, `scripts/safe-env.mjs`). Guarded by `src/test/processExecution.test.ts` (hostile-metacharacter matrix, real-child argv proof, source scan, byte-identical vendored copies, CI `run:` scan). The vendored edits are local: re-apply them if the skill is updated. The gitleaks download in CI is pinned by SHA-256. Residual, not changed: `CodeRunnerWidget` runs user JavaScript in a same-origin blob Worker (2.5 s timeout) that can still reach `fetch`/IndexedDB; the Impeccable agent runner still uses `--dangerously-bypass-approvals-and-sandbox` by design.
+
 ### MCP server exposed by the app itself
 
 `src/lib/mcp/index.ts` defines an MCP server (`@lovable.dev/mcp-js`, OAuth-protected via the Supabase Auth issuer) exposing the user's own study data as tools: `list_study_contexts`, `get_study_context`, `list_lessons`, `get_lesson` (implementations in `src/lib/mcp/tools/`). This lets external MCP clients read a signed-in user's materials/lessons. Don't confuse this with the Claude Code MCP tooling available to the assistant — it's app code, built and deployed like any other feature.

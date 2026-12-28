@@ -12,6 +12,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import {
+  parseAllowlistedCommand, runFile, scrubEnv, validateEffort, validateModelName,
+} from './lib/safe-exec.mjs';
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 const BATCH_OP_TEXT_LIMIT = 240;
@@ -252,12 +255,21 @@ function isInsideQuotedLiteral(line, index) {
 function runManualEditValidationScript(cwd) {
   const script = readManualEditValidationScript(cwd);
   if (!script) return null;
-  const validation = spawnSync(script, {
-    cwd,
-    encoding: 'utf-8',
-    shell: true,
-    timeout: 30_000,
-  });
+  // No shell: the package.json string is parsed into argv against a strict
+  // grammar (see lib/safe-exec.mjs); metacharacters are rejected, not escaped.
+  let parsed;
+  try {
+    parsed = parseAllowlistedCommand(script);
+  } catch (err) {
+    return {
+      failure: {
+        file: 'package.json',
+        reason: 'manual_edit_validation_failed',
+        message: `impeccable:manual-edit-validate must be a plain command such as "npm run typecheck" (${err.message}). Shell syntax is not supported.`,
+      },
+    };
+  }
+  const validation = runFile(parsed.command, parsed.args, { cwd });
   if (validation.error) {
     return {
       failure: {
@@ -570,10 +582,10 @@ function runCodex(prompt, { cwd, env, resultPath, logPath, timeoutMs = DEFAULT_T
     '--dangerously-bypass-approvals-and-sandbox',
     '--ephemeral',
     '--output-last-message', resultPath,
-    '-c', `model_reasoning_effort="${env.IMPECCABLE_LIVE_COPY_AGENT_EFFORT || 'low'}"`,
+    '-c', `model_reasoning_effort="${validateEffort(env.IMPECCABLE_LIVE_COPY_AGENT_EFFORT)}"`,
   ];
   if (env.IMPECCABLE_LIVE_COPY_AGENT_MODEL) {
-    args.push('--model', env.IMPECCABLE_LIVE_COPY_AGENT_MODEL);
+    args.push('--model', validateModelName(env.IMPECCABLE_LIVE_COPY_AGENT_MODEL));
   }
   args.push('-');
   return runAgentProcess('codex', args, prompt, { cwd, env, logPath, timeoutMs });
@@ -586,7 +598,7 @@ function runClaude(prompt, { cwd, env, resultPath, logPath, timeoutMs = DEFAULT_
     '--output-format', 'json',
   ];
   if (env.IMPECCABLE_LIVE_COPY_AGENT_MODEL) {
-    args.push('--model', env.IMPECCABLE_LIVE_COPY_AGENT_MODEL);
+    args.push('--model', validateModelName(env.IMPECCABLE_LIVE_COPY_AGENT_MODEL));
   }
   // Forward env as-is so CLAUDE_CODE_OAUTH_TOKEN and ANTHROPIC_API_KEY flow
   // through. On macOS, `claude /login` stores creds in the Keychain, which a
@@ -598,9 +610,14 @@ function runClaude(prompt, { cwd, env, resultPath, logPath, timeoutMs = DEFAULT_
 function runAgentProcess(command, args, stdin, { cwd, env, logPath, timeoutMs, mirrorOutputPath }) {
   return new Promise((resolve, reject) => {
     const log = fs.createWriteStream(logPath, { flags: 'a' });
+    // Only auth/config the agent CLIs need; unrelated secrets are dropped.
+    const childEnv = scrubEnv(env, {
+      prefixes: ['ANTHROPIC_', 'CLAUDE_', 'OPENAI_', 'CODEX_', 'IMPECCABLE_', 'XDG_'],
+    });
     const child = spawn(command, args, {
       cwd,
-      env,
+      env: childEnv,
+      shell: false,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     let output = '';
