@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { buildChildEnv } from "./safe-env.mjs";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -591,7 +592,8 @@ try {
     "--strictPort",
   ], {
     cwd: root,
-    env: { ...process.env, NODE_ENV: "development" },
+    env: buildChildEnv(process.env, { NODE_ENV: "development" }),
+    shell: false,
     stdio: ["ignore", "pipe", "pipe"],
   });
   viteProcess.stdout.on("data", (chunk) => { viteOutput += chunk.toString(); });
