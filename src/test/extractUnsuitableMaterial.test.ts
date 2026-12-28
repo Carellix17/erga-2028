@@ -4,11 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import * as material from "../../supabase/functions/_shared/studyMaterial";
 import { logRef, logErrorDiag } from "../../supabase/functions/_shared/logRef";
 import * as ownership from "../../supabase/functions/_shared/ownership";
+import * as inputGuards from "../../supabase/functions/_shared/inputGuards";
+import { timingSafeEqualStrings } from "../../supabase/functions/_shared/secretCompare";
+
+// Gli id reali sono UUID: l'handler rifiuta qualsiasi altra forma (inputGuards).
+const CONTEXT_ID = "3f2b8c1e-5a4d-4e6f-9a0b-1c2d3e4f5a6b";
 
 // Execute the real Deno handler with local dependencies, without network or a live DB.
 function imageHandler(visionResult: string | Error, imageCount = 1) {
   const updates: Record<string, unknown>[] = [];
-  const context = { id: "ctx", user_id: "user", file_path: Array.from({ length: imageCount }, (_, i) => `image${i}.jpg`).join(",") };
+  const context = { id: CONTEXT_ID, user_id: "user", file_path: Array.from({ length: imageCount }, (_, i) => `image${i}.jpg`).join(",") };
   const query = {
     select: () => query, eq: () => query,
     single: async () => ({ data: context }),
@@ -36,11 +41,13 @@ function imageHandler(visionResult: string | Error, imageCount = 1) {
     rateLimitResponse: () => Response.json({ error: "rate limited" }, { status: 429 }),
     ...material,
     ...ownership,
+    ...inputGuards,
+    timingSafeEqualStrings,
   };
   new Function(...Object.keys(dependencies), js)(...Object.values(dependencies));
   return {
     updates, callVisionText,
-    run: () => handler(new Request("https://test.local", { method: "POST", body: JSON.stringify({ action: "process-images", contextId: "ctx" }) })),
+    run: () => handler(new Request("https://test.local", { method: "POST", body: JSON.stringify({ action: "process-images", contextId: CONTEXT_ID }) })),
   };
 }
 

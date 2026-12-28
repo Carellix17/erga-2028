@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
+import { withCors, validateAuth, errorResponse, successResponse, timingSafeEqualStrings } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { isOwnStoragePath } from "../_shared/ownership.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+import { optionalUuid, uuidOrNull } from "../_shared/inputGuards.ts";
 import { callVisionText } from "../_shared/vision.ts";
 import { logAiUsage } from "../_shared/aiUsage.ts";
 import { extractUsageTokens } from "../_shared/usage.ts";
@@ -31,11 +32,12 @@ serve(withCors(async (req) => {
 
   try {
     const body = await req.json();
-    const { fileName, filePath, contextId, action } = body;
+    const { fileName, filePath, contextId: rawContextId, action } = body;
 
     // Check if this is an internal service call (from upload-pdf background processing)
     const authHeader = req.headers.get("Authorization");
-    const isInternalServiceCall = authHeader === `Bearer ${supabaseServiceKey}`;
+    // Confronto a tempo costante: la chiave di servizio non si confronta con ===.
+    const isInternalServiceCall = await timingSafeEqualStrings(`Bearer ${supabaseServiceKey}`, authHeader);
 
     let userId: string;
     let supabase;
@@ -44,11 +46,12 @@ serve(withCors(async (req) => {
       console.log("Internal service call for PDF processing");
       supabase = createClient(supabaseUrl, supabaseServiceKey);
       
-      if ((action === "process" || action === "process-images") && contextId) {
+      const internalContextId = uuidOrNull(rawContextId);
+      if ((action === "process" || action === "process-images") && internalContextId) {
         const { data: context, error: fetchError } = await supabase
           .from("study_contexts")
           .select("user_id")
-          .eq("id", contextId)
+          .eq("id", internalContextId)
           .single();
         
         if (fetchError || !context) {
@@ -68,6 +71,11 @@ serve(withCors(async (req) => {
       const rl = await checkRateLimit({ bucket: "extract-pdf", identity: userId, windowSeconds: 60, max: 10 });
       if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
     }
+
+    // contextId finisce in .eq(...): solo UUID (mai oggetti, array o stringhe-operatore).
+    const ctxIdCheck = optionalUuid(rawContextId);
+    if (!ctxIdCheck.ok) return errorResponse("Identificativo non valido.", 400);
+    const contextId = ctxIdCheck.value;
 
     // Action: process-images (extract text from photos using AI vision)
     if (action === "process-images" && contextId) {
@@ -398,6 +406,11 @@ serve(withCors(async (req) => {
     // Action: register
     if (!userId || !fileName || !filePath) {
       return errorResponse("Dati mancanti", 400);
+    }
+    // Vanno scritti così come sono nella riga: devono essere stringhe vere (un array
+    // di un elemento supererebbe il controllo sul percorso dopo String(...)).
+    if (typeof fileName !== "string" || fileName.length > 255 || typeof filePath !== "string" || filePath.length > 2000) {
+      return errorResponse("Dati non validi", 400);
     }
 
     console.log(`Registering PDF upload for user ${logRef(userId)}`);

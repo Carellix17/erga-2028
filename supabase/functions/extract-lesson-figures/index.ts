@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { uuidOrNull } from "../_shared/inputGuards.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
 import { callVisionText } from "../_shared/vision.ts";
 
@@ -395,6 +396,9 @@ serve(withCors(async (req) => {
 
     const auth = await validateAuth(req, body);
     const { userId } = auth;
+
+    // lessonId finisce in .eq(...) e nel percorso di storage: solo UUID.
+    if (!uuidOrNull(lessonId)) return errorResponse("lessonId non valido", 400);
 
     const rl = await checkRateLimit({ bucket: "extract-lesson-figures", identity: userId, windowSeconds: 60, max: 10 });
     if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);

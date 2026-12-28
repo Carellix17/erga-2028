@@ -98,26 +98,34 @@ class Query implements PromiseLike<Result> {
       this.typeError ??= { message: `invalid input syntax for type uuid: "${val}"`, code: "22P02" };
     }
   }
+  private logFilter(op: string, col: string, val: unknown) {
+    this.db.filterLog.push({ table: this.table, op, col, val });
+  }
   eq(col: string, val: unknown) {
+    this.logFilter("eq", col, val);
     this.checkType(col, val);
     this.filters.push((r) => r[col] === val);
     return this;
   }
   neq(col: string, val: unknown) {
+    this.logFilter("neq", col, val);
     this.checkType(col, val);
     this.filters.push((r) => r[col] !== val);
     return this;
   }
   in(col: string, vals: unknown[]) {
+    this.logFilter("in", col, vals);
     if (Array.isArray(vals)) for (const v of vals) this.checkType(col, v);
     this.filters.push((r) => Array.isArray(vals) && vals.includes(r[col]));
     return this;
   }
   is(col: string, val: unknown) {
+    this.logFilter("is", col, val);
     this.filters.push((r) => (val === null ? r[col] == null : r[col] === val));
     return this;
   }
   ilike(col: string, pattern: string) {
+    this.logFilter("ilike", col, pattern);
     const re = likeToRegExp(pattern);
     this.filters.push((r) => typeof r[col] === "string" && re.test(r[col] as string));
     return this;
@@ -232,6 +240,8 @@ export class FakeDb {
     user_is_pro: () => true,
   };
   rpcLog: { name: string; args: Record<string, unknown> }[] = [];
+  /** Ogni filtro (eq/neq/in/is/ilike) ricevuto dal client: per provare che nessun valore non-scalare arriva al DB. */
+  filterLog: { table: string; op: string; col: string; val: unknown }[] = [];
   users = new Map<string, FakeUser>();
 
   table(name: string): Row[] {

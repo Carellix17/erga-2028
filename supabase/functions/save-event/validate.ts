@@ -148,7 +148,7 @@ export type StudyEventUpdateBuildResult =
 
 /** Builds a validated, version-aware update patch without I/O or side effects. */
 export function buildStudyEventUpdate(event: UnknownRecord, nowIso: string): StudyEventUpdateBuildResult {
-  const id = typeof event.id === "string" ? event.id.trim() : "";
+  const id = isUuid(event.id) ? event.id.trim().toLowerCase() : "";
   if (!id) return { ok: false, status: 400, error: "Missing event id" };
   if (typeof event.version !== "number" || !Number.isInteger(event.version) || event.version < 0) {
     return { ok: false, status: 400, error: "version_required" };

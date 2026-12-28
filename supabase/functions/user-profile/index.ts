@@ -3,6 +3,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCors, validateAuth, errorResponse, successResponse, normalizeEmail, emailLikePattern } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+import { plainRecord } from "../_shared/inputGuards.ts";
+
+const MAX_SUBJECT_KEYS = 40;
 
 function omitAge(row: Record<string, unknown>) {
   const copy = { ...row };
@@ -58,42 +61,48 @@ serve(withCors(async (req) => {
       const { institute_type, subject_levels, subject_goals, first_name, last_name, nickname, school, avatar_url } = body;
 
       const validInstitutes = ["liceo_scientifico", "liceo_classico", "liceo_linguistico", "istituto_tecnico"];
-      if (institute_type && !validInstitutes.includes(institute_type)) {
-        return errorResponse("Tipo di istituto non valido", 400);
-      }
-
-      if (subject_levels && (typeof subject_levels !== "object" || subject_levels === null)) {
-        return errorResponse("Livelli materie non validi", 400);
-      }
-
-      if (subject_levels) {
-        for (const [, level] of Object.entries(subject_levels)) {
-          if (typeof level !== "number" || level < 2 || level > 10 || !Number.isInteger(level)) {
-            return errorResponse("I livelli devono essere numeri interi tra 2 e 10", 400);
-          }
+      // Ogni campo è uno scalare del tipo atteso: niente oggetti/array coerciti a
+      // stringa, niente chiavi extra. I campi non elencati qui non vengono mai scritti.
+      if (institute_type !== undefined && institute_type !== null && institute_type !== "") {
+        if (typeof institute_type !== "string" || !validInstitutes.includes(institute_type)) {
+          return errorResponse("Tipo di istituto non valido", 400);
         }
       }
 
-      if (subject_goals && (typeof subject_goals !== "object" || subject_goals === null)) {
-        return errorResponse("Obiettivi materie non validi", 400);
-      }
-      if (subject_goals) {
-        for (const [, goal] of Object.entries(subject_goals)) {
-          if (typeof goal !== "number" || goal < 6 || goal > 10 || !Number.isInteger(goal)) {
-            return errorResponse("Gli obiettivi devono essere numeri interi tra 6 e 10", 400);
-          }
-        }
+      let levels: Record<string, number> | null = null;
+      if (subject_levels !== undefined && subject_levels !== null) {
+        levels = plainRecord(subject_levels, {
+          maxKeys: MAX_SUBJECT_KEYS,
+          isValue: (v): v is number => typeof v === "number" && Number.isInteger(v) && v >= 2 && v <= 10,
+        });
+        if (!levels) return errorResponse("I livelli devono essere numeri interi tra 2 e 10", 400);
       }
 
+      let goals: Record<string, number> | null = null;
+      if (subject_goals !== undefined && subject_goals !== null) {
+        goals = plainRecord(subject_goals, {
+          maxKeys: MAX_SUBJECT_KEYS,
+          isValue: (v): v is number => typeof v === "number" && Number.isInteger(v) && v >= 6 && v <= 10,
+        });
+        if (!goals) return errorResponse("Gli obiettivi devono essere numeri interi tra 6 e 10", 400);
+      }
+
+      const textFields: Record<string, [unknown, number]> = {
+        first_name: [first_name, 50],
+        last_name: [last_name, 50],
+        nickname: [nickname, 30],
+        school: [school, 100],
+        avatar_url: [avatar_url, 500],
+      };
       const updateData: Record<string, unknown> = { updated_at: new Date().toISOString() };
       if (institute_type) updateData.institute_type = institute_type;
-      if (subject_levels) updateData.subject_levels = subject_levels;
-      if (subject_goals) updateData.subject_goals = subject_goals;
-      if (first_name !== undefined) updateData.first_name = String(first_name).slice(0, 50);
-      if (last_name !== undefined) updateData.last_name = String(last_name).slice(0, 50);
-      if (nickname !== undefined) updateData.nickname = String(nickname).slice(0, 30);
-      if (school !== undefined) updateData.school = String(school).slice(0, 100);
-      if (avatar_url !== undefined) updateData.avatar_url = String(avatar_url).slice(0, 500);
+      if (levels) updateData.subject_levels = levels;
+      if (goals) updateData.subject_goals = goals;
+      for (const [column, [raw, max]] of Object.entries(textFields)) {
+        if (raw === undefined || raw === null) continue;
+        if (typeof raw !== "string") return errorResponse("Campo non valido", 400);
+        updateData[column] = raw.slice(0, max);
+      }
 
       const { data: existing } = await supabase
         .from("user_profiles")
@@ -107,7 +116,7 @@ serve(withCors(async (req) => {
         await supabase.from("user_profiles").insert({
           user_id: userId,
           institute_type: institute_type || "liceo_scientifico",
-          subject_levels: subject_levels || {},
+          subject_levels: levels || {},
           ...updateData,
         });
       }

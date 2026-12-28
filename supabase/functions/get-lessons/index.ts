@@ -4,11 +4,14 @@ import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { ownerIds, ownsRecord } from "../_shared/ownership.ts";
 import { toLessonMeta } from "./lessonMeta.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+import { finiteInt, optionalUuid } from "../_shared/inputGuards.ts";
+
+const MAX_LESSON_INDEX = 10000;
 
 serve(withCors(async (req) => {
   try {
     const body = await req.json();
-    const { action, lessonIndex, contextId } = body;
+    const { action } = body;
 
     // Validate authentication and get userId
     const auth = await validateAuth(req, body);
@@ -18,6 +21,18 @@ serve(withCors(async (req) => {
 
     const rl = await checkRateLimit({ bucket: "get-lessons", identity: userId, windowSeconds: 60, max: 90 });
     if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
+
+    // contextId e lessonIndex finiscono in .eq(...): solo UUID e interi veri,
+    // mai oggetti, array o stringhe-operatore.
+    const ctxIdCheck = optionalUuid(body.contextId);
+    if (!ctxIdCheck.ok) return errorResponse("Identificativo non valido.", 400);
+    const contextId = ctxIdCheck.value;
+    let lessonIndex: number | undefined;
+    if (body.lessonIndex !== undefined) {
+      const idx = finiteInt(body.lessonIndex, 0, MAX_LESSON_INDEX);
+      if (idx === null) return errorResponse("Indice lezione non valido.", 400);
+      lessonIndex = idx;
+    }
 
     if (action === "get") {
       // Get all lessons, optionally filtered by context.

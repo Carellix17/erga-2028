@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { uuidOrNull } from "../_shared/inputGuards.ts";
 import { normalizeLanguage, languageDirective } from "../_shared/language.ts";
 import { fetchCognitiveProfile, buildCognitivePromptAddon } from "../_shared/cognitive.ts";
 import { callAIText } from "../_shared/ai.ts";
@@ -36,7 +37,7 @@ serve(withCors(async (req) => {
     const { action, contextId } = body;
     const language = normalizeLanguage(body.language);
 
-    if (!contextId || typeof contextId !== "string") {
+    if (!contextId || typeof contextId !== "string" || !uuidOrNull(contextId)) {
       return errorResponse("contextId richiesto", 400);
     }
 

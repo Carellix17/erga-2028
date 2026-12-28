@@ -9,6 +9,9 @@ import {
   validatePlanChanges,
 } from "./validate.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+import { uuidList } from "../_shared/inputGuards.ts";
+
+const MAX_DELETE_IDS = 200;
 
 // Object-level authz: context_id ed evaluation_id arrivano dal client e finiscono
 // in colonne senza vincolo di proprietà. Si accettano solo riferimenti a record
@@ -107,16 +110,16 @@ serve(withCors(async (req) => {
     }
 
     if (action === "delete" && events) {
-      if (!Array.isArray(events) || !events.every((id: unknown) => typeof id === "string")) {
-        return errorResponse("Elenco eventi non valido", 400);
-      }
-      if (events.length === 0) return successResponse({ success: true });
+      // Solo UUID veri (max 200): niente stringhe-operatore dentro .in("id", …).
+      const ids = uuidList(events, MAX_DELETE_IDS);
+      if (!ids) return errorResponse("Elenco eventi non valido", 400);
+      if (ids.length === 0) return successResponse({ success: true });
       // Delete events by id - ensure user owns the events.
       const { error } = await supabase
         .from("study_events")
         .delete()
         .eq("user_id", userId)
-        .in("id", events);
+        .in("id", ids);
 
       if (error) {
         console.error("Delete error:", error);
@@ -156,13 +159,14 @@ serve(withCors(async (req) => {
     if (action === "deleteByType" && typeof body.eventType === "string") {
       // Delete all matching event types for this user only.
       const allowedTypes = ["study", "test", "assignment"];
-      if (!allowedTypes.includes(body.eventType)) return errorResponse("Tipo non valido", 400);
+      const eventType: string = body.eventType;
+      if (!allowedTypes.includes(eventType)) return errorResponse("Tipo non valido", 400);
 
       const { error } = await supabase
         .from("study_events")
         .delete()
         .eq("user_id", userId)
-        .eq("event_type", body.eventType);
+        .eq("event_type", eventType);
 
       if (error) {
         console.error("DeleteByType error:", error);

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { optionalUuid } from "../_shared/inputGuards.ts";
 import { callAIText } from "../_shared/ai.ts";
 import { normalizeLanguage, languageDirective } from "../_shared/language.ts";
 import { logErrorDiag } from "../_shared/logRef.ts";
@@ -8,13 +9,18 @@ import { logErrorDiag } from "../_shared/logRef.ts";
 serve(withCors(async (req) => {
   try {
     const body = await req.json();
-    const { action, contextId, question, answer, history, questionNumber, maxQuestions: maxQuestionsBody, scores } = body;
+    const { action, contextId: rawContextId, question, answer, history, questionNumber, maxQuestions: maxQuestionsBody, scores } = body;
     const language = normalizeLanguage(body.language);
     const auth = await validateAuth(req, body);
     const { userId, userEmail, supabase } = auth;
 
     const rl = await checkRateLimit({ bucket: "interrogazione", identity: userId, windowSeconds: 60, max: 15 });
     if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
+
+    // L'id finisce in .eq(...): solo UUID (mai oggetti, array o stringhe-operatore).
+    const ctxIdCheck = optionalUuid(rawContextId);
+    if (!ctxIdCheck.ok) return errorResponse("Identificativo non valido.", 400);
+    const contextId = ctxIdCheck.value;
 
     if (!action) return errorResponse("Missing action", 400);
 

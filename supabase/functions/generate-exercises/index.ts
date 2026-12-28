@@ -6,6 +6,7 @@ import { callAIText } from "../_shared/ai.ts";
 import { fetchCognitiveProfile, buildCognitivePromptAddon } from "../_shared/cognitive.ts";
 import { normalizeLanguage, languageDirective } from "../_shared/language.ts";
 import { logErrorDiag } from "../_shared/logRef.ts";
+import { uuidList, uuidOrNull } from "../_shared/inputGuards.ts";
 
 function extractJsonArray(raw: string): unknown[] {
   let cleaned = raw.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
@@ -105,10 +106,12 @@ function validateAndShuffleExercises(exercises: unknown[]): unknown[] {
   return out;
 }
 
+const MAX_LESSON_IDS = 100;
+
 serve(withCors(async (req) => {
   try {
     const body = await req.json();
-    const { contextId, lessonIds, count } = body;
+    const { contextId: rawContextId, lessonIds: rawLessonIds, count } = body;
     const language = normalizeLanguage(body.language);
     const requestedCount = Math.min(20, Math.max(1, Math.round(Number(count) || 10)));
     const auth = await validateAuth(req, body);
@@ -117,7 +120,16 @@ serve(withCors(async (req) => {
     const rl = await checkRateLimit({ bucket: "generate-exercises", identity: userId, windowSeconds: 60, max: 10 });
     if (!rl.allowed) return rateLimitResponse(rl.retryAfterSeconds);
 
-    if (!contextId) return errorResponse("Missing contextId", 400);
+    if (!rawContextId) return errorResponse("Missing contextId", 400);
+    // Solo UUID: contextId e lessonIds finiscono in .eq/.in e in exercise_jobs.lesson_ids.
+    const contextId = uuidOrNull(rawContextId);
+    if (!contextId) return errorResponse("Identificativo non valido.", 400);
+    let lessonIds: string[] | undefined;
+    if (rawLessonIds !== undefined && rawLessonIds !== null) {
+      const list = uuidList(rawLessonIds, MAX_LESSON_IDS);
+      if (!list) return errorResponse("Elenco lezioni non valido.", 400);
+      lessonIds = list;
+    }
 
     // Object-level authz: il percorso deve essere dell'utente della sessione,
     // anche quando si passano solo lessonIds (prima il contextId finiva nel
