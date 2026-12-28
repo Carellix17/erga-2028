@@ -147,6 +147,16 @@ Vedi `CLAUDE.md` → "Backlog: discussed, deliberately deferred" per il dettagli
 
 Dal più recente. Ogni voce dice cosa è stato fatto, cosa è andato storto e cosa resta da provare. Non cancellare le voci vecchie: aggiungerne una nuova. Dettagli tecnici in `CLAUDE.md` → "Session reports".
 
+### 28/12/2026 — Query con input utente e privilegi minimi (PR #177)
+
+**Cosa si è fatto.** Si sono riviste tutte le query che toccano input dell'utente. L'app parla al database solo con supabase-js (valori sempre parametrizzati): non c'era SQL costruito a stringhe, nessun `.or()`/`.filter()` con testo libero, le funzioni SQL (`apply_plan_changes`, `check_rate_limit`) usano parametri tipizzati. Quindi niente da riscrivere, solo rinforzi: i nomi di tabella passati a `linkLegacyRow` e a `ownedIds`/`ownsRecord` ora sono in lista chiusa; il pattern LIKE dell'email viene da un solo helper (`_shared/likePattern.ts`); `delete-context` rifiuta con 400 un `contextId` che non è un UUID. Test nuovi: `src/test/authz/sqlInjection.test.ts` (payload ostili contro gli handler veri e guardie sul sorgente) e `src/test/leastPrivilege.migration.test.ts`.
+
+**Applicato online (con OK esplicito).** Migrazione `least_privilege_grants` (file `20261228090000`): prima `authenticated` aveva `TRUNCATE`/`REFERENCES`/`TRIGGER` su 23 tabelle, dopo 0 (verificato sul catalogo); nessuna funzione `SECURITY DEFINER` era senza `search_path`. Edge Function ridistribuite: `delete-context` v10, `cognitive-profile` v9, `send-welcome-email` v6; controllato solo che senza credenziali rispondano 401.
+
+**Cosa è andato storto / limiti.** `bunx` ha riscritto `bun.lock` (ripristinato, installato con `npm ci`). Il primo test importava `_shared/auth.ts` e portava i tipi Deno nel controllo TypeScript dell'app: l'helper è stato spostato in un file senza dipendenze. Le copie online dei file condivisi sono versioni senza commenti: `_shared/auth.ts` online non riesporta `emailLikePattern` da `likePattern.ts` (lo definisce da sé), il repo sì. Le Edge Function usano ancora la service role (bypassa la RLS): non esiste un ruolo più stretto praticabile, la difesa resta nei controlli di proprietà. Gli update in `generate-lessons` con solo `.eq("id", contextId)` sono rimasti così (id già verificato prima; scoparli per `user_id` romperebbe le righe legacy con email).
+
+**Da provare.** Voce 9 della sezione 8.
+
 ### 27/12/2026 — Controllo dei permessi lato server (PR #168, #169, #170)
 
 **Cosa si è fatto.** Si sono controllate tutte le Edge Function, le funzioni SQL e gli accessi riservati, confrontando il codice con il database vero su Supabase (solo letture). Nell'app non esiste un ruolo "admin": le parti riservate sono gli endpoint con chiave segreta, le funzioni SQL solo per il server e l'azione interna di `extract-pdf`.
@@ -187,7 +197,7 @@ Dal più recente. Ogni voce dice cosa è stato fatto, cosa è andato storto e co
 
 ## 8. Prove pratiche in sospeso
 
-Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app pubblicata, email vere). Aggiornato il 27/12/2026. **Regola per ogni assistente: all'inizio di una sessione che tocca sicurezza, autenticazione o email, ricorda all'utente le voci ancora aperte; quando una voce è fatta, segnala l'esito qui (data e risultato) senza cancellarla.** Non scrivere mai segreti in chat o nel repo.
+Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app pubblicata, email vere). Aggiornato il 28/12/2026. **Regola per ogni assistente: all'inizio di una sessione che tocca sicurezza, autenticazione o email, ricorda all'utente le voci ancora aperte; quando una voce è fatta, segnala l'esito qui (data e risultato) senza cancellarla.** Non scrivere mai segreti in chat o nel repo.
 
 | # | Prova | Stato |
 |---|---|---|
@@ -205,6 +215,7 @@ Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app 
 | 6 | Gli utenti già Pro (`is_beta_tester=true` o abbonamento attivo) restano Pro e possono salvare i campi Pro del piano. | aperta |
 | 7 | CI: `bun install --frozen-lockfile` fallisce perché `bun.lock` è indietro rispetto a `package.json` (manca `motion`). Controllare che il workflow `frontend.yml` sia verde. | aperta |
 | 8 | Confronto sistematico tra il catalogo del database online e `supabase/migrations/` (altre protezioni, es. `20260524*`, `20260703*`, potrebbero mancare). Si può chiedere a Claude di farlo in sola lettura. | aperta |
+| 9 | Dopo la PR #177: dall'app, **eliminare un percorso**, completare l'onboarding cognitivo e registrare un account di prova (poi leggere i log di `send-welcome-email`). Online girano `delete-context` v10, `cognitive-profile` v9, `send-welcome-email` v6; finora provato solo il 401 senza credenziali. | aperta |
 
 Dopo ogni merge che cambia il frontend ricorda di premere "Publish" su Lovable.
 
