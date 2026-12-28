@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
+import { isUuid } from "../_shared/ownership.ts";
 
 serve(withCors(async (req) => {
   try {
@@ -75,6 +76,10 @@ serve(withCors(async (req) => {
     }
 
     // Delete a specific context
+    if ((action === "delete" || action === "removeFile") && contextId !== undefined && !isUuid(contextId)) {
+      return errorResponse("Identificativo non valido.", 400);
+    }
+
     if (action === "delete" && contextId) {
       console.log(`Deleting context ${logRef(contextId)} for user ${logRef(userId)}`);
 

@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
+import { emailLikePattern } from '../_shared/likePattern.ts'
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return '***'
@@ -74,7 +75,7 @@ Deno.serve(async (req) => {
   const recipient = user.email
   const templateName = 'welcome'
   // ILIKE ignores case; escape pattern characters so the address match stays exact.
-  const recipientPattern = recipient.toLowerCase().replace(/[\\%_]/g, '\\$&')
+  const recipientPattern = emailLikePattern(recipient.toLowerCase())
 
   try {
     const { data: sentWelcome, error: lookupError } = await supabase

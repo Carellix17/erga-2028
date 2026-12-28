@@ -15,6 +15,19 @@ type Db = any;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Tabelle su cui `ownedIds`/`ownsRecord` possono essere chiamate. L'identificatore
+ * di tabella non deve mai arrivare dal client: lista chiusa, controllata a runtime.
+ */
+export const OWNERSHIP_TABLES = ["study_contexts", "evaluations", "mini_lessons", "exercise_jobs"] as const;
+export type OwnershipTable = (typeof OWNERSHIP_TABLES)[number];
+
+export function assertOwnershipTable(table: string): asserts table is OwnershipTable {
+  if (!(OWNERSHIP_TABLES as readonly string[]).includes(table)) {
+    throw new Error(`Tabella non ammessa per il controllo di proprietà: ${String(table)}`);
+  }
+}
+
 export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID_RE.test(value.trim());
 }
@@ -52,6 +65,7 @@ export async function ownedIds(
   owners: string[],
   options: OwnerColumnOptions = {},
 ): Promise<Set<string>> {
+  assertOwnershipTable(table);
   const wanted = [...new Set(ids.filter(isUuid).map((id) => id.trim().toLowerCase()))];
   const ownerList = options.uuidOwners ? owners.filter(isUuid) : owners;
   if (wanted.length === 0 || ownerList.length === 0) return new Set();
