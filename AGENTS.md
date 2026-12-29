@@ -233,6 +233,9 @@ Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app 
 | 8 | Confronto sistematico tra il catalogo del database online e `supabase/migrations/` (altre protezioni, es. `20260524*`, `20260703*`, potrebbero mancare). Si può chiedere a Claude di farlo in sola lettura. | aperta |
 | 9 | **Benvenuto con nome "cattivo"** (dopo PR #181) — registrare un account di prova con nome `{{7*7}} <b>x</b>` (e la stessa registrazione con un nome normale) e controllare l'email di benvenuto: il nome deve comparire come testo letterale, mai come 49 né in grassetto. Richiede che l'invio email funzioni (vedi voce 1 per le email di Auth; il benvenuto passa da `send-welcome-email` con Resend). Non provato online: il deploy è stato verificato solo senza credenziali (401). | aperta |
 | 10 | **Anteprima email** — solo se imposti `EMAIL_PREVIEW_KEY` (voce 2): chiamare `auth-email-hook/preview` con tipo `constructor` deve rispondere 400 "Unknown email type", e con `signup` deve restituire l'HTML. | aperta, bassa priorità |
+| 11 | **Smoke test dopo il deploy del `nosniff`** (23 funzioni, 29/12/2026): nell'app pubblicata salvare il profilo, aprire una lezione, scrivere in chat, caricare un file. Se qualcosa si rompe, guardare i log della funzione. | aperta |
+| 12 | **CSP dopo il Publish** (PR #183): aprire l'app con la console del browser e cercare errori `Content Security Policy` (font, immagini dei corsi, avatar, grafici). Il widget "codice" non funziona per scelta. | aperta |
+| 13 | **Revocare il token Supabase** creato per la CLI (Dashboard → Account → Access Tokens). | aperta |
 
 Dopo ogni merge che cambia il frontend ricorda di premere "Publish" su Lovable.
 

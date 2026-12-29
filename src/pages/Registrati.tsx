@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { displayText } from "@/lib/safeText";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, Brain, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ export default function Registrati() {
     if (error) {
       toast({
         title: t("login.errorTitle"),
-        description: error.message,
+        description: displayText(error.message, 300),
         variant: "destructive",
       });
       setIsSubmitting(false);
@@ -106,7 +107,7 @@ export default function Registrati() {
         title: `Errore ${providerLabel}`,
         description:
           error instanceof Error
-            ? error.message
+            ? displayText(error.message, 300)
             : `Impossibile collegarsi a ${providerLabel}`,
         variant: "destructive",
       });
@@ -123,7 +124,13 @@ export default function Registrati() {
           </div>
           <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">{t("signup.checkEmail")}</h2>
           <p className="text-muted-foreground text-sm">
-            <Trans i18nKey="signup.confirmSent" values={{ email }} components={{ 1: <strong /> }} />
+            <Trans
+              i18nKey="signup.confirmSent"
+              values={{ email: displayText(email, 254) }}
+              tOptions={{ interpolation: { escapeValue: true } }}
+              shouldUnescape
+              components={{ 1: <strong /> }}
+            />
           </p>
           <Button variant="outline" onClick={() => navigate("/login")} className="mt-4">
             {t("signup.backToLogin")}

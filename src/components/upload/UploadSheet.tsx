@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+import { errorMessage } from "@/lib/safeText";
 import { FileUp, X, FileText, Loader2, Globe, Search, Camera, ImageIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -339,7 +340,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
       await sleep(450);
       pathCreatedNotice.show("success", "Percorso creato", "Nuovo percorso creato con successo");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Errore nella preparazione del percorso";
+      const message = errorMessage(error, "Errore nella preparazione del percorso");
       const rejected = isUnsuitableMaterialError(message);
       toast({ title: rejected ? "Generazione impossibile" : "Errore", description: rejected ? UNSUITABLE_MATERIAL_MESSAGE : message, variant: "destructive" });
     } finally {
@@ -387,7 +388,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
           return contextId;
         } catch (error) {
           console.error("Image upload error:", error);
-          toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nel caricamento", variant: "destructive" });
+          toast({ title: "Errore", description: errorMessage(error, "Errore nel caricamento"), variant: "destructive" });
           return null;
         } finally {
           setIsUploading(false);
@@ -435,7 +436,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
           return searchData.contextId as string;
         } catch (error) {
           console.error("Web search error:", error);
-          toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nella ricerca", variant: "destructive" });
+          toast({ title: "Errore", description: errorMessage(error, "Errore nella ricerca"), variant: "destructive" });
           return null;
         } finally {
           setIsSearching(false);
@@ -468,7 +469,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
       setCandidates(data.candidates ?? []);
     } catch (error) {
       console.error("Web candidates error:", error);
-      toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nella ricerca", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(error, "Errore nella ricerca"), variant: "destructive" });
     } finally {
       setIsSearching(false);
       setUploadStatus("");
@@ -534,7 +535,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
           return latestContextId;
         } catch (error) {
           console.error("Upload error:", error);
-          toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nel caricamento", variant: "destructive" });
+          toast({ title: "Errore", description: errorMessage(error, "Errore nel caricamento"), variant: "destructive" });
           return null;
         } finally {
           setIsUploading(false);
@@ -584,7 +585,7 @@ export function UploadSheet({ open, onOpenChange, onUpload, uploadedFiles, onFil
       onFileDeleted?.();
     } catch (error) {
       console.error("Attach error:", error);
-      toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nell'aggiunta", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(error, "Errore nell'aggiunta"), variant: "destructive" });
     } finally {
       setIsAttaching(false);
       setUploadStatus("");

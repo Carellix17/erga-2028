@@ -1,3 +1,4 @@
+import { safeLinkHref } from "@/lib/safeUrl";
 import { supabase } from "@/integrations/supabase/client";
 
 const clientToken = import.meta.env.VITE_PAYMENTS_CLIENT_TOKEN as string | undefined;
@@ -47,6 +48,7 @@ export async function openCustomerPortal(): Promise<void> {
   const { data, error } = await supabase.functions.invoke("customer-portal", {
     body: { environment: getPaddleEnvironment() },
   });
-  if (error || !data?.url) throw new Error("portal_unavailable");
-  window.open(data.url, "_blank", "noopener,noreferrer");
+  const url = safeLinkHref(data?.url);
+  if (error || !url || !url.startsWith("https://")) throw new Error("portal_unavailable");
+  window.open(url, "_blank", "noopener,noreferrer");
 }

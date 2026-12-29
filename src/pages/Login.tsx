@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { displayText, errorMessage } from "@/lib/safeText";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -104,14 +105,14 @@ export default function Login() {
         setFormError(
           error.message === "Invalid login credentials"
             ? t("login.invalidCreds")
-            : error.message,
+            : displayText(error.message, 300),
         );
         toast({
           title: t("login.errorTitle"),
           description:
             error.message === "Invalid login credentials"
               ? t("login.invalidCreds")
-              : error.message,
+              : displayText(error.message, 300),
           variant: "destructive",
         });
         setIsSubmitting(false);
@@ -120,7 +121,7 @@ export default function Login() {
       // stato auth e nel frattempo i pulsanti restano bloccati (niente doppi invii).
     } catch (error: unknown) {
       setFormError(
-        error instanceof Error ? error.message : t("login.errorTitle"),
+        errorMessage(error, t("login.errorTitle")),
       );
       setIsSubmitting(false);
     }
@@ -147,7 +148,7 @@ export default function Login() {
       toast({
         title: t("login.errorTitle"),
         description:
-          error instanceof Error ? error.message : t("login.errorTitle"),
+          errorMessage(error, t("login.errorTitle")),
         variant: "destructive",
       });
     } finally {
@@ -179,7 +180,7 @@ export default function Login() {
         title: `Errore ${providerLabel}`,
         description:
           error instanceof Error
-            ? error.message
+            ? displayText(error.message, 300)
             : `Impossibile collegarsi a ${providerLabel}`,
         variant: "destructive",
       });

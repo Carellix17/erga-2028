@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { errorMessage } from "@/lib/safeText";
 import {
   Trash2, FileText, Loader2, FolderOpen, ChevronLeft, ChevronRight,
   Plus, FileType2, FileDown, Globe, Image as ImageIcon, PackageOpen, Presentation,
@@ -77,7 +78,7 @@ export function FileManager({ onFileDeleted, onAttachFiles, attaching, focusCont
       if (openContextId === deleteContextTarget.id) setOpenContextId(null);
       onFileDeleted();
     } catch (error) {
-      toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nell'eliminazione", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(error, "Errore nell'eliminazione"), variant: "destructive" });
     } finally {
       setDeleteContextTarget(null);
     }
@@ -98,7 +99,7 @@ export function FileManager({ onFileDeleted, onAttachFiles, attaching, focusCont
       if (wasDeleted) setOpenContextId(null);
       onFileDeleted();
     } catch (error) {
-      toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nella rimozione", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(error, "Errore nella rimozione"), variant: "destructive" });
     } finally {
       setDeleteFileTarget(null);
     }

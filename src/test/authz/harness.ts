@@ -45,6 +45,7 @@ export interface CallResult {
   status: number;
   json: unknown;
   text: string;
+  headers: Headers;
 }
 
 export interface Scenario {
@@ -120,7 +121,7 @@ export async function newScenario(): Promise<Scenario> {
       try {
         json = JSON.parse(text);
       } catch { /* risposta non JSON (es. SSE) */ }
-      return { status: res.status, json, text };
+      return { status: res.status, json, text, headers: res.headers };
     },
   };
 }
