@@ -3,6 +3,7 @@ import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { sendEmail } from '../resend.ts'
 import { TEMPLATES } from './registry.ts'
+import { pickOwn, sanitizeTemplateData } from '../emailSafe.ts'
 
 // Server-only: reads RESEND_API_KEY. Import from edge functions only — never
 // expose sending to the browser.
@@ -44,7 +45,7 @@ export async function sendTemplateEmail(
   to: string,
   options: SendTemplateEmailOptions = {}
 ): Promise<SendTemplateEmailResult> {
-  const template = TEMPLATES[templateName]
+  const template = pickOwn(TEMPLATES, templateName)
   if (!template) {
     throw new Error(
       `Template '${templateName}' not found. Available: ${Object.keys(TEMPLATES).join(', ')}`
@@ -69,7 +70,8 @@ export async function sendTemplateEmail(
     return { sent: false, reason: 'recipient_suppressed' }
   }
 
-  const templateData = options.templateData ?? {}
+  // I dati sono solo valori primitivi: mai oggetti/array che diventino props del template.
+  const templateData = sanitizeTemplateData(options.templateData)
   const element = React.createElement(template.component, templateData)
   const html = await renderAsync(element)
   const text = await renderAsync(element, { plainText: true })

@@ -1,6 +1,7 @@
 /// <reference types="npm:@types/react@18.3.1" />
 
 import * as React from 'npm:react@18.3.1'
+import { mailtoHref } from '../emailSafe.ts'
 
 import {
   Body,
@@ -44,7 +45,7 @@ export const SignupEmail = ({
         </Text>
         <Text style={text}>
           Please confirm your email address (
-          <Link href={`mailto:${recipient}`} style={link}>
+          <Link href={mailtoHref(recipient)} style={link}>
             {recipient}
           </Link>
           ) by clicking the button below:

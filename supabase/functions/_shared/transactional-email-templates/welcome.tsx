@@ -14,6 +14,7 @@ import {
   Text,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
+import { safeTemplateText } from '../emailSafe.ts'
 
 interface WelcomeEmailProps {
   siteName?: string
@@ -30,7 +31,9 @@ const WelcomeEmail = ({
   siteName = 'Erga',
   siteUrl = 'https://erga-learning.app',
   name,
-}: WelcomeEmailProps) => (
+}: WelcomeEmailProps) => {
+  const safeName = safeTemplateText(name)
+  return (
   <Html lang="it" dir="ltr">
     <Head>
       <style>{darkModeCss}</style>
@@ -41,7 +44,7 @@ const WelcomeEmail = ({
         <Section style={hero}>
           <Text style={logo}>{siteName}</Text>
           <Heading style={h1}>
-            {name ? `Ciao ${name},` : 'Ciao,'}
+            {safeName ? <>Ciao {safeName},</> : 'Ciao,'}
           </Heading>
           <Text style={lead}>
             Benvenuto nel posto dove il tuo materiale diventa un percorso.
@@ -86,7 +89,8 @@ const WelcomeEmail = ({
       </Container>
     </Body>
   </Html>
-)
+  )
+}
 
 function Step({
   number,
