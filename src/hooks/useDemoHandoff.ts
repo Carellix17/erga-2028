@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { displayText } from "@/lib/safeText";
 
 export const DEMO_STORAGE_KEY = "erga_demo_state";
 
@@ -21,11 +22,37 @@ export interface DemoState {
   completedAt: string;
 }
 
+const HEX_KEYS = ["log_score", "mem_score", "foc_score", "voc_score", "ans_score", "app_score"] as const;
+
+/** Valida lo stato letto da localStorage: dato non fidato, mai un cast. */
+export function parseDemoState(value: unknown): DemoState | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const topic = displayText(v.topic, 200);
+  const completedAt = displayText(v.completedAt, 40);
+  if (!topic || !completedAt) return null;
+  const hex = v.hexagon;
+  if (typeof hex !== "object" || hex === null || Array.isArray(hex)) return null;
+  const hexagon = {} as DemoHexagon;
+  for (const key of HEX_KEYS) {
+    const n = (hex as Record<string, unknown>)[key];
+    if (typeof n !== "number" || !Number.isFinite(n)) return null;
+    hexagon[key] = Math.min(100, Math.max(0, n));
+  }
+  const state: DemoState = { topic, hexagon, completedAt };
+  const title = displayText(v.courseTitle, 200);
+  if (title) state.courseTitle = title;
+  if (typeof v.completedLessons === "number" && Number.isInteger(v.completedLessons) && v.completedLessons >= 0) {
+    state.completedLessons = Math.min(v.completedLessons, 1000);
+  }
+  return state;
+}
+
 export function readDemoState(): DemoState | null {
   try {
     const raw = localStorage.getItem(DEMO_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as DemoState;
+    if (!raw || raw.length > 20_000) return null;
+    return parseDemoState(JSON.parse(raw));
   } catch {
     return null;
   }

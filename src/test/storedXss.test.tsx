@@ -174,12 +174,12 @@ describe("guardie sul sorgente", () => {
   }
   const files = walk(path.join(ROOT, "src"));
 
-  it("dangerouslySetInnerHTML solo nei due punti verificati", () => {
+  it("dangerouslySetInnerHTML solo nel blocco <style> dei grafici", () => {
     const hits = files
       .filter((f) => /dangerouslySetInnerHTML/.test(readFileSync(f, "utf8")))
       .map((f) => path.relative(ROOT, f))
       .sort();
-    expect(hits).toEqual(["src/components/demo/DemoFlow.tsx", "src/components/ui/chart.tsx"]);
+    expect(hits).toEqual(["src/components/ui/chart.tsx"]);
   });
 
   it("nessun innerHTML/outerHTML/insertAdjacentHTML/document.write nel client", () => {
@@ -193,13 +193,6 @@ describe("guardie sul sorgente", () => {
       .filter((f) => /^import\s(?!type)[^\n]*from\s*["']react-markdown["']|rehype-raw|allowDangerousHtml/.test(readFileSync(f, "utf8")))
       .map((f) => path.relative(ROOT, f));
     expect(offenders).toEqual([]);
-  });
-
-  it("DemoFlow esegue l'escape prima di dangerouslySetInnerHTML", () => {
-    const s = readFileSync(path.join(ROOT, "src/components/demo/DemoFlow.tsx"), "utf8");
-    const block = s.slice(s.indexOf("dangerouslySetInnerHTML"), s.indexOf("dangerouslySetInnerHTML") + 600);
-    for (const ch of ["&amp;", "&lt;", "&gt;", "&quot;", "&#39;"]) expect(block).toContain(ch);
-    expect(block.indexOf("&amp;")).toBeLessThan(block.indexOf("<strong"));
   });
 
   it("gli <img src> dinamici del client passano da safeImageSrc", () => {
