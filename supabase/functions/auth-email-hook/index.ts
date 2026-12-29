@@ -114,7 +114,7 @@ async function handlePreview(req: Request): Promise<Response> {
     })
   }
 
-  const sampleData = SAMPLE_DATA[type] || {}
+  const sampleData = pickOwn(SAMPLE_DATA as Record<string, object>, type) || {}
   const html = await renderAsync(React.createElement(EmailTemplate, sampleData))
 
   return new Response(html, {
