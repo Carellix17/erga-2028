@@ -1,6 +1,7 @@
 /// <reference types="npm:@types/react@18.3.1" />
 
 import * as React from 'npm:react@18.3.1'
+import { mailtoHref } from '../emailSafe.ts'
 
 import {
   Body,
@@ -42,11 +43,11 @@ export const EmailChangeEmail = ({
         <Heading style={h1}>Confirm your email change</Heading>
         <Text style={text}>
           You requested to change your email address for {siteName} from{' '}
-          <Link href={`mailto:${oldEmail}`} style={link}>
+          <Link href={mailtoHref(oldEmail)} style={link}>
             {oldEmail}
           </Link>{' '}
           to{' '}
-          <Link href={`mailto:${newEmail}`} style={link}>
+          <Link href={mailtoHref(newEmail)} style={link}>
             {newEmail}
           </Link>
           .

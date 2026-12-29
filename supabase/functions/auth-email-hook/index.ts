@@ -11,6 +11,7 @@ import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
 import { checkRateLimit, rateLimitResponse, hashIp } from '../_shared/rateLimit.ts'
 import { timingSafeEqualStrings } from '../_shared/secretCompare.ts'
+import { pickOwn } from '../_shared/emailSafe.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -104,16 +105,16 @@ async function handlePreview(req: Request): Promise<Response> {
     })
   }
 
-  const EmailTemplate = EMAIL_TEMPLATES[type]
+  const EmailTemplate = pickOwn(EMAIL_TEMPLATES, type)
 
   if (!EmailTemplate) {
-    return new Response(JSON.stringify({ error: `Unknown email type: ${type}` }), {
+    return new Response(JSON.stringify({ error: 'Unknown email type' }), {
       status: 400,
       headers: { ...previewCorsHeaders, 'Content-Type': 'application/json' },
     })
   }
 
-  const sampleData = SAMPLE_DATA[type] || {}
+  const sampleData = pickOwn(SAMPLE_DATA as Record<string, object>, type) || {}
   const html = await renderAsync(React.createElement(EmailTemplate, sampleData))
 
   return new Response(html, {
