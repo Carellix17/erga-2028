@@ -13,7 +13,7 @@ import { cn } from"@/lib/utils";
 import { useAuth } from"@/contexts/AuthContext";
 import { useToast } from"@/hooks/use-toast";
 import { supabase } from"@/integrations/supabase/client";
-import ReactMarkdown from"react-markdown";
+import { SafeMarkdown } from"@/components/SafeMarkdown";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from"@/components/ui/dialog";
 import { currentLanguage } from "@/i18n";
 import { readA11ySettings } from "@/contexts/AccessibilityContext";
@@ -652,7 +652,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  <p className="label-large font-semibold tracking-tight text-foreground">Considerazioni finali del Tutor</p>
  </div>
  <div className="body-medium prose prose-sm max-w-none prose-p:my-2 prose-strong:font-semibold text-foreground">
- <ReactMarkdown>{finalReport.considerations}</ReactMarkdown>
+ <SafeMarkdown>{finalReport.considerations}</SafeMarkdown>
  </div>
  </div>
  </div>
@@ -730,7 +730,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  </span>
  </div>
  <div className={cn("body-medium prose prose-sm max-w-none prose-p:my-2 prose-strong:font-semibold prose-strong:text-inherit prose-em:italic prose-ul:my-2 prose-ol:my-2 prose-li:my-0.5", item.type === "answer" && "text-primary-foreground")}>
- <ReactMarkdown
+ <SafeMarkdown
  components={{
  p: ({ children }) => <p className="my-2 whitespace-pre-wrap">{children}</p>,
  strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
@@ -747,7 +747,7 @@ export function InterrogazioneView({ contextId, contextName, onSessionStart }: I
  }}
  >
  {item.content}
- </ReactMarkdown>
+ </SafeMarkdown>
  </div>
  </div>
  ))}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { safeImageSrc } from "@/lib/safeUrl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Camera, UserCircle2, Hexagon, LogOut, Settings, Crown, Zap, Brain, Loader2 } from "lucide-react";
@@ -149,8 +150,8 @@ export function ProfileView({ onOpenCognitive }: ProfileViewProps = {}) {
             aria-label="Cambia foto profilo"
             className="w-24 h-24 rounded-media overflow-hidden bg-primary-container flex items-center justify-center shadow-level-2 transition-all duration-200 ease-m3-emphasized active:scale-95 relative group"
           >
-            {avatarPreview ? (
-              <img src={avatarPreview} alt="Foto profilo utente" className="w-full h-full object-cover" />
+            {safeImageSrc(avatarPreview) ? (
+              <img src={safeImageSrc(avatarPreview) ?? undefined} referrerPolicy="no-referrer" alt="Foto profilo utente" className="w-full h-full object-cover" />
             ) : (
               <UserCircle2 className="w-12 h-12 text-brand-deep" aria-hidden="true" />
             )}

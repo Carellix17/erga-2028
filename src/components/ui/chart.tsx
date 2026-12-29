@@ -58,8 +58,13 @@ const ChartContainer = React.forwardRef<
 });
 ChartContainer.displayName ="Chart";
 
+/** Valori ammessi dentro il <style> iniettato: mai `}`, `;`, `<`, `/*` o `url(`. */
+const SAFE_CSS_IDENT = /^[a-zA-Z0-9_-]+$/;
+const SAFE_CSS_COLOR = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+|(?:hsl|hsla|rgb|rgba|oklch|oklab|lab|lch|hwb|color)\([0-9a-zA-Z\s.,%/+-]*\)|var\(--[a-zA-Z0-9_-]+\))$/;
+
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
- const colorConfig = Object.entries(config).filter(([_, config]) => config.theme || config.color);
+ if (!SAFE_CSS_IDENT.test(id)) return null;
+ const colorConfig = Object.entries(config).filter(([key, config]) => SAFE_CSS_IDENT.test(key) && (config.theme || config.color));
 
  if (!colorConfig.length) {
  return null;
@@ -75,7 +80,7 @@ ${prefix} [data-chart=${id}] {
 ${colorConfig
  .map(([key, itemConfig]) => {
  const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
- return color ? ` --color-${key}: ${color};` : null;
+ return color && SAFE_CSS_COLOR.test(color.trim()) ? ` --color-${key}: ${color.trim()};` : null;
  })
  .join("\n")}
 }
