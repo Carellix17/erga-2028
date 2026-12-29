@@ -147,6 +147,32 @@ Vedi `CLAUDE.md` → "Backlog: discussed, deliberately deferred" per il dettagli
 
 Dal più recente. Ogni voce dice cosa è stato fatto, cosa è andato storto e cosa resta da provare. Non cancellare le voci vecchie: aggiungerne una nuova. Dettagli tecnici in `CLAUDE.md` → "Session reports".
 
+### 29/12/2026 — Controllo dei template lato server (PR #181)
+
+**Cosa si è fatto.** Si è cercato in tutte le Edge Function qualsiasi punto in cui un testo diventa HTML o email: motori di template, `eval`, `new Function`, `dangerouslySetInnerHTML`, sostituzioni di `{{ }}` a stringa. L'obiettivo: il contenuto scritto dall'utente non deve mai diventare codice del template né un'espressione, solo dato.
+
+**Risultato.** Nessuna falla sfruttabile. Non c'è nessun motore di template e nessuna funzione di valutazione lato server: le email (conferma registrazione, password dimenticata, link magico, cambio email, benvenuto) usano modelli fissi in React Email, e i valori dell'utente (nome, indirizzi) entrano solo come dati che React rende innocui (`<` e `>` diventano testo). Gli oggetti dell'oggetto email sono stringhe fisse. Lato app, `DemoFlow` neutralizza `& < >` prima di mostrare il testo; `CodeRunnerWidget` esegue il codice scritto dall'utente in un Worker per scelta (è il limite già noto, non toccato).
+
+**Cosa è stato aggiunto (difese in più)**
+- Nuovo `_shared/emailSafe.ts`: la scelta del modello usa solo chiavi proprie (un tipo di email chiamato `constructor` o `__proto__` ora risulta "sconosciuto"); ai modelli arrivano solo valori semplici (testo, numeri, sì/no), mai oggetti o elenchi; i link `mailto:` sono codificati; il nome nel benvenuto è pulito da caratteri di controllo e limitato in lunghezza.
+- `auth-email-hook` non ripete più nell'errore il tipo ricevuto.
+- Test nuovi: `src/test/emailTemplateInjection.test.ts` (24). Frasi come `{{7*7}}`, `${7*7}`, `<%= 7*7 %>`, `<script>` restano testo e non diventano mai 49 né codice; un controllo sul sorgente vieta `eval`, `new Function`, `dangerouslySetInnerHTML` e motori di template nelle funzioni. Il pacchetto delle email non è installato nel repo, quindi nei test è sostituito da un finto equivalente (`src/test/authz/stubs/reactEmail.tsx`) che usa lo stesso meccanismo di escape di React.
+- `CLAUDE.md`: nuova sezione "Server-side templates".
+
+**Già in produzione (con l'ok esplicito del proprietario).** `auth-email-hook` v8 e `send-welcome-email` v7, tutte e due con la stessa impostazione JWT di prima. Prove dopo il deploy: senza credenziali `send-welcome-email` risponde 401; `auth-email-hook` con una chiamata non firmata risponde 500 "Server configuration error" (manca ancora `SEND_EMAIL_HOOK_SECRET`, vedi §8 voce 1); l'anteprima senza chiave risponde 401. PR #181 unita in `main`.
+
+**Errori e limiti**
+- Con gli strumenti MCP un deploy riscrive **tutti** i file della funzione: si sono ricopiate le versioni online (senza commenti) più i file nuovi o cambiati. Il file `index.ts` di `send-welcome-email` non è cambiato. Possibile errore di trascrizione, ma i controlli dopo il deploy sono andati come previsto.
+- Confrontando i test con il codice vecchio, è fallito solo il controllo sul sorgente: i test che rendono le email non avrebbero da soli segnalato un ritorno al vecchio modo di scegliere il modello.
+- `bun run typecheck` mostra ancora l'errore di prima in `noClientSecrets.test.ts`; `appShellDesignSystem` (font Geist) fallisce anche senza queste modifiche.
+- I percorsi di successo e di errore 400 con una sessione o un segreto veri non sono stati provati online; non è stata inviata nessuna email vera.
+- Nessuna modifica al frontend: su Lovable non serve premere Publish.
+
+**Prove pratiche ancora da fare (a carico del proprietario)**
+1. Impostare `SEND_EMAIL_HOOK_SECRET` (voce 1 di §8, ancora la più importante): senza, `auth-email-hook` risponde 500 e le email di registrazione/recupero password non partono.
+2. Voce 9 di §8: provare il benvenuto con un nome "cattivo" nell'app vera.
+3. Voce 10 di §8: se imposti `EMAIL_PREVIEW_KEY`, provare l'anteprima con tipo `constructor` (deve rispondere 400).
+
 ### 27/12/2026 — Controllo dei permessi lato server (PR #168, #169, #170)
 
 **Cosa si è fatto.** Si sono controllate tutte le Edge Function, le funzioni SQL e gli accessi riservati, confrontando il codice con il database vero su Supabase (solo letture). Nell'app non esiste un ruolo "admin": le parti riservate sono gli endpoint con chiave segreta, le funzioni SQL solo per il server e l'azione interna di `extract-pdf`.
@@ -187,7 +213,7 @@ Dal più recente. Ogni voce dice cosa è stato fatto, cosa è andato storto e co
 
 ## 8. Prove pratiche in sospeso
 
-Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app pubblicata, email vere). Aggiornato il 27/12/2026. **Regola per ogni assistente: all'inizio di una sessione che tocca sicurezza, autenticazione o email, ricorda all'utente le voci ancora aperte; quando una voce è fatta, segnala l'esito qui (data e risultato) senza cancellarla.** Non scrivere mai segreti in chat o nel repo.
+Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app pubblicata, email vere). Aggiornato il 29/12/2026. **Regola per ogni assistente: all'inizio di una sessione che tocca sicurezza, autenticazione o email, ricorda all'utente le voci ancora aperte; quando una voce è fatta, segnala l'esito qui (data e risultato) senza cancellarla.** Non scrivere mai segreti in chat o nel repo.
 
 | # | Prova | Stato |
 |---|---|---|
@@ -205,6 +231,8 @@ Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app 
 | 6 | Gli utenti già Pro (`is_beta_tester=true` o abbonamento attivo) restano Pro e possono salvare i campi Pro del piano. | aperta |
 | 7 | CI: `bun install --frozen-lockfile` fallisce perché `bun.lock` è indietro rispetto a `package.json` (manca `motion`). Controllare che il workflow `frontend.yml` sia verde. | aperta |
 | 8 | Confronto sistematico tra il catalogo del database online e `supabase/migrations/` (altre protezioni, es. `20260524*`, `20260703*`, potrebbero mancare). Si può chiedere a Claude di farlo in sola lettura. | aperta |
+| 9 | **Benvenuto con nome "cattivo"** (dopo PR #181) — registrare un account di prova con nome `{{7*7}} <b>x</b>` (e la stessa registrazione con un nome normale) e controllare l'email di benvenuto: il nome deve comparire come testo letterale, mai come 49 né in grassetto. Richiede che l'invio email funzioni (vedi voce 1 per le email di Auth; il benvenuto passa da `send-welcome-email` con Resend). Non provato online: il deploy è stato verificato solo senza credenziali (401). | aperta |
+| 10 | **Anteprima email** — solo se imposti `EMAIL_PREVIEW_KEY` (voce 2): chiamare `auth-email-hook/preview` con tipo `constructor` deve rispondere 400 "Unknown email type", e con `signup` deve restituire l'HTML. | aperta, bassa priorità |
 
 Dopo ogni merge che cambia il frontend ricorda di premere "Publish" su Lovable.
 
