@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { safeImageSrc } from "@/lib/safeUrl";
 import {
   User, GraduationCap, Loader2, CheckCircle2, Camera, UserCircle2, Trash2,
 } from "lucide-react";
@@ -88,8 +89,8 @@ export default function SettingsAccount() {
                 aria-label="Cambia foto profilo"
                 className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-[24px] border border-[#212327] bg-[#191919] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF4] active:scale-[0.98] motion-reduce:transform-none"
               >
-                {avatarPreview ? (
-                  <img src={avatarPreview} alt="Foto profilo utente" className="w-full h-full object-cover" />
+                {safeImageSrc(avatarPreview) ? (
+                  <img src={safeImageSrc(avatarPreview) ?? undefined} referrerPolicy="no-referrer" alt="Foto profilo utente" className="w-full h-full object-cover" />
                 ) : (
                   <UserCircle2 className="w-12 h-12 text-foreground" />
                 )}

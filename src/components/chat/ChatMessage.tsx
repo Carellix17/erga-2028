@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Brain, BookOpen, ChevronDown, Zap, Check, ImageOff, GraduationCap, TriangleAlert } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { safeImageSrc } from "@/lib/safeUrl";
 import { useTranslation } from "react-i18next";
 import { ChatSource, AgentAction, AgentFormValues, AgentEvalType, isEvaluationAction } from "@/lib/chatProtocol";
 import { Input } from "@/components/ui/input";
@@ -361,10 +362,11 @@ export function ChatMessage({ message, onExecuteAction, executedActions }: ChatM
               : "bg-surface-container-high text-foreground squircle-corners rounded-2xl rounded-bl-md shadow-level-1"
           )}
         >
-          {message.imageUrl && (
+          {safeImageSrc(message.imageUrl) && (
             <div className="p-2.5 pb-0">
               <img
-                src={message.imageUrl}
+                src={safeImageSrc(message.imageUrl) ?? undefined}
+                referrerPolicy="no-referrer"
                 alt="Immagine allegata al messaggio in chat"
                 className="max-w-full max-h-52 squircle-corners rounded-2xl object-cover shadow-level-1"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
@@ -378,14 +380,14 @@ export function ChatMessage({ message, onExecuteAction, executedActions }: ChatM
             </div>
           )}
 
-          <div className={cn("px-4 py-3", message.imageUrl && "pt-2")}>
+          <div className={cn("px-4 py-3", safeImageSrc(message.imageUrl) && "pt-2")}>
             {isUser ? (
               <p className="body-medium leading-relaxed whitespace-pre-wrap">
                 {message.content}
               </p>
             ) : (
               <div className={cn("body-medium leading-relaxed prose prose-sm max-w-none prose-p:my-1.5 prose-headings:font-display prose-headings:mt-3 prose-headings:mb-1.5 prose-strong:text-inherit prose-em:text-inherit prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5", isUser && "text-primary-foreground")}>
-                <ReactMarkdown
+                <SafeMarkdown
                   components={{
                     p: ({ children }) => <p className="my-1.5">{children}</p>,
                     strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
@@ -414,7 +416,7 @@ export function ChatMessage({ message, onExecuteAction, executedActions }: ChatM
                   }}
                 >
                   {message.content}
-                </ReactMarkdown>
+                </SafeMarkdown>
               </div>
             )}
 

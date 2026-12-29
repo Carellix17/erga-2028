@@ -1,4 +1,4 @@
-import ReactMarkdown from "react-markdown";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
@@ -67,12 +67,12 @@ const baseComponents: Components = {
 
 export function LessonMarkdown({ children, components }: LessonMarkdownProps) {
   return (
-    <ReactMarkdown
+    <SafeMarkdown
       remarkPlugins={[remarkGfm, remarkMath]}
       rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false, errorColor: "#c83228" }]]}
       components={{ ...baseComponents, ...components }}
     >
       {children ?? ""}
-    </ReactMarkdown>
+    </SafeMarkdown>
   );
 }

@@ -7,7 +7,7 @@ import { normalizeExercises } from "@/lib/exerciseQuality";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import ReactMarkdown from "react-markdown";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { EserciziMenuSkeleton, EserciziGenerationSkeleton, LessonPickerSkeleton, EserciziCardSkeleton } from "./EserciziSkeleton";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Slider } from "@/components/ui/slider";
@@ -809,7 +809,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                                 )}
                                 {d.explanation && (
                                   <div className="body-small text-muted-foreground prose prose-sm max-w-none prose-p:my-1">
-                                    <ReactMarkdown>{d.explanation}</ReactMarkdown>
+                                    <SafeMarkdown>{d.explanation}</SafeMarkdown>
                                   </div>
                                 )}
                               </div>
@@ -936,7 +936,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
                 </p>
                 {r.exercise.explanation && (
                   <div className="body-small text-muted-foreground prose prose-sm max-w-none prose-p:my-1">
-                    <ReactMarkdown>{r.exercise.explanation}</ReactMarkdown>
+                    <SafeMarkdown>{r.exercise.explanation}</SafeMarkdown>
                   </div>
                 )}
               </div>
@@ -1005,7 +1005,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
 
         {/* Question */}
         <div className="body-large text-foreground font-medium">
-          <ReactMarkdown>{currentExercise.question}</ReactMarkdown>
+          <SafeMarkdown>{currentExercise.question}</SafeMarkdown>
         </div>
 
         {/* Answer input based on type — MC/TF options restano visibili
@@ -1148,7 +1148,7 @@ export function EserciziView({ onFullscreenChange, contextId, contextName, onSes
               </p>
             )}
             <div className="body-small text-muted-foreground prose prose-sm">
-              <ReactMarkdown>{currentExercise.explanation}</ReactMarkdown>
+              <SafeMarkdown>{currentExercise.explanation}</SafeMarkdown>
             </div>
           </div>
         )}
