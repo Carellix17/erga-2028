@@ -20,6 +20,9 @@ export function initializePaddle(): Promise<void> {
   if (initPromise) return initPromise;
   if (!clientToken) return Promise.reject(new Error("VITE_PAYMENTS_CLIENT_TOKEN is not set"));
   initPromise = new Promise<void>((resolve, reject) => {
+    // Script di terze parti con host FISSO. Con la CSP di vite-csp.ts (`script-src 'self'`) il browser
+    // lo blocca: riattivando i pagamenti vanno aggiunti https://cdn.paddle.com in script-src, frame-src
+    // e connect-src (vite-csp.ts + public/_headers). Lo verifica src/test/domSinks.test.tsx.
     const script = document.createElement("script");
     script.src = "https://cdn.paddle.com/paddle/v2/paddle.js";
     script.onload = () => {

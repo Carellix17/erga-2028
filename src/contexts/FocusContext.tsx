@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { displayText } from "@/lib/safeText";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -208,6 +209,23 @@ function parsePauseIntervals(value: unknown): PauseInterval[] {
   );
 }
 
+/** Copia solo i campi noti del task, con tipi e lunghezze controllati (dato da localStorage). */
+export function sanitizeStoredTask(task: FocusTask): FocusTask {
+  const str = (v: unknown, max: number) => (typeof v === "string" ? displayText(v, max) || undefined : undefined);
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e6 ? v : undefined);
+  const out: FocusTask = { label: displayText(task.label, 200) };
+  const subject = str(task.subject, 120); if (subject) out.subject = subject;
+  const eventId = str(task.eventId, 80); if (eventId) out.eventId = eventId;
+  const subjectId = str(task.subjectId, 80); if (subjectId) out.subjectId = subjectId;
+  const est = num(task.estimatedDuration); if (est !== undefined) out.estimatedDuration = est;
+  const dur = num(task.durationMinutes); if (dur !== undefined) out.durationMinutes = dur;
+  if (task.sourceType === "planned" || task.sourceType === "adhoc") out.sourceType = task.sourceType;
+  if (task.lessonFrom === null || num(task.lessonFrom) !== undefined) out.lessonFrom = task.lessonFrom;
+  if (task.lessonTo === null || num(task.lessonTo) !== undefined) out.lessonTo = task.lessonTo;
+  if (task.isBreak === true) out.isBreak = true;
+  return out;
+}
+
 function readStoredSession(): PersistedFocusSession | null {
   try {
     const raw = window.localStorage.getItem(FOCUS_STORAGE_KEY);
@@ -227,7 +245,7 @@ function readStoredSession(): PersistedFocusSession | null {
       id: typeof value.id === "string" ? value.id : null,
       userId: value.userId,
       slotId: typeof value.slotId === "string" ? value.slotId : null,
-      task: value.task,
+      task: sanitizeStoredTask(value.task as FocusTask),
       phase: value.phase,
       cycle: Number.isInteger(value.cycle) && (value.cycle as number) >= 0 ? value.cycle as number : 0,
       startedAt: value.startedAt as number,

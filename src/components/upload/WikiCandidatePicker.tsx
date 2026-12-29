@@ -1,3 +1,4 @@
+import { safeImageSrc } from "@/lib/safeUrl";
 import { Globe, Loader2 } from "lucide-react";
 
 // 🎯 P13 — IL PICKER DELLE VOCI: le carte-candidato mostrate dopo la ricerca
@@ -38,8 +39,8 @@ export function WikiCandidatePicker({ candidates, pickingTitle, disabled, onPick
               disabled={disabled}
               className="flex w-full items-start gap-3 px-4 py-3 text-left"
             >
-              {c.thumb ? (
-                <img src={c.thumb} alt="" className="material-surface size-11 shrink-0 object-cover" />
+              {safeImageSrc(c.thumb) ? (
+                <img src={safeImageSrc(c.thumb) ?? undefined} referrerPolicy="no-referrer" alt="" className="material-surface size-11 shrink-0 object-cover" />
               ) : (
                 <Globe className="mt-1 size-5 shrink-0" aria-hidden="true" />
               )}

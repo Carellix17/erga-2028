@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { renderBold } from "./renderBold";
 import { errorMessage } from "@/lib/safeText";
 import { Link } from "react-router-dom";
 import { Upload, Brain, ArrowRight, Check, Lock, Mail, Eye, EyeOff, ChevronLeft, Loader2, X, CheckCircle2 } from "lucide-react";
@@ -448,21 +449,9 @@ function FullscreenLesson({
               {lesson.slides[slideIdx].part_title}
             </h2>
             <div className="squircle-corners rounded-card bg-card shadow-level-1 p-6 sm:p-8">
-              <p
-                className="text-foreground/80 leading-relaxed whitespace-pre-line text-[15px] sm:text-base"
-                dangerouslySetInnerHTML={{
-                  __html: lesson.slides[slideIdx].content
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;")
-                    .replace(/'/g, "&#39;")
-                    .replace(
-                      /\*\*(.+?)\*\*/g,
-                      "<strong class=\"text-foreground font-semibold\">$1</strong>",
-                    ),
-                }}
-              />
+              <p className="text-foreground/80 leading-relaxed whitespace-pre-line text-[15px] sm:text-base">
+                {renderBold(lesson.slides[slideIdx].content)}
+              </p>
             </div>
             <Button
               onClick={nextSlide}
