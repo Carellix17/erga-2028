@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { SeoHead } from "@/components/SeoHead";
 import { safeRedirectTarget } from "@/lib/safeUrl";
+import { displayText } from "@/lib/safeText";
 
 // Minimal typed wrapper — `supabase.auth.oauth` is beta and not fully typed.
 type OAuthNs = {
@@ -62,7 +63,7 @@ export default function OAuthConsent() {
       <main className="min-h-screen flex items-center justify-center p-6">
         <div className="squircle-corners max-w-md w-full rounded-3xl bg-card border border-border p-6 text-center">
           <h1 className="text-lg font-semibold text-foreground">Autorizzazione non disponibile</h1>
-          <p className="text-sm text-muted-foreground mt-2">{error}</p>
+          <p className="text-sm text-muted-foreground mt-2">{displayText(error, 300)}</p>
         </div>
       </main>
     );
@@ -75,7 +76,7 @@ export default function OAuthConsent() {
     );
   }
 
-  const clientName = details.client?.name ?? "un'app esterna";
+  const clientName = displayText(details.client?.name, 60) || "un'app esterna";
 
   return (
     <main className="min-h-screen flex items-center justify-center p-6 bg-background">

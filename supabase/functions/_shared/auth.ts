@@ -83,13 +83,14 @@ export function withCors(
   return async (req: Request): Promise<Response> => {
     const origin = req.headers.get("origin");
     if (req.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeadersFor(origin) });
+      return new Response(null, { headers: { ...corsHeadersFor(origin), "X-Content-Type-Options": "nosniff" } });
     }
     const res = await handler(req);
     res.headers.delete("Access-Control-Allow-Origin");
     const allowed = resolveAllowedOrigin(origin);
     if (allowed) res.headers.set("Access-Control-Allow-Origin", allowed);
     res.headers.append("Vary", "Origin");
+    res.headers.set("X-Content-Type-Options", "nosniff");
     return res;
   };
 }

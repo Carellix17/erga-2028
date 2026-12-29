@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { errorMessage } from "@/lib/safeText";
 import { Link } from "react-router-dom";
 import { Upload, Brain, ArrowRight, Check, Lock, Mail, Eye, EyeOff, ChevronLeft, Loader2, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -587,7 +588,7 @@ export function AuthWallModal({ onClose }: { onClose: () => void }) {
     } catch (err) {
       toast({
         title: "Errore",
-        description: err instanceof Error ? err.message : "Riprova.",
+        description: errorMessage(err, "Riprova."),
         variant: "destructive",
       });
     } finally {
@@ -612,7 +613,7 @@ export function AuthWallModal({ onClose }: { onClose: () => void }) {
     } catch (err) {
       toast({
         title: "Errore Google",
-        description: err instanceof Error ? err.message : "Riprova.",
+        description: errorMessage(err, "Riprova."),
         variant: "destructive",
       });
       setSubmitting(false);

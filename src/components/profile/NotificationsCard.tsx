@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { errorMessage } from "@/lib/safeText";
 import { Bell, BellOff, CheckCircle2, Loader2, Send, Smartphone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AddToHomeSheet } from "@/components/notifications/AddToHomeSheet";
@@ -158,7 +159,7 @@ export function NotificationsCard() {
     } catch (error) {
       toast({
         title: t("pushNotifications.testFailedTitle"),
-        description: error instanceof Error ? error.message : t("pushNotifications.enableError"),
+        description: errorMessage(error, t("pushNotifications.enableError")),
         variant: "destructive",
       });
     } finally {

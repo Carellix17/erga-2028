@@ -3,13 +3,14 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { SeoHead } from "@/components/SeoHead";
 import { useTranslation } from "react-i18next";
+import { displayText, safeCanonicalPath } from "@/lib/safeText";
 
 const NotFound = () => {
   const location = useLocation();
   const { t } = useTranslation();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    console.error("404 Error: User attempted to access non-existent route:", displayText(location.pathname, 200));
   }, [location.pathname]);
 
   return (
@@ -17,7 +18,7 @@ const NotFound = () => {
       <SeoHead
         title={`${t("notFound.title")} — Erga`}
         description={t("notFound.description")}
-        path={location.pathname}
+        path={safeCanonicalPath(location.pathname)}
         noindex
       />
       <div className="text-center">

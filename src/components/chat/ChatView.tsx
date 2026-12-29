@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { errorMessage } from "@/lib/safeText";
 import { AiActFirstOpen, AiActFootnote } from "@/components/legal/AiActNotice";
 import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
@@ -448,7 +449,7 @@ export function ChatView({ hasFiles, onUploadClick, contextId, seedMessage, onSe
       }
     } catch (error) {
       console.error("Chat error:", error);
-      toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nella chat", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(error, "Errore nella chat"), variant: "destructive" });
       setMessages(prev => [...prev, { id: String(Date.now()), role: "assistant", content: "Mi dispiace, si è verificato un errore. Riprova tra qualche secondo." }]);
     } finally {
       setIsLoading(false);

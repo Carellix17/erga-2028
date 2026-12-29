@@ -19,6 +19,8 @@ i18n
     supportedLngs: SUPPORTED_LANGUAGES as unknown as string[],
     nonExplicitSupportedLngs: true,
     load: "languageOnly",
+    // escapeValue:false è sicuro perché React esegue già l'escape dei figli JSX;
+    // i valori mai in HTML grezzo. <Trans> con dati utente: tOptions escapeValue:true.
     interpolation: { escapeValue: false },
     detection: {
       order: ["localStorage", "navigator", "htmlTag"],

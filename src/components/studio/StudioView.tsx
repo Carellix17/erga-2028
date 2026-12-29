@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback, type ReactNode } from "react";
+import { errorMessage } from "@/lib/safeText";
 import { FullscreenLessonGate } from "./FullscreenLesson";
 import { FinalTest } from "./FinalTest";
 import { GenerationProgress } from "./GenerationProgress";
@@ -511,7 +512,7 @@ export function StudioView({
       await refetchLessons();
     } catch (error) {
       console.error("Error generating lessons:", error);
-      const message = error instanceof Error ? error.message : "Errore nella generazione";
+      const message = errorMessage(error, "Errore nella generazione");
       const rejected = isUnsuitableMaterialError(message);
       toast({ title: rejected ? "Generazione impossibile" : "Generazione non riuscita", description: rejected ? UNSUITABLE_MATERIAL_MESSAGE : message, variant: "destructive" });
     } finally {
@@ -565,7 +566,7 @@ export function StudioView({
       return data.lesson ?? null;
     } catch (error) {
       console.error("Error generating lesson:", error);
-      const msg = error instanceof Error ? error.message : "Errore nella generazione";
+      const msg = errorMessage(error, "Errore nella generazione");
       if (msg === FREE_LIMIT_MESSAGE) {
         // Forza il refresh: il limite è stato applicato server-side
         invalidateUsage();
@@ -613,7 +614,7 @@ export function StudioView({
       return true;
     } catch (error) {
       console.error("Error starting module generation:", error);
-      toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nella generazione del modulo", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(error, "Errore nella generazione del modulo"), variant: "destructive" });
       return false;
     }
   };
@@ -676,7 +677,7 @@ export function StudioView({
       setFinalTestExercises(data.exercises || []);
       setShowFinalTest(true);
     } catch (error) { console.error("Error generating final test:", error);
-      toast({ title: "Errore", description: error instanceof Error ? error.message : "Errore nella generazione del test", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(error, "Errore nella generazione del test"), variant: "destructive" });
     } finally { setIsLoadingFinalTest(false); }
   };
 
@@ -838,7 +839,7 @@ export function StudioView({
       setActiveContextId(null);
       onClearContext?.();
     } catch (err) {
-      toast({ title: "Errore", description: err instanceof Error ? err.message : "Impossibile eliminare", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(err, "Impossibile eliminare"), variant: "destructive" });
     }
   };
 

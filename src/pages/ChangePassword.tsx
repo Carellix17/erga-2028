@@ -1,3 +1,4 @@
+import { displayText } from "@/lib/safeText";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Lock, Eye, EyeOff, Shield, Check } from "lucide-react";
@@ -59,7 +60,7 @@ export default function ChangePassword() {
     const { error } = await supabase.auth.updateUser({ password: newPassword });
 
     if (error) {
-      toast({ title: "Errore", description: error.message, variant: "destructive" });
+      toast({ title: "Errore", description: displayText(error.message, 300), variant: "destructive" });
     } else {
       toast({ title: "Password aggiornata", description: "La tua nuova password è stata salvata!" });
       navigate("/");
