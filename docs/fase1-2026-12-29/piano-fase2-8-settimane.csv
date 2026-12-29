@@ -1,0 +1,17 @@
+id,settimana,responsabile,ore,dipendenze,criterio_di_completamento,rischi
+F2-01,S1,Assistente,8,—,"File di lock coerenti; test font coerenti; CI verde per installazione, typecheck, Vitest, build e controllo dei segreti.","Registro del servizio `pkg.dev`, Bun assente localmente, possibili altri test falliti."
+F2-02,S1,Alessandro,4,—,Progetto Supabase online e responsabile della distribuzione documentati senza segreti.,INACTIVE/403/errori; nessuna ipotesi di pausa o eliminazione.
+F2-03,S1,Assistente + Alessandro,16,F2-02,"Matrice tra online e repository per tabelle, RLS, permessi, RPC, storage, funzioni e backup.",Limiti del connettore; servono accesso in sola lettura autorizzato dal proprietario.
+F2-04,S2,Valerio + Alessandro,8,F2-02,"Matrice fornitore/modello/regione e flusso dei dati, più registro delle dichiarazioni pubbliche.",Ambiente online e codice distribuito sconosciuti.
+F2-05,S2,Assistente,8,F2-04,Contatori anonimi senza UUID; conservazione verificata; report dei costi prodotto.,Righe storiche e migrazione degli aggregati possono essere necessarie.
+F2-06,S2,Assistente,16,"F2-03, F2-04","Flusso di cancellazione completo testato per autenticazione, righe, chat, storage, tentativi e audit.",Operazione irreversibile e conservazione dei backup.
+F2-07,S2,Assistente,4,F2-03,Un contesto creato non può rimuovere il file di un altro utente; storage invariato.,Righe storiche e permessi online possono esporre il caso limite.
+F2-08,S2,Alessandro + Valerio,12,F2-04,"Regola su età/consenso, documenti legali e test di registrazione approvati oppure restrizione esplicita.",Serve revisione legale italiana qualificata.
+F2-09,S3,Valerio + Assistente,12,F2-04,Funzioni mancanti risolte o disattivate; decisione su piano/profilo documentata e provata.,Regressioni delle funzioni e rimozione di codice dormiente.
+F2-10,S3,Valerio,12,F2-09,"Griglia didattica definita, campione di valutazione revisionato, revisione umana completata e soglie di errore definite.",Campione piccolo e nessuna evidenza con utenti reali.
+F2-11,S3,Alessandro + Assistente,8,"F2-02, F2-03",Prove di backup e ripristino e attività di conservazione attive documentate.,"PITR, piano di backup o attività pianificate possono non essere disponibili."
+F2-12,S4,Alessandro (proprietario) + Assistente,8,"F2-06, F2-09","Prove authenticate sull’app pubblicata completate, con email, CSP e test su dispositivi mobili.",Email reali e chiamate AI hanno costi; serve accesso del proprietario.
+F2-13,S5,Alessandro + Valerio,8,F2-12,Gruppo pilota chiuso e procedure di supporto e ripristino approvate.,"Minori, errori AI e carico di supporto."
+F2-14,S6,Assistente + Alessandro,8,"F2-03, F2-06, F2-07",Tentativi tra utenti/RPC/storage con account usa-e-getta negati con evidenza.,Servono account di prova approvati e uso controllato dell’AI.
+F2-15,S7,Valerio + Alessandro,6,"F2-05, F2-10","Pannello indicatori disponibile, budget mensile AI definito, avvisi e interruttore testati.",Uso effettivo e riferimento dei costi sconosciuti.
+F2-16,S8,Alessandro + Valerio,10,"F2-08, F2-11, F2-13, F2-14, F2-15","Criterio di rilascio firmato, prova pilota limitata completata, revisione successiva e decisione esplicita di avvio documentata.",Qualsiasi punto critico aperto blocca l’espansione.
