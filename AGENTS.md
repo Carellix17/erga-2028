@@ -215,6 +215,34 @@ Dal più recente. Ogni voce dice cosa è stato fatto, cosa è andato storto e co
 
 Elenco unico delle verifiche che solo il proprietario può fare (dashboard, app pubblicata, email vere). Aggiornato il 29/12/2026. **Regola per ogni assistente: all'inizio di una sessione che tocca sicurezza, autenticazione o email, ricorda all'utente le voci ancora aperte; quando una voce è fatta, segnala l'esito qui (data e risultato) senza cancellarla.** Non scrivere mai segreti in chat o nel repo.
 
+### Checklist del proprietario (cosa tocca a te, aggiornata il 29/12/2026)
+
+Sintesi operativa della tabella sotto (i numeri rimandano alle sue voci). Sono solo le prove che **non può fare l'assistente**: servono un account, la dashboard o l'app pubblicata. Quando ne fai una, scrivi all'assistente "fatto <voce>" (con l'esito): la segna qui e nella tabella, senza cancellarla.
+
+**Priorità alta**
+- [ ] **Voce 1 — Hook "Send Email"** (Dashboard Supabase → Authentication → Auth Hooks): è attivo? Se sì, deve esistere il segreto `SEND_EMAIL_HOOK_SECRET` (Edge Functions → Secrets). Se manca, registrazione e recupero password non mandano email.
+
+**Dopo il Publish del 29/12, nell'app pubblicata, da utente loggato** (apri la console del browser, F12 → Console, e guarda se compaiono errori `Content Security Policy` oltre a quello già noto dello script del badge Lovable — voce 12):
+- [ ] Registrazione e accesso (3a).
+- [ ] Salvare il profilo e cambiare l'avatar (3b, 11, 12).
+- [ ] Aprire una lezione e i grafici delle statistiche (11, 12).
+- [ ] Scrivere in chat con l'AI, anche con un'immagine (11).
+- [ ] Caricare un file; creare un percorso da ricerca web su un argomento con molte foto (fino a 3 immagini) e **controllare le miniature nel selettore Wikipedia**; eliminare un percorso (3e, 3g, 11).
+- [ ] **Demo** da non loggato (finestra anonima): scorrere le slide e controllare che il **grassetto** compaia; password debole `password123` rifiutata, password robusta accettata (3d, 12).
+- [ ] Impostazioni del piano da utente Free (campi Pro fermi) e da Pro (si salvano); gli utenti già Pro restano Pro (3c, 6).
+
+**Una tantum / avanzate**
+- [ ] Voce 4 — scalata a Pro con un utente di prova via PostgREST (devono fallire tutti i tentativi). Puoi chiedere all'assistente di guidarti.
+- [ ] Voce 9 — registrare un account con nome `{{7*7}} <b>x</b>` e controllare l'email di benvenuto (richiede la voce 1 risolta).
+- [ ] Voce 7 — controllare che il workflow `frontend.yml` su GitHub sia verde (`bun.lock` indietro rispetto a `package.json`).
+
+**Opzionali / bassa priorità**
+- [ ] Voci 2 e 10 — impostare `EMAIL_PREVIEW_KEY` solo se ti serve l'anteprima delle email.
+
+**Non tocca a te** (l'assistente può farle su richiesta): voce 8 (confronto catalogo database online e migrazioni, in sola lettura) e voce 5 (ramo 503 della demo, consuma crediti AI: va deciso).
+
+**Già fatte o decise**: voce 13 token CLI revocato (29/12); voce 3f percorso creato e rinominato (27/12); badge "Made with Lovable" mantenuto sul piano free (29/12); Publish eseguito dopo le PR #183-#188.
+
 | # | Prova | Stato |
 |---|---|---|
 | 1 | **Hook "Send Email"** — Dashboard Supabase → Authentication → Auth Hooks: è attivo e punta a `auth-email-hook`? Se sì, in Edge Functions → Secrets deve esistere `SEND_EMAIL_HOOK_SECRET` (valore nel pannello dell'hook, inizia con `v1,whsec_`). Oggi il segreto manca (una chiamata senza firma risponde 500): se l'hook è attivo, **registrazione, recupero password e link magico falliscono**. Se è spento, Supabase usa il suo servizio predefinito (limiti molto bassi). Prova: premere "Password dimenticata?" con una email vera, poi chiedere a Claude di leggere i log `auth_logs` e `function_edge_logs` di `auth-email-hook`. Stato del 27/12: nei log delle ultime 24 ore nessun invio e nessuna chiamata al hook; 14 utenti, ultima registrazione il 29/10; non si può dedurre nulla, non lo vede neppure l'MCP. | **APERTA** (priorità alta) |
