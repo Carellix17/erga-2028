@@ -34,21 +34,21 @@ Calendario ipotetico: S1 29 dic–4 gen; S2 5–11 gen; S3 12–18 gen; S4 19–
 
 | ID | Settimana | Responsabile | Ore | Dipendenze | Criterio di completamento |
 |---|---|---|---:|---|---|
-| F2-01 | S1 | Assistente | 8 | — | File di lock e test font coerenti; CI completa verde. |
-| F2-02 | S1 | Alessandro | 4 | — | Progetto online e responsabile della distribuzione documentati. |
-| F2-03 | S1 | Assistente + Alessandro | 16 | F2-02 | Catalogo online/repository verificato. |
-| F2-04 | S2 | Valerio + Alessandro | 8 | F2-02 | Matrice AI e registro delle dichiarazioni pubbliche. |
-| F2-05 | S2 | Assistente | 8 | F2-04 | Contatori anonimi e report dei costi. |
-| F2-06 | S2 | Assistente | 16 | F2-03, F2-04 | Cancellazione completa testata. |
-| F2-07 | S2 | Assistente | 4 | F2-03 | Storage protetto nei test tra utenti. |
-| F2-08 | S2 | Alessandro + Valerio | 12 | F2-04 | Regola età/consenso approvata o restrizione esplicita. |
-| F2-09 | S3 | Valerio + Assistente | 12 | F2-04 | Funzioni mancanti risolte o disattivate; flusso del piano deciso. |
-| F2-10 | S3 | Valerio | 12 | F2-09 | Griglia didattica e campione di valutazione. |
-| F2-11 | S3 | Alessandro + Assistente | 8 | F2-02, F2-03 | Backup/ripristino documentato e testato. |
-| F2-12 | S4 | Alessandro + Assistente | 8 | F2-06, F2-09 | Prove authenticate sull’app pubblicata completate. |
+| F2-01 | S1 | Valerio + Assistente | 8 | — | File di lock e test font coerenti; CI completa verde. |
+| F2-02 | S1 | Valerio | 4 | — | Progetto online e responsabile della distribuzione documentati. |
+| F2-03 | S1 | Valerio + Assistente | 16 | F2-02 | Catalogo online/repository verificato. |
+| F2-04 | S2 | Alessandro + Valerio | 8 | F2-02 | Matrice AI e registro delle dichiarazioni pubbliche. |
+| F2-05 | S2 | Alessandro + Valerio + Assistente | 8 | F2-04 | Contatori anonimi e report dei costi. |
+| F2-06 | S2 | Valerio + Assistente | 16 | F2-03, F2-04 | Cancellazione completa testata. |
+| F2-07 | S2 | Valerio + Assistente | 4 | F2-03 | Storage protetto nei test tra utenti. |
+| F2-08 | S2 | Alessandro (decide) + Valerio (supporta) | 12 | F2-04 | Regola età/consenso approvata o restrizione esplicita. |
+| F2-09 | S3 | Alessandro (piano/profilo) + Valerio (funzioni) + Assistente | 12 | F2-04 | Funzioni mancanti risolte o disattivate; flusso del piano deciso. |
+| F2-10 | S3 | Alessandro | 12 | F2-09 | Griglia didattica e campione di valutazione. |
+| F2-11 | S3 | Valerio + Assistente | 8 | F2-02, F2-03 | Backup/ripristino documentato e testato. |
+| F2-12 | S4 | Valerio + Assistente | 8 | F2-06, F2-09 | Prove authenticate sull’app pubblicata completate. |
 | F2-13 | S5 | Alessandro + Valerio | 8 | F2-12 | Gruppo pilota chiuso e procedura di supporto approvata. |
-| F2-14 | S6 | Assistente + Alessandro | 8 | F2-03, F2-06, F2-07 | Test tra utenti negati con evidenza. |
-| F2-15 | S7 | Valerio + Alessandro | 6 | F2-05, F2-10 | Indicatori, budget e interruzione testati. |
+| F2-14 | S6 | Valerio + Assistente | 8 | F2-03, F2-06, F2-07 | Test tra utenti negati con evidenza. |
+| F2-15 | S7 | Alessandro + Valerio | 6 | F2-05, F2-10 | Indicatori, budget e interruzione testati. |
 | F2-16 | S8 | Alessandro + Valerio | 10 | F2-08, F2-11, F2-13, F2-14, F2-15 | Decisione di avvio firmata dopo prova pilota limitata. |
 
 ## Allegati locali
