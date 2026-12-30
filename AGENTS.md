@@ -227,6 +227,7 @@ Sintesi operativa della tabella sotto (i numeri rimandano alle sue voci). Sono s
 - [ ] Salvare il profilo e cambiare l'avatar (3b, 11, 12).
 - [ ] Aprire una lezione e i grafici delle statistiche (11, 12).
 - [ ] Scrivere in chat con l'AI, anche con un'immagine (11).
+- [ ] **Dopo il deploy del 30/12 (PR #197, `withCors` rifiuta GET/HEAD e Origin non ammesse su 23 funzioni):** stesso giro da loggato, con la console aperta; se una chiamata fallisce con 403 `Origin not allowed` o 405, copia l'origine mostrata nella scheda Rete e dimmela (voce 11; rimandato dal proprietario).
 - [ ] Caricare un file; creare un percorso da ricerca web su un argomento con molte foto (fino a 3 immagini) e **controllare le miniature nel selettore Wikipedia**; eliminare un percorso (3e, 3g, 11).
 - [ ] **Demo** da non loggato (finestra anonima): scorrere le slide e controllare che il **grassetto** compaia; password debole `password123` rifiutata, password robusta accettata (3d, 12).
 - [ ] Impostazioni del piano da utente Free (campi Pro fermi) e da Pro (si salvano); gli utenti già Pro restano Pro (3c, 6).
@@ -241,7 +242,7 @@ Sintesi operativa della tabella sotto (i numeri rimandano alle sue voci). Sono s
 
 **Non tocca a te** (l'assistente può farle su richiesta): voce 8 (confronto catalogo database online e migrazioni, in sola lettura) e voce 5 (ramo 503 della demo, consuma crediti AI: va deciso).
 
-**Già fatte o decise**: Publish dopo le PR #193 e #195 (30/12); voce 13 token CLI revocato (29/12); voce 3f percorso creato e rinominato (27/12); badge "Made with Lovable" mantenuto sul piano free (29/12); Publish eseguito dopo le PR #183-#188.
+**Già fatte o decise**: Publish dopo le PR #193 e #195 (30/12); deploy delle 23 funzioni `withCors` e token CLI revocato (30/12, PR #197); voce 13 token CLI revocato (29/12); voce 3f percorso creato e rinominato (27/12); badge "Made with Lovable" mantenuto sul piano free (29/12); Publish eseguito dopo le PR #183-#188.
 
 | # | Prova | Stato |
 |---|---|---|
