@@ -6,6 +6,7 @@ import { renderBold } from "@/components/demo/renderBold";
 import { WikiCandidatePicker } from "@/components/upload/WikiCandidatePicker";
 import { DEMO_STORAGE_KEY, parseDemoState, readDemoState } from "@/hooks/useDemoHandoff";
 import { sanitizeStoredTask } from "@/contexts/FocusContext";
+import { parseA11ySettings, readA11ySettings } from "@/contexts/AccessibilityContext";
 import { CSP_DIRECTIVES } from "../../vite-csp";
 
 afterEach(cleanup);
@@ -135,6 +136,21 @@ function walk(dir: string, out: string[] = []): string[] {
 const files = walk(path.join(ROOT, "src"));
 const read = (f: string) => readFileSync(f, "utf8");
 const rel = (f: string) => path.relative(ROOT, f);
+
+describe("impostazioni di accessibilità in localStorage: valori ammessi, mai nel nome di classe grezzi", () => {
+  it.each(["x y", "<img src=x onerror=1>", "lg\"; }", "", 5, null, { a: 1 }])("textScale ostile %j → default", (v) => {
+    expect(parseA11ySettings({ textScale: v }).textScale).toBe("normal");
+    localStorage.setItem("erga-a11y", JSON.stringify({ textScale: v, highContrast: "yes" }));
+    const s = readA11ySettings();
+    expect(s.textScale).toBe("normal");
+    expect(s.highContrast).toBe(false);
+    expect(() => document.documentElement.classList.add(`text-scale-${s.textScale}`)).not.toThrow();
+  });
+  it("valori validi e JSON non oggetto", () => {
+    expect(parseA11ySettings({ textScale: "xl", highContrast: true, extra: "<b>" })).toEqual({ textScale: "xl", highContrast: true, reduceMotion: false, ttsEnabled: true });
+    for (const v of [null, [], "str", 3]) expect(parseA11ySettings(v).textScale).toBe("normal");
+  });
+});
 
 describe("guardie sul sorgente: sink del DOM", () => {
   it("nessun sink HTML grezzo nel client", () => {
