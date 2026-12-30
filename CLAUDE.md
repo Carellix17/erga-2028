@@ -130,6 +130,12 @@ The canonical list is **`AGENTS.md` §8 "Prove pratiche in sospeso"** (Italian, 
 
 Newest first. Each entry says what was done, what went wrong, what is still unverified. Do not delete entries; add a new one.
 
+### 2026-12-30 — Ripasso dei flussi client → DOM (PR #195)
+
+**Fatto.** Ripasso dell'audit dei sink del DOM: nessun `innerHTML`/`outerHTML`/`document.write`/`srcdoc`/`DOMParser`; unico `dangerouslySetInnerHTML` = `ui/chart.tsx`; unico listener `message` = `previewAuthStorage.ts` (generato, origine controllata, `targetOrigin` esplicito). Trovato e chiuso un caso: `textScale` da localStorage finiva in `classList.add(\`text-scale-${…}\`)` senza validazione (un valore con spazi rompeva l'avvio, non XSS). Nuovo `parseA11ySettings` in `AccessibilityContext.tsx` (solo campi noti, `textScale` in `normal|lg|xl`, booleani veri); test in `domSinks.test.tsx`.
+
+**Non verificato.** Gli altri `JSON.parse(raw) as Partial<…>` da localStorage (`useDeviationPrompt`, `useSlotOverrun`, `FocusContext`, `pushSupport`, `lessonResume`) non sono stati controllati uno per uno: non vanno in HTML né in nomi di classe. Suite completa e build non eseguite. Pre-esistente: `@ts-expect-error` inutilizzato in `noClientSecrets.test.ts`.
+
 ### 2026-12-30 — Riflesso di dati di richiesta, ripasso (PR #193)
 
 **Fatto.** Ripasso dell'audit del 29/12: nessun sink HTML sfruttabile (parametri URL in allowlist, form ed errori solo come figli JSX). Restavano quattro punti con `error.message` grezzo (non eseguibile, ma senza limite di lunghezza né pulizia bidi/controllo): `WeeklyRoutineEditor` (2 toast), `SubjectsInterestsEditor`, `useStudyTutor`, `OAuthConsent` (2). Ora passano da `errorMessage()` (`safeText.ts`). La guardia sul sorgente in `reflectedXss.test.tsx` vieta `.message` grezzo anche in `setError(`/`setErrorMsg(` e nella forma `(e as Error)?.message` (fallisce col codice vecchio); aggiunto un test OAuth con errore lungo + bidi + `<script>`. **Pubblicato** dal proprietario su Lovable dopo il merge.
