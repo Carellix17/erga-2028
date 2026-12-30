@@ -18,11 +18,25 @@ const DEFAULTS: A11ySettings = {
   ttsEnabled: true,
 };
 
+const TEXT_SCALES: readonly TextScale[] = ["normal", "lg", "xl"];
+
+/** Valida il JSON letto da localStorage: solo campi noti, con tipo e valore ammessi (textScale finisce in un nome di classe). */
+export function parseA11ySettings(value: unknown): A11ySettings {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return DEFAULTS;
+  const v = value as Record<string, unknown>;
+  return {
+    textScale: TEXT_SCALES.includes(v.textScale as TextScale) ? (v.textScale as TextScale) : DEFAULTS.textScale,
+    highContrast: typeof v.highContrast === "boolean" ? v.highContrast : DEFAULTS.highContrast,
+    reduceMotion: typeof v.reduceMotion === "boolean" ? v.reduceMotion : DEFAULTS.reduceMotion,
+    ttsEnabled: typeof v.ttsEnabled === "boolean" ? v.ttsEnabled : DEFAULTS.ttsEnabled,
+  };
+}
+
 export function readA11ySettings(): A11ySettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULTS;
-    return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<A11ySettings>) };
+    return parseA11ySettings(JSON.parse(raw));
   } catch {
     return DEFAULTS;
   }
