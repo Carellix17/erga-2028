@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CognitiveRadar } from "@/components/core/CognitiveRadar";
 import { supabase } from "@/integrations/supabase/client";
-import { oauthCallbackUrl } from "@/lib/auth";
+import { isPasswordTooLong, oauthCallbackUrl } from "@/lib/auth";
 import { isPasswordBreached } from "@/lib/passwordBreach";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -559,6 +559,10 @@ export function AuthWallModal({ onClose }: { onClose: () => void }) {
     setSubmitting(true);
     try {
       if (mode === "signup") {
+        if (isPasswordTooLong(password)) {
+          toast({ title: "Errore", description: t("signup.passwordTooLong"), variant: "destructive" });
+          return;
+        }
         if (await isPasswordBreached(password)) {
           toast({ title: "Errore", description: t("signup.passwordBreached"), variant: "destructive" });
           return;

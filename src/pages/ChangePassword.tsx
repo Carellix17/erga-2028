@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { isPasswordBreached } from "@/lib/passwordBreach";
+import { isPasswordTooLong } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { SeoHead } from "@/components/SeoHead";
 import { useTranslation } from "react-i18next";
@@ -49,6 +50,11 @@ export default function ChangePassword() {
       return;
     }
 
+    if (isPasswordTooLong(newPassword)) {
+      toast({ title: "Errore", description: t("signup.passwordTooLong"), variant: "destructive" });
+      return;
+    }
+
     setIsSubmitting(true);
 
     if (await isPasswordBreached(newPassword)) {
@@ -62,6 +68,14 @@ export default function ChangePassword() {
     if (error) {
       toast({ title: "Errore", description: displayText(error.message, 300), variant: "destructive" });
     } else {
+      // Chiude le altre sessioni aperte (altri browser/dispositivi): chi aveva
+      // la vecchia password o un token rubato non resta dentro. Quella corrente
+      // resta attiva. Un errore qui non deve far sembrare fallito il cambio.
+      try {
+        await supabase.auth.signOut({ scope: "others" });
+      } catch {
+        /* la password è già stata cambiata */
+      }
       toast({ title: "Password aggiornata", description: "La tua nuova password è stata salvata!" });
       navigate("/");
     }

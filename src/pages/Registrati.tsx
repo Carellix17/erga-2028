@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { oauthCallbackUrl, safeNextPath } from "@/lib/auth";
+import { isPasswordTooLong, oauthCallbackUrl, safeNextPath } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { useTranslation, Trans } from "react-i18next";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -50,6 +50,10 @@ export default function Registrati() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
+    if (isPasswordTooLong(password)) {
+      toast({ title: t("login.errorTitle"), description: t("signup.passwordTooLong"), variant: "destructive" });
+      return;
+    }
     setIsSubmitting(true);
 
     const { data: breachCheck } = await supabase.functions.invoke("check-password-breach", {
