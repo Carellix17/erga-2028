@@ -241,7 +241,7 @@ Sintesi operativa della tabella sotto (i numeri rimandano alle sue voci). Sono s
 
 **Non tocca a te** (l'assistente può farle su richiesta): voce 8 (confronto catalogo database online e migrazioni, in sola lettura) e voce 5 (ramo 503 della demo, consuma crediti AI: va deciso).
 
-**Già fatte o decise**: voce 13 token CLI revocato (29/12); voce 3f percorso creato e rinominato (27/12); badge "Made with Lovable" mantenuto sul piano free (29/12); Publish eseguito dopo le PR #183-#188.
+**Già fatte o decise**: Publish dopo la PR #193 (30/12); voce 13 token CLI revocato (29/12); voce 3f percorso creato e rinominato (27/12); badge "Made with Lovable" mantenuto sul piano free (29/12); Publish eseguito dopo le PR #183-#188.
 
 | # | Prova | Stato |
 |---|---|---|
