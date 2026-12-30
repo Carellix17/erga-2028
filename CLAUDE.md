@@ -130,6 +130,12 @@ The canonical list is **`AGENTS.md` §8 "Prove pratiche in sospeso"** (Italian, 
 
 Newest first. Each entry says what was done, what went wrong, what is still unverified. Do not delete entries; add a new one.
 
+### 2026-12-30 — Riflesso di dati di richiesta, ripasso (PR #193)
+
+**Fatto.** Ripasso dell'audit del 29/12: nessun sink HTML sfruttabile (parametri URL in allowlist, form ed errori solo come figli JSX). Restavano quattro punti con `error.message` grezzo (non eseguibile, ma senza limite di lunghezza né pulizia bidi/controllo): `WeeklyRoutineEditor` (2 toast), `SubjectsInterestsEditor`, `useStudyTutor`, `OAuthConsent` (2). Ora passano da `errorMessage()` (`safeText.ts`). La guardia sul sorgente in `reflectedXss.test.tsx` vieta `.message` grezzo anche in `setError(`/`setErrorMsg(` e nella forma `(e as Error)?.message` (fallisce col codice vecchio); aggiunto un test OAuth con errore lungo + bidi + `<script>`. **Pubblicato** dal proprietario su Lovable dopo il merge.
+
+**Non verificato.** Suite completa e build non eseguite in questa sessione; passata da loggato non fatta. Pre-esistente: `@ts-expect-error` inutilizzato in `noClientSecrets.test.ts`.
+
 ### 2026-12-29 — Audit dei sink del DOM (PR #188)
 
 **Fatto.** Nessun sink HTML sfruttabile nel client. `DemoFlow` non usa più `dangerouslySetInnerHTML` (`renderBold.tsx`); `parseDemoState` e `sanitizeStoredTask` validano i dati letti da `localStorage`; le miniature Wikipedia passano da `safeImageSrc`; test `domSinks.test.tsx` (34; rimuovendo le difese falliscono 8). **Pubblicato** dal proprietario su Lovable dopo il merge (bundle nuovo `index-BVLAtJoQ.js`); riprovate in Chromium le pagine pubbliche: solo lo script del badge Lovable viola la CSP, nessuna richiesta fallita, nessun payload eseguito.
