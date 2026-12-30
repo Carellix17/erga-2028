@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { edgeFetch } from "@/lib/edgeFetch";
+import { errorMessage } from "@/lib/safeText";
 
 // ── Tipi ──────────────────────────────────────────────────────────────────────
 
@@ -84,7 +85,7 @@ export function useStudyTutor(): UseStudyTutorReturn {
       setState("success");
     } catch (err) {
       setState("error");
-      setError(err instanceof Error ? err.message : "Errore sconosciuto. Riprova.");
+      setError(errorMessage(err, "Errore sconosciuto. Riprova."));
     }
   }, []);
 

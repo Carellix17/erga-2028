@@ -161,6 +161,16 @@ describe("OAuthConsent: nome del client, errori e redirect", () => {
     expect(container.querySelector("p")!.children).toHaveLength(0);
     assertInert(container);
   });
+  it("errore lungo con bidi/controlli: troncato e ripulito", async () => {
+    oauth.getAuthorizationDetails.mockResolvedValue({ data: null, error: { message: "\u202E<script>alert(1)</script>\u0000" + "x".repeat(2000) } });
+    const { container } = mount();
+    await waitFor(() => expect(container.textContent).toContain("Autorizzazione non disponibile"));
+    const text = container.querySelector("p")!.textContent!;
+    expect(text.length).toBeLessThanOrEqual(300);
+    // eslint-disable-next-line no-control-regex
+    expect(text).not.toMatch(/[\u202E\u0000]/);
+    assertInert(container);
+  });
   it("authorization_id ostile arriva all'API come stringa, mai nel DOM", async () => {
     oauth.getAuthorizationDetails.mockResolvedValue({ data: null, error: { message: "no" } });
     const p = PAYLOADS[1];
@@ -241,6 +251,12 @@ describe("guardie sul sorgente: nessun dato di richiesta verso HTML grezzo", () 
     const f = read(path.join(ROOT, "src/pages/Registrati.tsx"));
     expect(f).toContain("escapeValue: true");
     expect(f).toContain("shouldUnescape");
+  });
+  it("nessun .message grezzo verso toast/setError (anche (e as Error)?.message)", () => {
+    const offenders = files
+      .filter((f) => /(description:|setError\(|setErrorMsg\()[^\n]*\.message\b/.test(read(f).split("\n").filter((l) => !/errorMessage\(|displayText\(/.test(l)).join("\n")))
+      .map((f) => path.relative(ROOT, f));
+    expect(offenders).toEqual([]);
   });
   it("i messaggi d'errore nei toast non sono più grezzi (error.message diretto in description)", () => {
     const offenders = files.filter((f) => /description:\s*(error|err|e)\.message\s*[,}]/.test(read(f))).map((f) => path.relative(ROOT, f));

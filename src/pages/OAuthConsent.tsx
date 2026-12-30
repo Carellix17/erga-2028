@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { SeoHead } from "@/components/SeoHead";
 import { safeRedirectTarget } from "@/lib/safeUrl";
-import { displayText } from "@/lib/safeText";
+import { displayText, errorMessage } from "@/lib/safeText";
 
 // Minimal typed wrapper — `supabase.auth.oauth` is beta and not fully typed.
 type OAuthNs = {
@@ -36,7 +36,7 @@ export default function OAuthConsent() {
       }
       const { data, error } = await oauthApi().getAuthorizationDetails(authorizationId);
       if (!active) return;
-      if (error) return setError(error.message);
+      if (error) return setError(errorMessage(error, "Errore"));
       const immediate = safeRedirectTarget(data?.redirect_url ?? data?.redirect_to);
       if (immediate && !data?.client) {
         window.location.href = immediate;
@@ -52,7 +52,7 @@ export default function OAuthConsent() {
     const { data, error } = approve
       ? await oauthApi().approveAuthorization(authorizationId)
       : await oauthApi().denyAuthorization(authorizationId);
-    if (error) { setBusy(false); return setError(error.message); }
+    if (error) { setBusy(false); return setError(errorMessage(error, "Errore")); }
     const target = safeRedirectTarget(data?.redirect_url ?? data?.redirect_to);
     if (!target) { setBusy(false); return setError("No redirect returned by the authorization server."); }
     window.location.href = target;

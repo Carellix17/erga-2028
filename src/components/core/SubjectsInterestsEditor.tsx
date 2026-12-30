@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { CoreCard } from "./CoreCard";
 import { SubjectsSkeleton } from "./SubjectsSkeleton";
+import { errorMessage } from "@/lib/safeText";
 
 // Suggerimenti rapidi per gli interessi: solo chips da un tocco, mai campi obbligatori.
 const INTEREST_SUGGESTIONS = [
@@ -101,7 +102,7 @@ export function SubjectsInterestsEditor() {
     } catch (e) {
       toast({
         title: "Errore",
-        description: (e as Error)?.message ?? "Impossibile aggiungere la materia.",
+        description: errorMessage(e, "Impossibile aggiungere la materia."),
         variant: "destructive",
       });
     }
