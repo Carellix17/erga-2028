@@ -113,7 +113,7 @@ export async function newScenario(): Promise<Scenario> {
       const req = new Request(`https://project.supabase.test/functions/v1/${fn}`, {
         method,
         headers,
-        body: method === "GET" ? undefined : JSON.stringify(opts.body ?? {}),
+        body: method === "GET" || method === "HEAD" ? undefined : JSON.stringify(opts.body ?? {}),
       });
       const res = await handler(req);
       const text = await res.text();

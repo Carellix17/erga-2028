@@ -85,6 +85,26 @@ export function withCors(
     if (req.method === "OPTIONS") {
       return new Response(null, { headers: { ...corsHeadersFor(origin), "X-Content-Type-Options": "nosniff" } });
     }
+    // Anti-CSRF (difesa in profondità). L'autenticazione è un Bearer JWT scelto da
+    // codice JavaScript dell'app, non un cookie: un sito terzo non può allegarlo.
+    // Restano due regole a costo zero:
+    //  1) GET/HEAD non cambiano mai stato: nessuna funzione le usa, quindi 405.
+    //  2) Una richiesta che dichiara un'Origin non in allowlist (incluso "null")
+    //     non arriva all'handler: il CORS da solo protegge la lettura della
+    //     risposta, non l'esecuzione di una "simple request" (es. POST text/plain).
+    //     Le chiamate server-to-server non inviano Origin e non sono toccate.
+    if (req.method === "GET" || req.method === "HEAD") {
+      return new Response(JSON.stringify({ error: "Method not allowed" }), {
+        status: 405,
+        headers: { ...corsHeadersFor(origin), "Content-Type": "application/json", Allow: "POST, DELETE, OPTIONS", "X-Content-Type-Options": "nosniff" },
+      });
+    }
+    if (origin !== null && !resolveAllowedOrigin(origin)) {
+      return new Response(JSON.stringify({ error: "Origin not allowed" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json", Vary: "Origin", "X-Content-Type-Options": "nosniff" },
+      });
+    }
     const res = await handler(req);
     res.headers.delete("Access-Control-Allow-Origin");
     const allowed = resolveAllowedOrigin(origin);
