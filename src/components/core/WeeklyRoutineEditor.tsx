@@ -21,6 +21,7 @@ import {
   findRoutineConflict, fmtTime, layoutRoutineSegments, minToTime, routineDayLabel,
   routineLayoutByDay, routineSegmentsByDay, routineTimesForSave, toMin,
 } from "@/lib/routineLayout";
+import { errorMessage } from "@/lib/safeText";
 
 // 🎨 P9c: pastelli soft centralizzati nel kit (index.css .routine-*) — fuori i saturi blue/indigo/amber
 const KIND_STYLES: Record<RoutineKind, { chip: string }> = {
@@ -163,7 +164,7 @@ export function WeeklyRoutineEditor() {
       }
       setModalOpen(false);
     } catch (e) {
-      toast({ title: "Errore", description: (e as Error)?.message ?? "Impossibile salvare", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(e, "Impossibile salvare"), variant: "destructive" });
     }
   };
 
@@ -173,7 +174,7 @@ export function WeeklyRoutineEditor() {
       await delRoutine.mutateAsync(editingId);
       setModalOpen(false);
     } catch (e) {
-      toast({ title: "Errore", description: (e as Error)?.message ?? "Impossibile eliminare", variant: "destructive" });
+      toast({ title: "Errore", description: errorMessage(e, "Impossibile eliminare"), variant: "destructive" });
     }
   };
 
