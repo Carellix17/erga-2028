@@ -74,7 +74,7 @@
 - [ ] **APERTO — Griglia didattica.** Criteri per accuratezza, completezza, linguaggio, fonti, errori e contenuti adatti ai minori.
 - [ ] **APERTO — Campione di valutazione.** Lezioni, esercizi, tutor e interrogazioni revisionati da una persona qualificata.
 - [ ] **APERTO — Funzioni mancanti.** `text-to-speech`, `customer-portal` e `get-paddle-price` sono ripristinati, rimossi o disattivati; nessuna chiamata a una funzione inesistente.
-- [ ] **APERTO — Piano e profilo.** Valerio decide se il piano usa `buildPlan` locale o `generate-plan` e come entra il profilo cognitivo.
+- [ ] **APERTO — Piano e profilo.** Alessandro decide se il piano usa `buildPlan` locale o `generate-plan` e come entra il profilo cognitivo.
 - [ ] **APERTO — Costi reali.** Report mensile per fornitore/funzione, token, tentativi ripetuti e fornitori alternativi.
 - [ ] **APERTO — Budget e interruzione.** Budget mensile AI, limite per utente, avvisi e interruttore di emergenza testati.
 - [ ] **DA VERIFICARE — Conservazione dei contatori.** Pulizia, conservazione di 90 giorni e aggregati settimanali verificati online.
