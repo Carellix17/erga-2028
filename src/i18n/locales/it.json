@@ -298,7 +298,8 @@
     "checkEmail": "Controlla la tua email",
     "confirmSent": "Abbiamo inviato un link di conferma a <1>{{email}}</1>. Clicca sul link per attivare il tuo account.",
     "backToLogin": "Torna al login",
-    "passwordBreached": "Questa password è stata trovata in violazioni di dati note. Scegline un'altra per la tua sicurezza."
+    "passwordBreached": "Questa password è stata trovata in violazioni di dati note. Scegline un'altra per la tua sicurezza.",
+    "passwordTooLong": "La password è troppo lunga: il limite è 72 byte (circa 70 caratteri semplici, meno se usi accenti o emoji). Accorciala un po'."
   },
   "chat": {
     "welcome": "Ciao! Sono il tuo tutor di studio personale. Rispondo alle tue domande basandomi esclusivamente sui materiali che hai caricato. Come posso aiutarti oggi?",

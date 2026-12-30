@@ -8,6 +8,18 @@ export const passwordSchema = z
   .min(8, "La password deve avere almeno 8 caratteri")
   .max(64, "La password deve avere massimo 64 caratteri");
 
+/**
+ * Supabase Auth salva le password con bcrypt, che legge solo i primi 72 byte:
+ * oltre quel limite Auth rifiuta la richiesta. Non esiste un tetto in
+ * caratteri (le frasi lunghe sono benvenute); contiamo i byte UTF-8 per dare
+ * un messaggio chiaro invece dell'errore grezzo del servizio.
+ */
+export const PASSWORD_MAX_BYTES = 72;
+
+export function isPasswordTooLong(password: string): boolean {
+  return new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES;
+}
+
 export const DEFAULT_AFTER_LOGIN_PATH = "/app";
 
 /**
