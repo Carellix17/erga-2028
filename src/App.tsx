@@ -24,6 +24,7 @@ import Landing from "./pages/Landing";
 import { SplashScreen } from "@/components/shared/SplashScreen";
 import { AccessibilityProvider } from "@/contexts/AccessibilityContext";
 import { shouldPersistLessonQuery } from "@/lib/lessonQueryPersistence";
+import { QUERY_CACHE_STORAGE_KEY, registerSessionPurger } from "@/lib/sessionLifecycle";
 
 // La landing resta nel primo caricamento; le aree dell'app vengono scaricate
 // solo quando servono. In questo modo chi visita la pagina pubblica non deve
@@ -69,7 +70,18 @@ const queryClient = new QueryClient({
 // quello che c'è, e il cloud aggiorna in silenzio sullo sfondo.
 const persister = createSyncStoragePersister({
   storage: window.localStorage,
-  key: "erga-query-dispensa-v1",
+  key: QUERY_CACHE_STORAGE_KEY,
+});
+
+// Uscita o cambio account: la dispensa dell'utente precedente non deve restare
+// né in memoria né su disco (vedi lib/sessionLifecycle.ts).
+registerSessionPurger(() => {
+  queryClient.clear();
+  try {
+    window.localStorage.removeItem(QUERY_CACHE_STORAGE_KEY);
+  } catch {
+    /* storage non disponibile */
+  }
 });
 
 function FocusSessionSheets() {

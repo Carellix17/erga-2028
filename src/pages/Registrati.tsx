@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { isPasswordTooLong, oauthCallbackUrl, safeNextPath } from "@/lib/auth";
+import { retireExistingSession } from "@/lib/sessionLifecycle";
 import { cn } from "@/lib/utils";
 import { useTranslation, Trans } from "react-i18next";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -69,6 +70,7 @@ export default function Registrati() {
       return;
     }
 
+    await retireExistingSession(supabase);
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -96,6 +98,7 @@ export default function Registrati() {
       // non più disponibile dopo la migrazione). Stesso contratto del
       // Login: il browser viene rimandato al provider e poi su
       // /auth/callback.
+      await retireExistingSession(supabase);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: provider === "microsoft" ? "azure" : provider,
         options: {

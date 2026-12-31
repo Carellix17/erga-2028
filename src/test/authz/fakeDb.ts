@@ -17,8 +17,8 @@ export interface FakeUser {
   email: string;
 }
 
-export function tokenFor(user: FakeUser): string {
-  return btoa(JSON.stringify({ sub: user.id, email: user.email }));
+export function tokenFor(user: FakeUser, opts?: { sessionId?: string }): string {
+  return btoa(JSON.stringify({ sub: user.id, email: user.email, ...(opts?.sessionId ? { session_id: opts.sessionId } : {}) }));
 }
 
 function likeToRegExp(pattern: string): RegExp {

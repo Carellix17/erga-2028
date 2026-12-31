@@ -17,6 +17,7 @@ Prima di prendere decisioni visive, leggere `DESIGN.md`: è la fonte confermata 
 - Prima di distribuire una modifica a una Edge Function o applicare una migrazione, trattarla come un'azione che tocca un sistema condiviso in produzione: spiegare cosa sta per succedere e assicurarsi che l'utente sia d'accordo, come per ogni altra azione rischiosa.
 - Spiegare sempre in italiano semplice: cosa cambia, perché cambia, cosa vede l'utente e cosa deve fare.
 - Non dichiarare una modifica online finché non è stata realmente pubblicata o verificata.
+- **Deploy dal terminale Ubuntu del proprietario:** ogni volta che il proprietario deve eseguire un deploy (Edge Function con la Supabase CLI, migrazioni, qualsiasi comando) dal suo terminale Ubuntu, l'assistente deve scrivergli **tutti i comandi, in ordine, da quando apre il terminale**: creazione del token Supabase (senza incollarlo in chat), `cd` nella cartella del repo (o `git clone` se manca), `git fetch` + `git checkout` del ramo giusto, controllo della CLI, inserimento del token con `read -rsp` ed `export` (così non resta nella cronologia), il ciclo di `supabase functions deploy ... --project-ref hckdunneusrjrplkftsb --use-api || break` con l'elenco esatto delle funzioni da distribuire (verificato con `grep` sul repo, non a memoria), un controllo finale con `curl`, `unset SUPABASE_ACCESS_TOKEN` e la **revoca del token**. Ogni comando in un blocco `bash` a sé, senza dare per scontato nessun passaggio.
 
 ## 2. Priorità obbligatorie
 
@@ -233,6 +234,8 @@ Sintesi operativa della tabella sotto (i numeri rimandano alle sue voci). Sono s
 - [ ] Impostazioni del piano da utente Free (campi Pro fermi) e da Pro (si salvano); gli utenti già Pro restano Pro (3c, 6).
 
 **Una tantum / avanzate**
+- [x] **Sessioni (31/12) — deploy fatto:** migrazione `is_auth_session_active` applicata al live (solo `service_role` può eseguirla, verificato sul catalogo) e 23 funzioni che importano `_shared/auth.ts` ridistribuite dal proprietario con la CLI; token revocato. Non ho verificato dall'esterno la versione live di ciascuna funzione.
+- [ ] **Sessioni (31/12) — prove pratiche del proprietario (da fare in futuro):** (a) da loggato su due dispositivi con lo stesso utente: esci da uno e controlla che sull'altro la prima azione che chiama il server (aprire una lezione) chieda di nuovo il login entro ~15 s; (b) cambia password da un dispositivo e controlla che gli altri escano; (c) accedi con un secondo account nello stesso browser e controlla che le lezioni scaricate del primo non compaiano; (d) smoke test generale da loggato (profilo, lezione, chat, upload, eliminazione corso), perché ora ogni richiesta passa dal controllo di sessione; (e) Publish su Lovable dopo il merge, altrimenti la parte client (chiusura sessione precedente, pulizia cache) non è online. Vedi CLAUDE.md, report 2026-12-31.
 - [ ] Voce 4 — scalata a Pro con un utente di prova via PostgREST (devono fallire tutti i tentativi). Puoi chiedere all'assistente di guidarti.
 - [ ] Voce 9 — registrare un account con nome `{{7*7}} <b>x</b>` e controllare l'email di benvenuto (richiede la voce 1 risolta).
 - [ ] Voce 7 — controllare che il workflow `frontend.yml` su GitHub sia verde (`bun.lock` indietro rispetto a `package.json`).

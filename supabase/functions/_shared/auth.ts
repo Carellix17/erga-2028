@@ -156,6 +156,60 @@ interface JwtPayload {
   sub?: string;
   email?: string;
   exp?: number;
+  /** Identificatore della sessione GoTrue: cambia a ogni accesso, sparisce al logout. */
+  session_id?: string;
+}
+
+// ------------------------------------------------------------
+// Sessioni revocate
+// ------------------------------------------------------------
+// La verifica locale della firma (sopra) non sa se la sessione esiste ancora:
+// dopo logout, "esci dagli altri dispositivi" o cambio password, un access
+// token già emesso resterebbe valido fino alla scadenza (di norma 1 ora).
+// Per questo ogni token con claim `session_id` viene confrontato con
+// `auth.sessions` tramite la funzione `is_auth_session_active` (solo service
+// role, migrazione 20261231090000).
+//  - risposta `false`  -> sessione chiusa: la richiesta è NON autenticata;
+//  - errore/funzione assente/rete -> si lascia passare (fail-open), come prima
+//    di questa modifica: un guasto del controllo non deve buttare fuori tutti;
+//  - esito positivo ricordato SESSION_CHECK_TTL_MS in questo isolate, per non
+//    aggiungere una query a ogni richiesta (finestra massima di revoca).
+export const SESSION_CHECK_TTL_MS = 15_000;
+const SESSION_CHECK_MAX_ENTRIES = 500;
+const activeSessions = new Map<string, number>();
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// deno-lint-ignore no-explicit-any
+async function isSessionRevoked(admin: any, sessionId: unknown): Promise<boolean> {
+  // I token firmati da Supabase hanno sempre un UUID; altro = niente da controllare.
+  if (typeof sessionId !== "string" || !UUID_RE.test(sessionId)) return false;
+  const now = Date.now();
+  const until = activeSessions.get(sessionId);
+  if (until !== undefined && until > now) return false;
+  try {
+    const { data, error } = await admin.rpc("is_auth_session_active", { p_session_id: sessionId });
+    if (error) {
+      console.error("session check unavailable:", error.message);
+      return false;
+    }
+    if (data === false) {
+      activeSessions.delete(sessionId);
+      return true;
+    }
+    if (data === true) {
+      if (activeSessions.size >= SESSION_CHECK_MAX_ENTRIES) {
+        for (const [k, v] of activeSessions) if (v <= now) activeSessions.delete(k);
+        if (activeSessions.size >= SESSION_CHECK_MAX_ENTRIES) {
+          activeSessions.delete(activeSessions.keys().next().value as string);
+        }
+      }
+      activeSessions.set(sessionId, now + SESSION_CHECK_TTL_MS);
+    }
+    return false;
+  } catch (e) {
+    console.error("session check threw:", (e as Error).message);
+    return false;
+  }
 }
 
 /**
@@ -202,6 +256,10 @@ export async function validateAuth(
       //    "session_not_found" 403s we were seeing in auth logs.
       const payload = await verifyJwtLocally(token);
       if (payload?.sub) {
+        if (await isSessionRevoked(supabaseAdmin, payload.session_id)) {
+          // Stesso esito di "nessun token": niente fallback, niente accesso.
+          throw new Error("Missing authentication");
+        }
         return {
           userId: payload.sub,
           userEmail: payload.email,
