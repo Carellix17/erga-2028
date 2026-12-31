@@ -24,7 +24,7 @@ export default function ChangePassword() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // 💌 P41: chi arriva dal link "reimposta password" atterra qui con ?code=:
   // lo scambiamo con una sessione vera, poi updateUser può salvare la nuova
@@ -33,8 +33,13 @@ export default function ChangePassword() {
   useEffect(() => {
     const code = searchParams.get("code");
     if (!code) return;
-    void supabase.auth.exchangeCodeForSession(code).catch(() => {});
-  }, [searchParams]);
+    // Il codice è monouso, ma non deve restare nell'URL (cronologia, referrer,
+    // screenshot): dopo lo scambio si toglie dall'indirizzo.
+    void supabase.auth
+      .exchangeCodeForSession(code)
+      .catch(() => {})
+      .finally(() => setSearchParams({}, { replace: true }));
+  }, [searchParams, setSearchParams]);
 
   const isLengthValid = newPassword.length >= 8;
   const passwordsMatch = newPassword === confirmPassword && confirmPassword.length > 0;
