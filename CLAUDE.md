@@ -147,7 +147,9 @@ Newest first. Each entry says what was done, what went wrong, what is still unve
 - **Durata della sessione** (scadenza JWT, inattività, durata massima della sessione) si imposta nel dashboard Supabase e il MCP non può leggerla: da controllare a mano. Inattività e durata massima sono funzioni del piano Pro.
 - Molti componenti costruiscono a mano `Authorization: Bearer ${session?.access_token || chiave pubblica}` invece di usare `edgeFetch` (niente rinnovo/ritento centralizzato): non è una falla, ma duplica la logica.
 
-**Non verificato.** `upload-pdf` live ha ancora il vecchio `console.log` finché non viene ridistribuita. Smoke test da loggato del reset password (il codice sparisce dall'URL e la password si cambia). Suite completa non rieseguita dopo quest'ultima modifica (eseguiti i test mirati, `authz` e `passwordBreachCheck`).
+**Deploy `upload-pdf` (2026-12-31, PR #203 unita).** Ridistribuita dal proprietario dal terminale Ubuntu con la Supabase CLI (`--use-api`) dal `main` aggiornato; token revocato. L'esito riferito dal proprietario è "deploy fatto": non ho verificato io la versione live né il codice di risposta del controllo finale (`401` atteso senza token).
+
+**Non verificato.** Smoke test da loggato del reset password (il codice sparisce dall'URL e la password si cambia). Suite completa non rieseguita dopo quest'ultima modifica (eseguiti i test mirati, `authz` e `passwordBreachCheck`).
 
 ### 2026-12-31 — Ciclo di vita della sessione (rotazione, revoca, cambio account)
 
