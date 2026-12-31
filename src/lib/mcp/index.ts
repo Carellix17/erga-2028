@@ -15,6 +15,10 @@ export default defineMcp({
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
+    // Solo l'algoritmo della chiave del progetto (ES256) e pochissima tolleranza
+    // sull'orologio: il default della libreria ammette RS*/ES*/EdDSA e 30 s.
+    algorithms: ["ES256"],
+    clockToleranceSeconds: 5,
   }),
   tools: [listStudyContexts, getStudyContext, listLessons, getLesson],
 });

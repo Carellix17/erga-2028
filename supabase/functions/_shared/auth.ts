@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { jwtVerify, createRemoteJWKSet, decodeProtectedHeader } from "https://esm.sh/jose@5.9.6";
+import { createRemoteJWKSet } from "https://esm.sh/jose@5.9.6";
+import { verifyAccessToken, type VerifiedClaims } from "./jwtVerify.ts";
 
 // ============================================================
 // CORS con lista dei domini autorizzati (allowlist)
@@ -152,13 +153,7 @@ function getJwks() {
   return jwksResolver;
 }
 
-interface JwtPayload {
-  sub?: string;
-  email?: string;
-  exp?: number;
-  /** Identificatore della sessione GoTrue: cambia a ogni accesso, sparisce al logout. */
-  session_id?: string;
-}
+type JwtPayload = VerifiedClaims;
 
 // ------------------------------------------------------------
 // Sessioni revocate
@@ -213,24 +208,6 @@ async function isSessionRevoked(admin: any, sessionId: unknown): Promise<boolean
 }
 
 /**
- * Verify a Supabase JWT locally using the JWKS public keys.
- * This avoids GoTrue server calls (which can fail with session_not_found
- * even when the JWT itself is still valid and unexpired).
- */
-async function verifyJwtLocally(token: string): Promise<JwtPayload | null> {
-  try {
-    const header = decodeProtectedHeader(token);
-    // Legacy HS256 tokens cannot be verified with JWKS — fall back to caller
-    if (header.alg === "HS256") return null;
-    const { payload } = await jwtVerify(token, getJwks());
-    return payload as JwtPayload;
-  } catch (e) {
-    console.error("Local JWT verify failed:", (e as Error).message);
-    return null;
-  }
-}
-
-/**
  * Validates the request and returns authenticated user information.
  * Requires a valid JWT token in the Authorization header.
  */
@@ -251,11 +228,14 @@ export async function validateAuth(
     if (token !== supabaseAnonKey) {
       const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
-      // 1) Try LOCAL JWKS verification first (fast + does not depend on
-      //    the GoTrue session existing). This is what fixes the
-      //    "session_not_found" 403s we were seeing in auth logs.
-      const payload = await verifyJwtLocally(token);
-      if (payload?.sub) {
+      // 1) Verifica LOCALE con le chiavi pubbliche del progetto (JWKS), con la
+      //    politica di _shared/jwtVerify.ts (ES256, issuer, audience, scadenza,
+      //    claims obbligatori). Non dipende dall'esistenza della sessione in
+      //    GoTrue (evita i 403 "session_not_found"); la revoca è controllata
+      //    sotto con is_auth_session_active.
+      const verdict = await verifyAccessToken(token, getJwks(), supabaseUrl);
+      if (verdict.status === "valid") {
+        const payload: JwtPayload = verdict.payload;
         if (await isSessionRevoked(supabaseAdmin, payload.session_id)) {
           // Stesso esito di "nessun token": niente fallback, niente accesso.
           throw new Error("Missing authentication");
@@ -267,8 +247,14 @@ export async function validateAuth(
           supabase: supabaseAdmin,
         };
       }
+      if (verdict.status === "invalid") {
+        // Rifiuto definitivo (firma, algoritmo, scadenza, claims): nessun fallback.
+        console.error("JWT rejected:", verdict.reason);
+        throw new Error("Missing authentication");
+      }
 
-      // 2) Fallback: legacy HS256 tokens or missing JWKS — ask GoTrue.
+      // 2) Solo "non verificabile in locale" (token legacy HS256, JWKS irraggiungibile,
+      //    kid sconosciuto): decide GoTrue, che verifica firma e sessione da sé.
       try {
         const { data, error } = await supabaseAdmin.auth.getUser(token);
         if (!error && data?.user) {

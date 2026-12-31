@@ -109,7 +109,7 @@ describe("token di sessione: né cookie né storage scritti a mano", () => {
 
 describe("token di sessione: verificati dal server, mai decodificati a mano", () => {
   it("nessuna Edge Function legge il JWT con atob/split('.') o JSON.parse(atob(...))", () => {
-    const hits = fnSources.filter((f) => /atob\([^)]*token|token[^;\n]*split\(["']\.["']\)|JSON\.parse\(atob\(/i.test(read(f)));
+    const hits = fnSources.filter((f) => f !== "supabase/functions/_shared/jwtVerify.ts" /* solo spezza in segmenti, poi verifica con jose */ && /atob\([^)]*token|token[^;\n]*split\(["']\.["']\)|JSON\.parse\(atob\(/i.test(read(f)));
     expect(hits).toEqual([]);
   });
 
