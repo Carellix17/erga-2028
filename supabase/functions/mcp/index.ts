@@ -135,7 +135,9 @@ var mcp_default = defineMcp({
   instructions: "Tools for the Erga study app. Use `list_study_contexts` to see the user's uploaded study materials, `get_study_context` to read the extracted text of one, `list_lessons` to enumerate mini-lessons for a context, and `get_lesson` to read a single mini-lesson in full.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
-    acceptedAudiences: "authenticated"
+    acceptedAudiences: "authenticated",
+    algorithms: ["ES256"],
+    clockToleranceSeconds: 5
   }),
   tools: [list_study_contexts_default, get_study_context_default, list_lessons_default, get_lesson_default]
 });

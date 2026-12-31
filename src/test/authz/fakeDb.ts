@@ -17,8 +17,36 @@ export interface FakeUser {
   email: string;
 }
 
-export function tokenFor(user: FakeUser, opts?: { sessionId?: string }): string {
-  return btoa(JSON.stringify({ sub: user.id, email: user.email, ...(opts?.sessionId ? { session_id: opts.sessionId } : {}) }));
+const b64u = (value: unknown) =>
+  btoa(JSON.stringify(value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fromB64u = (segment: string) => JSON.parse(atob(segment.replace(/-/g, "+").replace(/_/g, "/")));
+
+/** Sessione "di default" di un utente nei test: stabile e in formato UUID. */
+export const defaultSessionId = (user: FakeUser) => `00000000-0000-4000-8000-${user.id.replace(/-/g, "").slice(-12)}`;
+
+/**
+ * Token nel formato di un access token Supabase (header.payload.firma, base64url).
+ * Lo stub di jose (stubs/jose.ts) considera valida la firma solo se è "valid":
+ * i test dei casi ostili la cambiano o alterano header/claims con le opzioni.
+ */
+export function tokenFor(
+  user: FakeUser,
+  opts?: { sessionId?: string | null; claims?: Record<string, unknown>; header?: Record<string, unknown>; sig?: string },
+): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload: Record<string, unknown> = {
+    iss: "https://project.supabase.test/auth/v1",
+    aud: "authenticated",
+    role: "authenticated",
+    iat: now,
+    exp: now + 3600,
+    sub: user.id,
+    email: user.email,
+    ...(opts?.sessionId === null ? {} : { session_id: opts?.sessionId ?? defaultSessionId(user) }),
+    ...(opts?.claims ?? {}),
+  };
+  const header = { alg: "ES256", typ: "JWT", kid: "test-kid", ...(opts?.header ?? {}) };
+  return `${b64u(header)}.${b64u(payload)}.${opts?.sig ?? "valid"}`;
 }
 
 function likeToRegExp(pattern: string): RegExp {
@@ -238,11 +266,14 @@ export class FakeDb {
   rpcHandlers: Record<string, RpcHandler> = {
     check_rate_limit: () => [{ allowed: true, retry_after_seconds: 0 }],
     user_is_pro: () => true,
+    is_auth_session_active: () => true,
   };
   rpcLog: { name: string; args: Record<string, unknown> }[] = [];
   /** Ogni filtro (eq/neq/in/is/ilike) ricevuto dal client: per provare che nessun valore non-scalare arriva al DB. */
   filterLog: { table: string; op: string; col: string; val: unknown }[] = [];
   users = new Map<string, FakeUser>();
+  /** Quante volte è stato chiesto a GoTrue (auth.getUser) di decidere su un token. */
+  getUserCalls = 0;
 
   table(name: string): Row[] {
     return (this.tables[name] ??= []);
@@ -286,9 +317,13 @@ function buildClient(db: FakeDb, opts?: { authHeader?: string }) {
     },
     auth: {
       getUser: async (jwt?: string): Promise<Result<{ user: FakeUser | null }>> => {
+        db.getUserCalls++;
         const raw = jwt ?? opts?.authHeader?.replace(/^Bearer\s+/i, "");
         try {
-          const payload = JSON.parse(atob(raw ?? ""));
+          // GoTrue verifica la firma da sé: qui vale solo "valid" (ES256) o "legacy-valid" (HS256 con il segreto).
+          const sig = (raw ?? "").split(".")[2];
+          if (sig !== "valid" && sig !== "legacy-valid") throw new Error("invalid signature");
+          const payload = fromB64u((raw ?? "").split(".")[1] ?? "");
           const known = db.users.get(payload.sub);
           if (known) return { data: { user: known }, error: null };
         } catch { /* token non valido */ }

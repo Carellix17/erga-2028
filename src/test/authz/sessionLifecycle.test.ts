@@ -108,7 +108,7 @@ describe("pre-login: niente che valga come sessione", () => {
   it("senza token, con la chiave anon o con un JWT di ruolo anon (senza sub) → 401", async () => {
     const s = await newScenario();
     withSessions(s, new Set());
-    const anonJwt = btoa(JSON.stringify({ role: "anon", iss: "supabase" })); // niente `sub`
+    const anonJwt = tokenFor(s.alice, { claims: { role: "anon", sub: undefined } }); // JWT anon: ruolo anon, niente `sub`
     for (const token of [undefined, "anon-key-test", anonJwt, "not-a-token"]) {
       expect((await call(s, token)).status, String(token)).toBe(401);
     }
@@ -126,23 +126,18 @@ describe("pre-login: niente che valga come sessione", () => {
 });
 
 describe("compatibilità e robustezza del controllo", () => {
-  it("token senza session_id (legacy): accettato, nessuna query di sessione", async () => {
+  it("token senza session_id o con session_id non-UUID: rifiutato in locale, senza chiedere nulla a GoTrue né al database", async () => {
     const s = await newScenario();
     withSessions(s, new Set());
-    expect((await call(s, tokenFor(s.alice))).status).not.toBe(401);
+    expect((await call(s, tokenFor(s.alice, { sessionId: null }))).status).toBe(401);
+    expect((await call(s, tokenFor(s.alice, { sessionId: "1; drop table x" }))).status).toBe(401);
     expect(sessionChecks(s)).toEqual([]);
-  });
-
-  it("session_id non-UUID: non arriva al database", async () => {
-    const s = await newScenario();
-    withSessions(s, new Set());
-    const weird = btoa(JSON.stringify({ sub: s.alice.id, email: s.alice.email, session_id: "1; drop table x" }));
-    await call(s, weird);
-    expect(sessionChecks(s)).toEqual([]);
+    expect(s.db.getUserCalls).toBe(0);
   });
 
   it("funzione non ancora creata o errore del database: fail-open (come prima della modifica)", async () => {
-    const s = await newScenario(); // nessun handler rpc registrato = funzione assente
+    const s = await newScenario();
+    delete s.db.rpcHandlers.is_auth_session_active; // funzione assente (migrazione non ancora applicata)
     expect((await call(s, tokenFor(s.alice, { sessionId: uuid() }))).status).not.toBe(401);
 
     const s2 = await newScenario();
