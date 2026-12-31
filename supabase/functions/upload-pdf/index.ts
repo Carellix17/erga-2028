@@ -186,7 +186,7 @@ serve(withCors(async (req) => {
             console.log(`Authenticated user for upload: ${logRef(data.user.id)}`);
           }
         } catch (authError) {
-          console.log("JWT validation failed:", authError);
+          console.log("JWT validation failed:", logErrorDiag(authError));
         }
       }
     }
