@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Session } from "@supabase/supabase-js";
+import { purgeUserScopedState } from "@/lib/sessionLifecycle";
 
 async function sendWelcomeEmail(userId: string, email: string, name?: string) {
   try {
@@ -67,6 +68,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 
   const welcomeSentForSession = useRef<string | null>(null);
+  // Utente della sessione corrente: serve a riconoscere il cambio account.
+  const knownUserId = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -77,6 +80,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
       setSession(session);
       setIsLoading(false);
+
+      // Cambio di fiducia: uscita o altro utente nello stesso browser (anche da
+      // un'altra scheda). Cache persistita e in memoria dell'utente precedente
+      // non devono sopravvivere alla sua sessione.
+      const nextUserId = session?.user?.id ?? null;
+      const previousUserId = knownUserId.current;
+      if (event === "SIGNED_OUT" || (previousUserId && nextUserId && previousUserId !== nextUserId)) {
+        void purgeUserScopedState();
+      }
+      knownUserId.current = nextUserId;
 
       // Invia la welcome email solo per un account appena creato. Il ref evita
       // duplicati nella pagina corrente; localStorage ricorda l'invio tra mount

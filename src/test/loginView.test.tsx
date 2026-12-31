@@ -102,7 +102,9 @@ describe("P41 — Login a due colonne", () => {
     fireEvent.click(submit);
     fireEvent.click(submit); // secondo tap mentre il primo è in volo
     fireEvent.click(submit); // terzo tap
-    expect(signInWithPassword).toHaveBeenCalledTimes(1);
+    // Prima dell'accesso si chiude l'eventuale sessione precedente (async): la
+    // chiamata parte un attimo dopo, ma una sola.
+    await waitFor(() => expect(signInWithPassword).toHaveBeenCalledTimes(1));
 
     resolveFn({ error: null });
     await waitFor(() => expect(signInWithPassword).toHaveBeenCalledTimes(1));

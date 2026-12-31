@@ -233,6 +233,7 @@ Sintesi operativa della tabella sotto (i numeri rimandano alle sue voci). Sono s
 - [ ] Impostazioni del piano da utente Free (campi Pro fermi) e da Pro (si salvano); gli utenti già Pro restano Pro (3c, 6).
 
 **Una tantum / avanzate**
+- [ ] **Sessioni (31/12):** applicare la migrazione `20261231090000_is_auth_session_active.sql` e ridistribuire le 23 funzioni che importano `_shared/auth.ts` (chiedere OK all'assistente), poi da loggato su due dispositivi: esci da uno e controlla che l'altro venga rifiutato entro ~15 s; cambia password e controlla che gli altri dispositivi escano. Vedi CLAUDE.md, report 2026-12-31.
 - [ ] Voce 4 — scalata a Pro con un utente di prova via PostgREST (devono fallire tutti i tentativi). Puoi chiedere all'assistente di guidarti.
 - [ ] Voce 9 — registrare un account con nome `{{7*7}} <b>x</b>` e controllare l'email di benvenuto (richiede la voce 1 risolta).
 - [ ] Voce 7 — controllare che il workflow `frontend.yml` su GitHub sia verde (`bun.lock` indietro rispetto a `package.json`).

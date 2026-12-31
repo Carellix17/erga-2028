@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { retireExistingSession } from "@/lib/sessionLifecycle";
 
 // Schema di validazione della password (minimo 8 caratteri)
 export const passwordSchema = z
@@ -93,6 +94,9 @@ export async function completeOAuthSignIn(
   if (!result.tokens?.access_token || !result.tokens?.refresh_token) {
     throw new Error("Nessun token ricevuto dal provider OAuth. Riprova.");
   }
+  // Nuovo accesso = nuova sessione: la vecchia (se c'è) viene chiusa sul server
+  // prima, così il suo refresh token non resta valido accanto a quello nuovo.
+  await retireExistingSession(client);
   try {
     await client.auth.setSession({
       access_token: result.tokens.access_token,

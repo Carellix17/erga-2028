@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { CognitiveRadar } from "@/components/core/CognitiveRadar";
 import { supabase } from "@/integrations/supabase/client";
 import { isPasswordTooLong, oauthCallbackUrl } from "@/lib/auth";
+import { retireExistingSession } from "@/lib/sessionLifecycle";
 import { isPasswordBreached } from "@/lib/passwordBreach";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -567,6 +568,7 @@ export function AuthWallModal({ onClose }: { onClose: () => void }) {
           toast({ title: "Errore", description: t("signup.passwordBreached"), variant: "destructive" });
           return;
         }
+        await retireExistingSession(supabase);
         const { error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -575,6 +577,7 @@ export function AuthWallModal({ onClose }: { onClose: () => void }) {
         if (error) throw error;
         toast({ title: "Controlla la tua email", description: "Ti abbiamo mandato un link di conferma." });
       } else {
+        await retireExistingSession(supabase);
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
       }
@@ -595,6 +598,7 @@ export function AuthWallModal({ onClose }: { onClose: () => void }) {
       // Login OAuth nativo di Supabase (sostituisce il broker di Lovable,
       // non più disponibile dopo la migrazione). Il browser viene rimandato
       // al provider e la sessione viene attesa dalla rotta /auth/callback.
+      await retireExistingSession(supabase);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {

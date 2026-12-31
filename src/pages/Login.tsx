@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthCallbackUrl, safeNextPath } from "@/lib/auth";
+import { retireExistingSession } from "@/lib/sessionLifecycle";
 import { Separator } from "@/components/ui/separator";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
@@ -96,6 +97,7 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
+      await retireExistingSession(supabase);
       const { error } = await supabase.auth.signInWithPassword({
         email: trimmed,
         password,
@@ -165,6 +167,7 @@ export default function Login() {
       // Lovable, non più disponibile dopo la migrazione). Il browser viene
       // rimandato al provider e poi torna su /auth/callback, che attende
       // esplicitamente la sessione prima di navigare.
+      await retireExistingSession(supabase);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: provider === "microsoft" ? "azure" : provider,
         options: {
