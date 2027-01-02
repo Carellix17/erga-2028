@@ -101,3 +101,24 @@ export function isOwnStoragePath(path: unknown, userId: string): boolean {
   if (path.includes("\\") || path.includes("//") || path.includes("\0")) return false;
   return !path.split("/").some((segment) => segment === ".." || segment === ".");
 }
+
+/**
+ * Come `isOwnStoragePath`, ma compatibile con i percorsi storici. Sul database
+ * live (2027-01-02, 113 percorsi): 111 hanno come cartella l'uuid del
+ * proprietario; 2 hanno come cartella l'EMAIL (riga intestata all'uuid); altri
+ * contesti del gennaio 2026 sono intestati a un vecchio username (né uuid né
+ * email) e nessun utente attuale può raggiungerli. Qui la cartella è accettata
+ * solo se è l'uuid del chiamante o la sua email. L'email viene sempre dal
+ * token verificato, mai dal body: un altro utente non può avere la stessa
+ * email. La cartella uuid di un ALTRO utente resta respinta. Richiede anche un
+ * nome file non vuoto (niente "uid/" da solo).
+ */
+export function isOwnStoragePathOrLegacy(path: unknown, userId: string, userEmail?: string | null): boolean {
+  if (typeof path !== "string" || !path || path.endsWith("/")) return false;
+  if (isOwnStoragePath(path, userId)) return true;
+  const email = typeof userEmail === "string" ? userEmail.trim() : "";
+  if (!email || email === userId || !email.includes("@") || email.includes("/") || email.includes("\\")) return false;
+  const slash = path.indexOf("/");
+  if (slash <= 0 || path.slice(0, slash).toLowerCase() !== email.toLowerCase()) return false;
+  return isOwnStoragePath(`${email}${path.slice(slash)}`, email);
+}
