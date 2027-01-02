@@ -263,6 +263,8 @@ export class FakeDb {
   tables: Record<string, Row[]> = {};
   storage: Record<string, Map<string, unknown>> = {};
   storageLog: { op: string; bucket: string; path: string }[] = [];
+  /** Se impostato, `storage.remove` risponde con questo errore e non cancella nulla. */
+  storageRemoveError: string | null = null;
   rpcHandlers: Record<string, RpcHandler> = {
     check_rate_limit: () => [{ allowed: true, retry_after_seconds: 0 }],
     user_is_pro: () => true,
@@ -344,11 +346,16 @@ function buildClient(db: FakeDb, opts?: { authHeader?: string }) {
           return { data: new Blob([f as BlobPart]), error: null };
         },
         remove: async (paths: string[]): Promise<Result> => {
+          if (db.storageRemoveError) {
+            for (const path of paths) db.storageLog.push({ op: "remove-failed", bucket, path });
+            return { data: null, error: { message: db.storageRemoveError } };
+          }
+          const removed: { name: string }[] = [];
           for (const path of paths) {
             db.storageLog.push({ op: "remove", bucket, path });
-            db.storage[bucket]?.delete(path);
+            if (db.storage[bucket]?.delete(path)) removed.push({ name: path });
           }
-          return { data: paths, error: null };
+          return { data: removed, error: null };
         },
       }),
     },

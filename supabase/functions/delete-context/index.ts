@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCors, validateAuth, errorResponse, successResponse } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { logErrorDiag, logRef } from "../_shared/logRef.ts";
-import { isUuid } from "../_shared/ownership.ts";
+import { isOwnStoragePathOrLegacy, isUuid } from "../_shared/ownership.ts";
 
 serve(withCors(async (req) => {
   try {
@@ -114,38 +114,64 @@ serve(withCors(async (req) => {
     // 🗑️ P17 — Togli UN file dal ripostiglio di un percorso.
     // Se era l'ultimo file, il percorso sparisce con le sue lezioni.
     if (action === "removeFile" && contextId) {
-      const filePath = body.filePath as string | undefined;
-      if (!filePath) return errorResponse("filePath mancante", 400);
+      const filePath = body.filePath;
+      if (typeof filePath !== "string" || !filePath) return errorResponse("filePath mancante", 400);
 
+      const owners = legacyUserId ? [userId, legacyUserId] : [userId];
       const { data: ctxRows } = await supabase
         .from("study_contexts")
         .select("id, user_id, file_path")
         .eq("id", contextId);
-      const ctx = (ctxRows || []).find((c: { user_id: string }) =>
-        c.user_id === userId || (legacyUserId && c.user_id === legacyUserId));
+      const ctx = (ctxRows || []).find((c: { user_id: string }) => owners.includes(c.user_id));
       if (!ctx) return errorResponse("Percorso non trovato", 404);
 
       const paths = ((ctx.file_path as string | null) ?? "").split(",").filter(Boolean);
       if (!paths.includes(filePath)) return errorResponse("File non trovato nel percorso", 404);
 
-      await supabase.storage.from("study-pdfs").remove([filePath]);
+      // Il record è tuo, ma il percorso che contiene potrebbe puntare altrove (riga alterata):
+      // la chiave di servizio cancellerebbe qualunque oggetto. Si tocca lo storage solo se
+      // il file sta nella cartella dell'utente (uuid, o email per i dati storici).
+      if (!isOwnStoragePathOrLegacy(filePath, userId, userEmail)) {
+        console.warn(`removeFile: percorso fuori dalla cartella dell'utente, rifiutato (context ${logRef(contextId)})`);
+        return errorResponse("Percorso del file non valido", 403);
+      }
+
+      // Se lo storage fallisce NON si tocca il database: il record continuerebbe a dire
+      // "file tolto" mentre l'oggetto esiste ancora. Un oggetto già assente non è un errore
+      // (remove risponde senza errore e senza elementi): il riferimento può essere ripulito.
+      const { data: removedObjects, error: storageError } = await supabase.storage.from("study-pdfs").remove([filePath]);
+      if (storageError) {
+        console.error("removeFile: errore dello storage", logErrorDiag(storageError));
+        return errorResponse("Non sono riuscito a eliminare il file. Riprova.", 502);
+      }
+      if (Array.isArray(removedObjects) && removedObjects.length === 0) {
+        console.log(`removeFile: oggetto già assente nello storage (context ${logRef(contextId)})`);
+      }
       const remaining = paths.filter((p: string) => p !== filePath);
 
       if (remaining.length === 0) {
-        await supabase.from("mini_lessons").delete()
-          .in("user_id", legacyUserId ? [userId, legacyUserId] : [userId])
+        const { error: lessonsErr } = await supabase.from("mini_lessons").delete()
+          .in("user_id", owners)
           .eq("context_id", contextId);
-        await supabase.from("study_contexts").delete()
+        const { error: ctxErr } = await supabase.from("study_contexts").delete()
           .eq("id", contextId)
-          .in("user_id", legacyUserId ? [userId, legacyUserId] : [userId]);
+          .in("user_id", owners);
+        if (lessonsErr || ctxErr) {
+          console.error("removeFile: errore nell'eliminare il percorso", logErrorDiag(lessonsErr ?? ctxErr));
+          return errorResponse("File eliminato, ma non sono riuscito a chiudere il percorso. Riprova.", 500);
+        }
         console.log(`Ultimo file tolto: percorso ${logRef(contextId)} eliminato con le sue lezioni`);
         return successResponse({ success: true, removed: true, contextDeleted: true });
       }
 
-      await supabase.from("study_contexts").update({
+      const { error: updErr } = await supabase.from("study_contexts").update({
         file_path: remaining.join(","),
         new_material_pending: true, // il testo estratto e' rimasto vecchio: avvisa di rigenerare
-      }).eq("id", contextId).in("user_id", legacyUserId ? [userId, legacyUserId] : [userId]);
+      }).eq("id", contextId).in("user_id", owners);
+      if (updErr) {
+        console.error("removeFile: errore nell'aggiornare il percorso", logErrorDiag(updErr));
+        return errorResponse("File eliminato, ma non sono riuscito ad aggiornare il percorso. Riprova.", 500);
+      }
       console.log(`File tolto dal percorso ${logRef(contextId)}: restano ${remaining.length} file`);
       return successResponse({ success: true, removed: true, contextDeleted: false });
     }
